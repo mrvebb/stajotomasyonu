@@ -62,6 +62,32 @@ public class OgrenciKayitViewModel
     public bool BeyanOnayi { get; set; }
 }
 
+public class SifremiUnuttumViewModel
+{
+    [Required(ErrorMessage = "E-posta adresi zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+    [Display(Name = "E-posta")]
+    public string Email { get; set; } = "";
+}
+
+public class SifreSifirlaViewModel
+{
+    [Required]
+    public string Email { get; set; } = "";
+
+    [Required(ErrorMessage = "E-postanıza gelen 6 haneli kodu giriniz."), Display(Name = "Sıfırlama Kodu")]
+    public string Kod { get; set; } = "";
+
+    [Required(ErrorMessage = "Yeni şifre zorunludur.")]
+    [DataType(DataType.Password), Display(Name = "Yeni Şifre")]
+    public string YeniSifre { get; set; } = "";
+
+    [Required(ErrorMessage = "Yeni şifreyi tekrar giriniz.")]
+    [DataType(DataType.Password), Display(Name = "Yeni Şifre (Tekrar)")]
+    [Compare(nameof(YeniSifre), ErrorMessage = "Şifreler eşleşmiyor.")]
+    public string YeniSifreTekrar { get; set; } = "";
+}
+
 public class EpostaDogrulaViewModel
 {
     [Required]

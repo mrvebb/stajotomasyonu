@@ -45,6 +45,7 @@ builder.Services.AddScoped<BildirimServisi>();
 builder.Services.AddSingleton<DosyaServisi>();
 builder.Services.AddSingleton<EImzaServisi>();
 builder.Services.AddScoped<EpostaDogrulama>();
+builder.Services.AddSingleton<GirisKilidi>();
 builder.Services.AddScoped<IstatistikServisi>();
 builder.Services.AddScoped<BolumRaporServisi>();
 builder.Services.AddHostedService<SgkHatirlatici>();
@@ -143,6 +144,9 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
 }
+
+// 404 gibi gövdesiz hata yanıtlarında boş sayfa yerine Türkçe durum sayfası gösterilir
+app.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}");
 
 // Not: Sunum bilgisayarında sertifika sorunu yaşamamak için uygulama yalnızca HTTP üzerinden çalışır.
 app.UseRouting();

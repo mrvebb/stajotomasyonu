@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Staj Otomasyonu (Web)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/StajOtomasyonu.Web/StajOtomasyonu.Web.csproj",
+            "launchConfigurationId": "TargetFramework=;http"
+        }
+    ]
+}

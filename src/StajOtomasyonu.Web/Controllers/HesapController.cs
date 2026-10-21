@@ -24,6 +24,7 @@ public class HesapController(
     EpostaDogrulama dogrulama,
     BildirimServisi bildirim,
     SsoAyarlari sso,
+    GirisKilidi girisKilidi,
     IConfiguration config,
     ILogger<HesapController> log) : Controller
 {
@@ -50,15 +51,36 @@ public class HesapController(
             return View(model);
 
         var email = model.Email.Trim().ToLowerInvariant();
+
+        // Çok sayıda hatalı denemeden sonra hesap bir süre kilitlenir (şifre deneme saldırılarına karşı)
+        if (girisKilidi.KalanKilit(email, DateTime.Now) is TimeSpan kalan)
+        {
+            ModelState.AddModelError("", KilitMesaji(kalan));
+            return View(model);
+        }
+
         var kullanici = await KullaniciGetirAsync(k => k.Email == email);
 
         // Kullanıcı yok / şifre yanlış ayrımı yapılmaz (hesap tahmini önlenir)
         if (kullanici is null
             || hasher.VerifyHashedPassword(kullanici, kullanici.SifreHash, model.Sifre) == PasswordVerificationResult.Failed)
         {
-            ModelState.AddModelError("", "E-posta veya şifre hatalı.");
+            if (girisKilidi.HataliDeneme(email, DateTime.Now))
+            {
+                log.LogWarning("Çok sayıda hatalı giriş denemesi, hesap geçici olarak kilitlendi: {Email}", email);
+                ModelState.AddModelError("", KilitMesaji(GirisKilidi.KilitSuresi));
+            }
+            else
+            {
+                var hak = girisKilidi.KalanHak(email, DateTime.Now);
+                ModelState.AddModelError("", hak <= 2
+                    ? $"E-posta veya şifre hatalı. {hak} hatalı deneme daha yaparsanız hesap {(int)GirisKilidi.KilitSuresi.TotalMinutes} dakika kilitlenecek."
+                    : "E-posta veya şifre hatalı.");
+            }
             return View(model);
         }
+
+        girisKilidi.Temizle(email);
 
         if (!kullanici.AktifMi)
         {
@@ -248,6 +270,76 @@ public class HesapController(
         return RedirectToAction(nameof(EpostaDogrula), new { email = kullanici.Email });
     }
 
+    // ---------------- Şifremi unuttum ----------------
+    // E-postaya 6 haneli kod gönderilir; kodla yeni şifre belirlenir.
+    // Hesap olup olmadığı belli edilmez (her durumda aynı mesaj gösterilir).
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult SifremiUnuttum(string? email) => View(new SifremiUnuttumViewModel { Email = email ?? "" });
+
+    [HttpPost]
+    [AllowAnonymous]
+    [EnableRateLimiting(HizSiniriPolitikasi)]
+    public async Task<IActionResult> SifremiUnuttum(SifremiUnuttumViewModel vm)
+    {
+        if (!ModelState.IsValid)
+            return View(vm);
+
+        var kullanici = await SifirlanabilirKullaniciAsync(vm.Email);
+        // Son 60 saniyede kod gönderildiyse yenisi gönderilmez (önceki kod geçerli kalır)
+        if (kullanici is not null && EpostaDogrulama.BeklemeSaniyesi(kullanici, DateTime.Now) == 0)
+            await KodGonderAsync(kullanici, sifirlama: true);
+
+        TempData["Bilgi"] ="Bu e-posta adresine kayıtlı bir hesap varsa şifre sıfırlama kodu gönderildi. Gereksiz (spam) klasörünü de kontrol ediniz.";
+        return RedirectToAction(nameof(SifreSifirla), new { email = vm.Email.Trim().ToLowerInvariant() });
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult SifreSifirla(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return RedirectToAction(nameof(SifremiUnuttum));
+        return View(new SifreSifirlaViewModel { Email = email });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    public async Task<IActionResult> SifreSifirla(SifreSifirlaViewModel vm)
+    {
+        if (ModelState.GetFieldValidationState(nameof(vm.YeniSifre)) != ModelValidationState.Invalid
+            && Dogrulama.SifreHatasi(vm.YeniSifre) is string sifreHatasi)
+            ModelState.AddModelError(nameof(vm.YeniSifre), sifreHatasi);
+        if (!ModelState.IsValid)
+            return View(vm);
+
+        var kullanici = await SifirlanabilirKullaniciAsync(vm.Email);
+        var sonuc = kullanici is null ? KodSonucu.KodYok : dogrulama.Dogrula(kullanici, vm.Kod, DateTime.Now);
+        if (sonuc != KodSonucu.Basarili)
+        {
+            if (kullanici is not null)
+                await db.SaveChangesAsync(); // hatalı deneme sayısı
+            ModelState.AddModelError(nameof(vm.Kod), sonuc switch
+            {
+                KodSonucu.Hatali => $"Kod hatalı. Kalan deneme hakkınız: {EpostaDogrulama.MaxDeneme - kullanici!.DogrulamaDenemeSayisi}.",
+                KodSonucu.SuresiDoldu => "Kodun süresi doldu. Yeni kod isteyiniz.",
+                KodSonucu.DenemeHakkiBitti => "Çok sayıda hatalı deneme yapıldı. Güvenliğiniz için bu kod iptal edildi; yeni kod isteyiniz.",
+                _ => "Kod geçersiz. E-posta adresinizi kontrol edip yeni kod isteyiniz."
+            });
+            return View(vm);
+        }
+
+        kullanici!.SifreHash = hasher.HashPassword(kullanici, vm.YeniSifre);
+        kullanici.SifreDegistirmeliMi = false;
+        await db.SaveChangesAsync();
+        girisKilidi.Temizle(kullanici.Email);
+        log.LogInformation("Şifre e-posta koduyla sıfırlandı: {Email}", kullanici.Email);
+
+        TempData["Basari"] = "Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.";
+        return RedirectToAction(nameof(Giris));
+    }
+
     // ---------------- Üniversite hesabıyla giriş (SSO, OpenID Connect) ----------------
 
     [HttpGet]
@@ -404,21 +496,35 @@ public class HesapController(
         return KullaniciGetirAsync(k => k.Email == e && !k.EpostaDogrulandiMi && k.Rol == Rol.Ogrenci);
     }
 
+    private static string KilitMesaji(TimeSpan kalan) =>
+        $"Bu hesaba çok sayıda hatalı giriş denemesi yapıldığı için giriş {Math.Max(1, (int)Math.Ceiling(kalan.TotalMinutes))} dakika süreyle kapatıldı. "
+        + "Şifrenizi hatırlamıyorsanız \"Şifremi unuttum\" bağlantısını kullanabilirsiniz.";
+
+    // Şifresi sıfırlanabilecek hesap: aktif ve e-postası doğrulanmış olmalı
+    // (doğrulanmamış öğrenci, girişte zaten e-posta doğrulama sayfasına yönlendirilir)
+    private Task<Kullanici?> SifirlanabilirKullaniciAsync(string? email)
+    {
+        var e = email?.Trim().ToLowerInvariant() ?? "";
+        return KullaniciGetirAsync(k => k.Email == e && k.AktifMi && k.EpostaDogrulandiMi);
+    }
+
     // Yeni kod üretir, kaydeder ve e-postayla gönderir. SMTP tanımlı değilse (demo) kod ekranda da gösterilir.
-    private async Task<bool> KodGonderAsync(Kullanici kullanici)
+    private async Task<bool> KodGonderAsync(Kullanici kullanici, bool sifirlama = false)
     {
         var kod = dogrulama.KodOlustur(kullanici, DateTime.Now);
         await db.SaveChangesAsync();
 
-        var (konu, metin, html) = EpostaDogrulama.KodEpostasi(kullanici.AdSoyad, kod);
+        var (konu, metin, html) = sifirlama
+            ? EpostaDogrulama.SifirlamaEpostasi(kullanici.AdSoyad, kod)
+            : EpostaDogrulama.KodEpostasi(kullanici.AdSoyad, kod);
         try
         {
             await eposta.GonderAsync(kullanici.Email, konu, metin, html);
         }
         catch (Exception ex)
         {
-            log.LogError(ex, "Doğrulama e-postası gönderilemedi: {Email}", kullanici.Email);
-            TempData["Hata"] = "Doğrulama e-postası gönderilemedi. Birkaç dakika sonra \"Kodu tekrar gönder\" ile yeniden deneyiniz.";
+            log.LogError(ex, "Kod e-postası gönderilemedi: {Email}", kullanici.Email);
+            TempData["Hata"] = "Kod e-postası gönderilemedi. Birkaç dakika sonra \"Kodu tekrar gönder\" ile yeniden deneyiniz.";
             return false;
         }
 

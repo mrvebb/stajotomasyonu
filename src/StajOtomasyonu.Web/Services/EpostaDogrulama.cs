@@ -54,18 +54,29 @@ public class EpostaDogrulama(IPasswordHasher<Kullanici> hasher)
         return KodSonucu.Basarili;
     }
 
-    public static (string Konu, string Metin, string Html) KodEpostasi(string adSoyad, string kod)
+    public static (string Konu, string Metin, string Html) KodEpostasi(string adSoyad, string kod) =>
+        Eposta(adSoyad, kod, $"Staj Otomasyonu doğrulama kodunuz: {kod}",
+            "Selçuk Üniversitesi Bilgisayar Mühendisliği Staj Otomasyonu kaydınızı tamamlamak için doğrulama kodunuz:",
+            "Kaydınızı tamamlamak için aşağıdaki kodu doğrulama sayfasına giriniz:",
+            "Bu kaydı siz başlatmadıysanız bu e-postayı dikkate almayınız.");
+
+    public static (string Konu, string Metin, string Html) SifirlamaEpostasi(string adSoyad, string kod) =>
+        Eposta(adSoyad, kod, $"Staj Otomasyonu şifre sıfırlama kodunuz: {kod}",
+            "Selçuk Üniversitesi Bilgisayar Mühendisliği Staj Otomasyonu şifrenizi sıfırlamak için kodunuz:",
+            "Şifrenizi sıfırlamak için aşağıdaki kodu şifre sıfırlama sayfasına giriniz:",
+            "Şifre sıfırlamayı siz istemediyseniz bu e-postayı dikkate almayınız; şifreniz değişmez.");
+
+    private static (string Konu, string Metin, string Html) Eposta(string adSoyad, string kod, string konu, string metinGiris, string htmlGiris, string uyari)
     {
         var dakika = (int)Gecerlilik.TotalMinutes;
-        var konu = $"Staj Otomasyonu doğrulama kodunuz: {kod}";
         var metin = $"""
             Merhaba {adSoyad},
 
-            Selçuk Üniversitesi Bilgisayar Mühendisliği Staj Otomasyonu kaydınızı tamamlamak için doğrulama kodunuz:
+            {metinGiris}
 
                 {kod}
 
-            Kod {dakika} dakika geçerlidir. Bu kaydı siz başlatmadıysanız bu e-postayı dikkate almayınız.
+            Kod {dakika} dakika geçerlidir. {uyari}
             """;
         var ad = WebUtility.HtmlEncode(adSoyad);
         var html = $"""
@@ -73,9 +84,9 @@ public class EpostaDogrulama(IPasswordHasher<Kullanici> hasher)
               <div style="background:#0f1e45;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:600">Staj Otomasyonu · Selçuk Üniversitesi</div>
               <div style="border:1px solid #e6e9ef;border-top:0;padding:20px;border-radius:0 0 12px 12px">
                 <p>Merhaba {ad},</p>
-                <p>Kaydınızı tamamlamak için aşağıdaki kodu doğrulama sayfasına giriniz:</p>
+                <p>{htmlGiris}</p>
                 <p style="font-size:30px;font-weight:700;letter-spacing:8px;text-align:center;background:#f4f6f9;border-radius:10px;padding:14px 0;margin:20px 0">{kod}</p>
-                <p style="color:#6b7280;font-size:13px">Kod {dakika} dakika geçerlidir. Bu kaydı siz başlatmadıysanız bu e-postayı dikkate almayınız.</p>
+                <p style="color:#6b7280;font-size:13px">Kod {dakika} dakika geçerlidir. {uyari}</p>
               </div>
             </div>
             """;

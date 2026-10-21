@@ -37,9 +37,12 @@
                 <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
                 <span asp-validation-for="Sifre" class="text-danger small"></span>
             </div>
-            <div class="form-check mb-4">
-                <input asp-for="BeniHatirla" class="form-check-input" />
-                <label asp-for="BeniHatirla" class="form-check-label small"></label>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check mb-0">
+                    <input asp-for="BeniHatirla" class="form-check-input" />
+                    <label asp-for="BeniHatirla" class="form-check-label small"></label>
+                </div>
+                <a class="small" asp-action="SifremiUnuttum">Şifremi unuttum</a>
             </div>
             <button type="submit" class="btn btn-su-sari w-100">Giriş Yap</button>
         </form>
