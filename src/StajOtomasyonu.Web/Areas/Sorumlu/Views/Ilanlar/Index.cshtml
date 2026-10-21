@@ -3,6 +3,7 @@
     ViewData["Title"] = "Staj İlanlarım";
     var firma = (Firma)ViewBag.Firma;
     var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var sayilar = (Dictionary<int, (int Bekleyen, int Kabul)>)ViewBag.BasvuruSayilari;
 }
 @if (firma.OnayDurumu != FirmaOnayDurumu.Uygun)
 {
@@ -32,11 +33,20 @@ else
         <div class="d-grid gap-3">
             @foreach (var i in Model)
             {
-                var durum = !i.YayindaMi ? ("Yayında değil", "rozet-gri") : i.SonBasvuruTarihi < bugun ? ("Süresi doldu", "rozet-kirmizi") : ("Yayında", "rozet-yesil");
+                var (bekleyen, kabul) = sayilar.GetValueOrDefault(i.IlanID);
+                var durum = !i.YayindaMi ? ("Yayında değil", "rozet-gri")
+                    : i.SonBasvuruTarihi < bugun ? ("Süresi doldu", "rozet-kirmizi")
+                    : kabul >= i.Kontenjan ? ("Kontenjan doldu", "rozet-mavi")
+                    : ("Yayında", "rozet-yesil");
                 <div>
                     <partial name="_IlanKarti" model="i" />
                     <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                         <span class="rozet @durum.Item2">@durum.Item1</span>
+                        <a class="btn btn-sm @(bekleyen > 0 ? "btn-su-sari" : "btn-outline-primary")" asp-action="Basvuranlar" asp-route-id="@i.IlanID">
+                            <i class="bi bi-person-lines-fill"></i> Başvuranlar
+                            @if (bekleyen > 0) { <span class="badge text-bg-danger ms-1">@bekleyen yeni</span> }
+                            <span class="ms-1 small">(kabul @kabul/@i.Kontenjan)</span>
+                        </a>
                         <span class="small text-secondary me-auto">@i.Sorumlu.Kullanici.AdSoyad · @i.OlusturmaTarihi.ToString("dd.MM.yyyy")</span>
                         <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@i.IlanID"><i class="bi bi-pencil"></i> Düzenle</a>
                         <form asp-action="YayinDurumu" asp-route-id="@i.IlanID" method="post" class="d-inline">

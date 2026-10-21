@@ -17,7 +17,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.20")
+                .HasAnnotation("ProductVersion", "9.0.21")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -543,6 +543,62 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.HasKey("FirmaID");
 
                     b.ToTable("Firmalar", (string)null);
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IlanBasvurusu", b =>
+                {
+                    b.Property<int>("IlanBasvuruID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IlanBasvuruID"));
+
+                    b.Property<DateTime>("BasvuruTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CevapNotu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CevapTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CevaplayanSorumluID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CvDosyaAdi")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("CvDosyaYolu")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int>("IlanID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Not")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("OgrenciID")
+                        .HasColumnType("int");
+
+                    b.HasKey("IlanBasvuruID");
+
+                    b.HasIndex("CevaplayanSorumluID");
+
+                    b.HasIndex("OgrenciID");
+
+                    b.HasIndex("IlanID", "OgrenciID")
+                        .IsUnique();
+
+                    b.ToTable("IlanBasvurulari", (string)null);
                 });
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriDegerlendirmesi", b =>
@@ -1503,7 +1559,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int>("SorumluID")
                         .HasColumnType("int");
 
-                    b.Property<string>("StajAsamasi")
+                    b.Property<string>("StajTuru")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
@@ -1636,6 +1692,32 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Sorumlu");
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IlanBasvurusu", b =>
+                {
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.IsyeriSorumlusu", "CevaplayanSorumlu")
+                        .WithMany()
+                        .HasForeignKey("CevaplayanSorumluID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.StajIlani", "Ilan")
+                        .WithMany("Basvurular")
+                        .HasForeignKey("IlanID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.Ogrenci", "Ogrenci")
+                        .WithMany()
+                        .HasForeignKey("OgrenciID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CevaplayanSorumlu");
+
+                    b.Navigation("Ilan");
+
+                    b.Navigation("Ogrenci");
                 });
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriDegerlendirmesi", b =>
@@ -1947,6 +2029,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.StajDefteriGunu", b =>
                 {
                     b.Navigation("Ekler");
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.StajIlani", b =>
+                {
+                    b.Navigation("Basvurular");
                 });
 #pragma warning restore 612, 618
         }

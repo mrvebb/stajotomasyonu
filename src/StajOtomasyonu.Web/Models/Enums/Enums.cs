@@ -63,7 +63,16 @@ public enum StajAsamasi
 public enum StajTuru
 {
     [Display(Name = "Zorunlu")] Zorunlu,
-    [Display(Name = "İsteğe Bağlı")] IstegeBagli
+    [Display(Name = "Gönüllü")] IstegeBagli
+}
+
+// Firma havuzundaki ilana yapılan başvurunun durumu (ilan sahibi firma karar verir)
+public enum IlanBasvuruDurumu
+{
+    [Display(Name = "Değerlendiriliyor")] Bekliyor,
+    [Display(Name = "Kabul Edildi")] KabulEdildi,
+    [Display(Name = "Reddedildi")] Reddedildi,
+    [Display(Name = "Geri Çekildi")] GeriCekildi
 }
 
 // Rehber 6: Yaz tatili / ders dönemi staj aralığı

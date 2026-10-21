@@ -6,6 +6,8 @@
     <i class="bi bi-info-circle me-1"></i>
     Bu listedeki firmalar staj komisyonu tarafından <strong>staj yeri olarak uygun</strong> bulunmuştur. Buradan bir firma seçip başvurursanız
     firma uygunluk incelemesini beklemeniz gerekmez. Listede olmayan bir firmada da staj yapabilirsiniz; başvuru formunda yeni firma olarak eklersiniz.
+    <div class="mt-1">Açık ilanlara <strong>"İlana başvur"</strong> ile başvurursunuz; firma kabul edince staj başvurunuzu hazırlarsınız.
+    Durumu <a asp-action="Basvurularim">İlan Başvurularım</a> sayfasından takip edebilirsiniz.</div>
 </div>
 
 @if (Model.Ilanlar.Count > 0)
@@ -19,7 +21,7 @@
                     <partial name="_IlanKarti" model="i" />
                     <div class="d-flex gap-2 mt-2">
                         <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@i.FirmaID">Firma bilgisi</a>
-                        <a class="btn btn-sm btn-su-sari" asp-controller="Basvuru" asp-action="Yeni" asp-route-firmaId="@i.FirmaID" asp-route-departman="@i.Departman">Bu firmaya başvuru hazırla</a>
+                        <partial name="_IlanEylem" model="(i, Model.IlanDurumlari.GetValueOrDefault(i.IlanID))" />
                     </div>
                 </div>
             }

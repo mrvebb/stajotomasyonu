@@ -38,7 +38,9 @@
             {
                 <div>
                     <partial name="_IlanKarti" model="i" />
-                    <a class="btn btn-sm btn-su-sari mt-2" asp-controller="Basvuru" asp-action="Yeni" asp-route-firmaId="@f.FirmaID" asp-route-departman="@i.Departman">Bu ilana başvuru hazırla</a>
+                    <div class="d-flex gap-2 mt-2">
+                        <partial name="_IlanEylem" model="(i, Model.IlanDurumlari.GetValueOrDefault(i.IlanID))" />
+                    </div>
                 </div>
             }
         </div>

@@ -41,8 +41,9 @@ public class BasvuruController(
 
     // ---------------- Yeni / Düzenle ----------------
 
-    // firmaId / departman: Firma Havuzu'ndan gelindiğinde form önceden doldurulur
-    public async Task<IActionResult> Yeni(int? firmaId = null, string? departman = null)
+    // firmaId / departman: Firma Havuzu'ndan gelindiğinde form önceden doldurulur.
+    // ilanBasvuruId: firmanın kabul ettiği ilan başvurusundan gelindiğinde firma, sorumlu, departman ve staj türü doldurulur.
+    public async Task<IActionResult> Yeni(int? firmaId = null, string? departman = null, int? ilanBasvuruId = null)
     {
         var ayar = await ayarServisi.GetirAsync();
         var ogrenci = await db.Ogrenciler.AsNoTracking().FirstAsync(o => o.OgrenciID == OgrenciID);
@@ -60,6 +61,16 @@ public class BasvuruController(
             vm.FirmaID = fid;
         if (!string.IsNullOrWhiteSpace(departman))
             vm.Departman = departman.Trim()[..Math.Min(100, departman.Trim().Length)];
+        if (ilanBasvuruId is int ibId
+            && await db.IlanBasvurulari.Include(x => x.Ilan).AsNoTracking()
+                .FirstOrDefaultAsync(x => x.IlanBasvuruID == ibId && x.OgrenciID == OgrenciID && x.Durum == IlanBasvuruDurumu.KabulEdildi) is { } kabul)
+        {
+            vm.FirmaID = kabul.Ilan.FirmaID;
+            vm.SorumluID = kabul.CevaplayanSorumluID ?? kabul.Ilan.SorumluID;
+            vm.Departman = kabul.Ilan.Departman;
+            if (kabul.Ilan.StajTuru is StajTuru tur) vm.StajTuru = tur;
+            TempData["Bilgi"] = $"Firma, \"{kabul.Ilan.Baslik}\" ilanına başvurunuzu kabul etti. Firma ve işyeri sorumlusu bilgileri dolduruldu; dönemi, tarihleri ve evrakları tamamlayınız.";
+        }
         await ListeleriDoldurAsync(vm, ayar);
         return View("Form", vm);
     }

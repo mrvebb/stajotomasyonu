@@ -14,10 +14,10 @@
             <div class="col-12"><label asp-for="Aciklama" class="form-label"></label><textarea asp-for="Aciklama" class="form-control" rows="6" maxlength="4000"></textarea><span asp-validation-for="Aciklama" class="text-danger small"></span></div>
             <div class="col-6 col-md-4"><label asp-for="FaaliyetAlani" class="form-label"></label><select asp-for="FaaliyetAlani" asp-items="Html.GetEnumSelectList<FaaliyetAlani>()" class="form-select"></select></div>
             <div class="col-6 col-md-4">
-                <label asp-for="StajAsamasi" class="form-label"></label>
-                <select asp-for="StajAsamasi" class="form-select">
-                    <option value="">Staj 1 veya Staj 2</option>
-                    @foreach (var a in Enum.GetValues<StajAsamasi>()) { <option value="@a">Yalnızca @a.GorunenAd()</option> }
+                <label asp-for="StajTuru" class="form-label"></label>
+                <select asp-for="StajTuru" class="form-select">
+                    <option value="">Zorunlu veya gönüllü</option>
+                    @foreach (var t in Enum.GetValues<StajTuru>()) { <option value="@t">Yalnızca @t.GorunenAd().ToLower(new System.Globalization.CultureInfo("tr-TR")) staj</option> }
                 </select>
             </div>
             <div class="col-md-4"><label asp-for="Kontenjan" class="form-label"></label><input asp-for="Kontenjan" type="number" min="1" max="100" class="form-control" /><span asp-validation-for="Kontenjan" class="text-danger small"></span></div>

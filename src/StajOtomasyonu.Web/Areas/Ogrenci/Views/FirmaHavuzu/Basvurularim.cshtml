@@ -1,0 +1,72 @@
+@model List<IlanBasvurusu>
+@{
+    ViewData["Title"] = "İlan Başvurularım";
+}
+<div class="alert alert-info small">
+    <i class="bi bi-info-circle me-1"></i>
+    Firma havuzundaki ilanlara yaptığınız başvurular. Firma <strong>kabul ettiğinde</strong> "Staj başvurusunu hazırla" düğmesiyle
+    staj başvurunuzu o firma ve işyeri sorumlusuyla doldurup komisyona gönderirsiniz.
+</div>
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h2 class="su-kart-baslik kucuk">İlan Başvurularım (@Model.Count)</h2>
+        <a class="btn btn-sm btn-su" asp-action="Index"><i class="bi bi-briefcase me-1"></i> Açık ilanlar</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-send"></i>Henüz bir ilana başvurmadınız.</div>
+    }
+    else
+    {
+        <div class="d-grid gap-3">
+            @foreach (var b in Model)
+            {
+                var rozet = b.Durum switch
+                {
+                    IlanBasvuruDurumu.KabulEdildi => "rozet-yesil",
+                    IlanBasvuruDurumu.Reddedildi => "rozet-kirmizi",
+                    IlanBasvuruDurumu.GeriCekildi => "rozet-gri",
+                    _ => "rozet-sari"
+                };
+                <div class="su-ilan">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <h3 class="h6 fw-semibold mb-1">@b.Ilan.Baslik</h3>
+                            <div class="small text-secondary">
+                                <i class="bi bi-buildings"></i> @b.Ilan.Firma.FirmaAdi · @b.Ilan.Firma.Sehir · @b.Ilan.Departman
+                                · Başvuru: @b.BasvuruTarihi.ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                        </div>
+                        <span class="rozet @rozet text-nowrap">@b.Durum.GorunenAd()</span>
+                    </div>
+
+                    @if (b.CevapTarihi is DateTime cevap && b.Durum is IlanBasvuruDurumu.KabulEdildi or IlanBasvuruDurumu.Reddedildi)
+                    {
+                        <div class="small mt-2">
+                            <strong>Firma kararı</strong> (@cevap.ToString("dd.MM.yyyy")@(b.CevaplayanSorumlu is null ? "" : $", {b.CevaplayanSorumlu.Kullanici.AdSoyad}"))
+                            @if (!string.IsNullOrEmpty(b.CevapNotu)) { <span>: @b.CevapNotu</span> }
+                        </div>
+                    }
+
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        @if (b.Durum == IlanBasvuruDurumu.KabulEdildi)
+                        {
+                            <a class="btn btn-sm btn-su-sari" asp-controller="Basvuru" asp-action="Yeni" asp-route-ilanBasvuruId="@b.IlanBasvuruID">
+                                <i class="bi bi-file-earmark-plus me-1"></i> Staj başvurusunu hazırla
+                            </a>
+                        }
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@b.Ilan.FirmaID">Firma bilgisi</a>
+                        @if (b.Durum is IlanBasvuruDurumu.Bekliyor or IlanBasvuruDurumu.KabulEdildi)
+                        {
+                            <form asp-action="GeriCek" asp-route-id="@b.IlanBasvuruID" method="post" class="d-inline"
+                                  onsubmit="return confirm('Başvurunuz geri çekilsin mi?@(b.Durum == IlanBasvuruDurumu.KabulEdildi ? " Firmadaki yeriniz başka bir öğrenciye açılır." : "")')">
+                                <button class="btn btn-sm btn-outline-danger">Geri çek</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

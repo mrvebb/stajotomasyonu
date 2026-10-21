@@ -14,7 +14,7 @@ public class StajIlani
     public string Aciklama { get; set; } = null!;
     public string Departman { get; set; } = null!;
     public FaaliyetAlani FaaliyetAlani { get; set; }
-    public StajAsamasi? StajAsamasi { get; set; } // null: Staj 1 ve Staj 2 için
+    public StajTuru? StajTuru { get; set; } // null: zorunlu veya gönüllü staj için
     public int Kontenjan { get; set; } = 1;
     public DateOnly? BaslangicTarihi { get; set; }
     public DateOnly SonBasvuruTarihi { get; set; }
@@ -25,4 +25,30 @@ public class StajIlani
 
     public Firma Firma { get; set; } = null!;
     public IsyeriSorumlusu Sorumlu { get; set; } = null!;
+    public ICollection<IlanBasvurusu> Basvurular { get; set; } = new List<IlanBasvurusu>();
+}
+
+// Öğrencinin firma havuzundaki bir ilana başvurusu. İlan sahibi firma kabul ederse öğrenci,
+// o firma ve sorumluyla staj başvurusunu hazırlar; komisyon süreci bundan sonra başlar.
+public class IlanBasvurusu
+{
+    public int IlanBasvuruID { get; set; }
+    public int IlanID { get; set; }
+    public int OgrenciID { get; set; }
+
+    public string? Not { get; set; }
+    public string? CvDosyaAdi { get; set; }
+    public string? CvDosyaYolu { get; set; }
+
+    public IlanBasvuruDurumu Durum { get; set; } = IlanBasvuruDurumu.Bekliyor;
+    public DateTime BasvuruTarihi { get; set; } = DateTime.Now;
+
+    // Kabul / ret bilgisi (firmanın sorumlularından herhangi biri cevaplayabilir)
+    public DateTime? CevapTarihi { get; set; }
+    public int? CevaplayanSorumluID { get; set; }
+    public string? CevapNotu { get; set; }
+
+    public StajIlani Ilan { get; set; } = null!;
+    public Ogrenci Ogrenci { get; set; } = null!;
+    public IsyeriSorumlusu? CevaplayanSorumlu { get; set; }
 }

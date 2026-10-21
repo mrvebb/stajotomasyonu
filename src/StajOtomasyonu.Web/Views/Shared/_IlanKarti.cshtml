@@ -17,7 +17,7 @@
     <div class="su-ilan-metin small mt-2">@Model.Aciklama</div>
     <div class="d-flex flex-wrap gap-2 small text-secondary mt-2">
         <span><i class="bi bi-tag"></i> @Model.FaaliyetAlani.GorunenAd()</span>
-        <span><i class="bi bi-layers"></i> @(Model.StajAsamasi?.GorunenAd() ?? "Staj 1 / Staj 2")</span>
+        <span><i class="bi bi-layers"></i> @(Model.StajTuru is StajTuru t ? $"{t.GorunenAd()} staj" : "Zorunlu / gönüllü staj")</span>
         <span><i class="bi bi-people"></i> @Model.Kontenjan kişi</span>
         @if (Model.BaslangicTarihi is DateOnly b) { <span><i class="bi bi-calendar-event"></i> Başlangıç @b.ToString("dd.MM.yyyy")</span> }
         <span><i class="bi bi-hourglass-split"></i> Son başvuru @Model.SonBasvuruTarihi.ToString("dd.MM.yyyy")</span>

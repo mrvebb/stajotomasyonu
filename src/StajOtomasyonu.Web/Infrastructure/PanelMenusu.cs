@@ -35,6 +35,7 @@ public static class PanelMenusu
             new("Başvurularım", "bi-folder2-open", "Basvuru"),
             new("Staj Defterim", "bi-journal-text", "Defter"),
             new("Firma Havuzu ve İlanlar", "bi-briefcase", "FirmaHavuzu"),
+            new("İlan Başvurularım", "bi-send-check", "FirmaHavuzu", "Basvurularim"),
             new("Sonuçlarım", "bi-award", "Sonuclar"),
             Bildirimler,
             Profil,

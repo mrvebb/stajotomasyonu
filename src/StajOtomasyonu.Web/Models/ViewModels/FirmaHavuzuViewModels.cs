@@ -15,12 +15,17 @@ public class FirmaHavuzuViewModel
     public List<string> Sehirler { get; set; } = [];
     public List<HavuzFirmasi> Firmalar { get; set; } = [];
     public List<StajIlani> Ilanlar { get; set; } = [];
+    public Dictionary<int, IlanOgrenciDurumu> IlanDurumlari { get; set; } = [];
 }
+
+// Öğrencinin bir ilana göre durumu: başvurmuş mu, kontenjan dolu mu (ilan kartındaki düğme buna göre çizilir)
+public record IlanOgrenciDurumu(IlanBasvuruDurumu? BenimDurumum, bool KontenjanDolu);
 
 public class FirmaHavuzuDetayViewModel
 {
     public Firma Firma { get; set; } = null!;
     public List<StajIlani> Ilanlar { get; set; } = [];
+    public Dictionary<int, IlanOgrenciDurumu> IlanDurumlari { get; set; } = [];
     public int StajyerSayisi { get; set; }
     public int BasariliSayisi { get; set; }
     public List<string> Departmanlar { get; set; } = [];
@@ -42,8 +47,8 @@ public class IlanFormViewModel : IValidatableObject
     [Display(Name = "Faaliyet Alanı")]
     public FaaliyetAlani FaaliyetAlani { get; set; }
 
-    [Display(Name = "Staj")]
-    public StajAsamasi? StajAsamasi { get; set; }
+    [Display(Name = "Staj Türü")]
+    public StajTuru? StajTuru { get; set; }
 
     [Range(1, 100, ErrorMessage = "Kontenjan 1-100 arasında olmalıdır."), Display(Name = "Kontenjan")]
     public int Kontenjan { get; set; } = 1;
@@ -67,4 +72,25 @@ public class IlanFormViewModel : IValidatableObject
         if (BaslangicTarihi is DateOnly b && SonBasvuruTarihi is DateOnly s && b < s)
             yield return new("Staj başlangıcı son başvuru tarihinden önce olamaz.", [nameof(BaslangicTarihi)]);
     }
+}
+
+public class IlanBasvuruFormViewModel
+{
+    public int IlanID { get; set; }
+    public StajIlani? Ilan { get; set; }
+
+    [StringLength(1000, ErrorMessage = "Not en fazla 1000 karakter olabilir."), Display(Name = "Firmaya notunuz (kendinizi kısaca tanıtın)")]
+    public string? Not { get; set; }
+
+    [Display(Name = "Özgeçmiş (CV, PDF – isteğe bağlı)")]
+    public IFormFile? Cv { get; set; }
+}
+
+// İşyeri sorumlusunun ilan başına gördüğü başvuranlar
+public class IlanBasvuranlarViewModel
+{
+    public StajIlani Ilan { get; set; } = null!;
+    public List<IlanBasvurusu> Basvurular { get; set; } = [];
+    public int KabulSayisi => Basvurular.Count(b => b.Durum == IlanBasvuruDurumu.KabulEdildi);
+    public bool KontenjanDolu => KabulSayisi >= Ilan.Kontenjan;
 }

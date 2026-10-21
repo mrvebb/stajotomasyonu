@@ -27,6 +27,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     public DbSet<Belge> Belgeler => Set<Belge>();
     public DbSet<ElektronikImza> ElektronikImzalar => Set<ElektronikImza>();
     public DbSet<StajIlani> StajIlanlari => Set<StajIlani>();
+    public DbSet<IlanBasvurusu> IlanBasvurulari => Set<IlanBasvurusu>();
     public DbSet<BasvuruDuzenlemesi> BasvuruDuzenlemeleri => Set<BasvuruDuzenlemesi>();
     public DbSet<StajIzni> StajIzinleri => Set<StajIzni>();
 
@@ -311,6 +312,21 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.HasOne(x => x.Firma).WithMany(x => x.Ilanlar).HasForeignKey(x => x.FirmaID);
             e.HasOne(x => x.Sorumlu).WithMany().HasForeignKey(x => x.SorumluID);
             e.HasIndex(x => new { x.YayindaMi, x.SonBasvuruTarihi });
+        });
+
+        b.Entity<IlanBasvurusu>(e =>
+        {
+            e.ToTable("IlanBasvurulari");
+            e.HasKey(x => x.IlanBasvuruID);
+            e.Property(x => x.Not).HasMaxLength(1000);
+            e.Property(x => x.CvDosyaAdi).HasMaxLength(200);
+            e.Property(x => x.CvDosyaYolu).HasMaxLength(300);
+            e.Property(x => x.CevapNotu).HasMaxLength(500);
+            e.HasOne(x => x.Ilan).WithMany(x => x.Basvurular).HasForeignKey(x => x.IlanID);
+            e.HasOne(x => x.Ogrenci).WithMany().HasForeignKey(x => x.OgrenciID);
+            e.HasOne(x => x.CevaplayanSorumlu).WithMany().HasForeignKey(x => x.CevaplayanSorumluID);
+            // Öğrenci bir ilana bir kez başvurur (geri çektiyse aynı kayıt yeniden açılır)
+            e.HasIndex(x => new { x.IlanID, x.OgrenciID }).IsUnique();
         });
 
         // Silme davranışı: kayıtlar silinmez, pasife alınır. Yalnızca bir başvurunun/defter gününün

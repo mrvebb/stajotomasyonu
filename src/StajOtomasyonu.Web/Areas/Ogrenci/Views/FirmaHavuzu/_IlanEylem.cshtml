@@ -1,0 +1,19 @@
+@model (StajIlani Ilan, IlanOgrenciDurumu? Durum)
+@{
+    var (ilan, durum) = Model;
+}
+@* İlan kartının altındaki öğrenci düğmesi: başvur / başvuru durumu / kontenjan doldu *@
+@if (durum?.BenimDurumum is IlanBasvuruDurumu d && d != IlanBasvuruDurumu.GeriCekildi)
+{
+    <a class="btn btn-sm btn-outline-success" asp-action="Basvurularim">
+        <i class="bi bi-check2-circle me-1"></i> Başvurdunuz · @d.GorunenAd()
+    </a>
+}
+else if (durum?.KontenjanDolu == true)
+{
+    <span class="rozet rozet-gri align-self-center">Kontenjan doldu</span>
+}
+else
+{
+    <a class="btn btn-sm btn-su-sari" asp-action="Basvur" asp-route-id="@ilan.IlanID"><i class="bi bi-send me-1"></i> İlana başvur</a>
+}

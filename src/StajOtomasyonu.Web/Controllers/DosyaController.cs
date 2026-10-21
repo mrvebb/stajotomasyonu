@@ -51,6 +51,23 @@ public class DosyaController(StajDbContext db, DosyaServisi dosyalar) : Controll
         return DosyaGonder(gun.SayfaDosyaYolu, "application/pdf", gun.SayfaDosyaAdi ?? $"rapor-sayfasi-{gun.GunNo}.pdf", indir);
     }
 
+    // Firma havuzundaki ilana başvururken yüklenen özgeçmiş: başvuran öğrenci, ilanın firmasındaki sorumlular ve komisyon görür
+    public async Task<IActionResult> IlanCv(int id, bool indir = false)
+    {
+        var b = await db.IlanBasvurulari.Include(x => x.Ilan).AsNoTracking().FirstOrDefaultAsync(x => x.IlanBasvuruID == id);
+        if (b?.CvDosyaYolu is null) return NotFound();
+
+        var izinli = User.Rol() switch
+        {
+            Rol.Ogrenci => b.OgrenciID == User.ProfilID(),
+            Rol.IsyeriSorumlusu => await db.IsyeriSorumlulari.AnyAsync(s => s.SorumluID == User.ProfilID() && s.FirmaID == b.Ilan.FirmaID),
+            Rol.Komisyon => true,
+            _ => false
+        };
+        if (!izinli) return Forbid();
+        return DosyaGonder(b.CvDosyaYolu, "application/pdf", b.CvDosyaAdi ?? "ozgecmis.pdf", indir);
+    }
+
     private IActionResult DosyaGonder(string goreliYol, string icerikTipi, string dosyaAdi, bool indir)
     {
         if (!dosyalar.VarMi(goreliYol))

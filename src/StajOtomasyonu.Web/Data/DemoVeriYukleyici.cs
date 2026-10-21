@@ -240,6 +240,13 @@ public static class DemoVeriYukleyici
         db.StajBasvurulari.AddRange(mStaj1, eStaj1, eStaj2);
 
         // --- Firma havuzu: işyeri sorumlularının yayınladığı staj ilanları ---
+        var devopsIlani = new StajIlani
+        {
+            Firma = baskentBilisim, Sorumlu = muh2, Baslik = "DevOps / Bulut Altyapı Stajyeri", Departman = "DevOps ve Altyapı",
+            FaaliyetAlani = FaaliyetAlani.Yazilim, StajTuru = StajTuru.Zorunlu, Kontenjan = 2, SonBasvuruTarihi = new(2027, 4, 30),
+            IletisimEposta = "staj@baskentbilisim.example", OlusturmaTarihi = DateTime.Now.AddDays(-3),
+            Aciklama = "Docker, CI/CD hatları ve Linux sunucu yönetimi üzerinde çalışma. Zorunlu staj için uygundur; temel Linux komutlarını bilmek gerekir."
+        };
         db.StajIlanlari.AddRange(
             new StajIlani
             {
@@ -248,16 +255,18 @@ public static class DemoVeriYukleyici
                 IletisimEposta = "ik@konyayazilim.example", OlusturmaTarihi = DateTime.Now.AddDays(-6),
                 Aciklama = "ASP.NET Core ile REST API geliştirme, Entity Framework ile veritabanı işlemleri ve birim testi yazımı. C# ve SQL temel bilgisi beklenir; Git kullanmış olmak tercih sebebidir."
             },
-            new StajIlani
-            {
-                Firma = baskentBilisim, Sorumlu = muh2, Baslik = "DevOps / Bulut Altyapı Stajyeri", Departman = "DevOps ve Altyapı",
-                FaaliyetAlani = FaaliyetAlani.Yazilim, StajAsamasi = StajAsamasi.Staj2, Kontenjan = 2, SonBasvuruTarihi = new(2027, 4, 30),
-                IletisimEposta = "staj@baskentbilisim.example", OlusturmaTarihi = DateTime.Now.AddDays(-3),
-                Aciklama = "Docker, CI/CD hatları ve Linux sunucu yönetimi üzerinde çalışma. Staj 2 için uygundur; temel Linux komutlarını bilmek gerekir."
-            });
+            devopsIlani);
+
+        // Merve, Staj 2 için Başkent Bilişim'in DevOps ilanına başvurdu; Elif Şahin'in kararını bekliyor
+        db.IlanBasvurulari.Add(new IlanBasvurusu
+        {
+            Ilan = devopsIlani, Ogrenci = merve, BasvuruTarihi = DateTime.Now.AddHours(-20),
+            Not = "Staj 1'imi Konya Yazılım'da backend ekibinde tamamladım. Docker ve Linux ile kişisel projelerimde çalıştım; Staj 2'mi DevOps alanında yapmak istiyorum."
+        });
 
         // --- Bildirimler (sunumda zil ikonunda görünsün) ---
         db.Bildirimler.AddRange(
+            new Bildirim { Kullanici = muh2.Kullanici, Baslik = "Staj ilanınıza yeni başvuru", Mesaj = "Merve Biçer (4. sınıf) \"DevOps / Bulut Altyapı Stajyeri\" ilanınıza başvurdu. Başvuruyu inceleyip kabul ya da ret veriniz.", Link = "/Sorumlu/Ilanlar", Tarih = DateTime.Now.AddHours(-20) },
             new Bildirim { Kullanici = muh2.Kullanici, Baslik = "Defter günleri onayınızı bekliyor", Mesaj = "Emre Yıldız – Staj 1 defterinde onay bekleyen günler var.", Link = "/Sorumlu/Defter", Tarih = DateTime.Now.AddHours(-3) },
             new Bildirim { Kullanici = kpto, Baslik = "KPTO'ya yeni başvuru: SGK işe giriş yapılacak", Mesaj = $"Emre Yıldız (233301012) – Staj 2 başlangıcı {eStaj2Baslangic:dd.MM.yyyy}, Başkent Bilişim Teknolojileri A.Ş.", Link = "/Kpto/Panel", Tarih = DateTime.Now.AddDays(-3) },
             new Bildirim { Kullanici = kpto, Baslik = "KPTO'ya gönderilen başvuru düzenlendi", Mesaj = "Emre Yıldız (233301012) – Staj 2, Başkent Bilişim Teknolojileri A.Ş.: Departman: Bilgi Güvenliği → Siber Güvenlik", Link = "/Kpto/Panel?sekme=giris", Tarih = DateTime.Now.AddDays(-1) },
