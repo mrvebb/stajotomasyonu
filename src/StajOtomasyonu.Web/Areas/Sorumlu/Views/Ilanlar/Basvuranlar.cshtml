@@ -85,6 +85,10 @@
                             Karar: @cevap.ToString("dd.MM.yyyy HH:mm")@(b.CevaplayanSorumlu is null ? "" : $" · {b.CevaplayanSorumlu.Kullanici.AdSoyad}")
                             @if (!string.IsNullOrEmpty(b.CevapNotu)) { <span>· Açıklama: @b.CevapNotu</span> }
                         </div>
+                        @if (b.Durum == IlanBasvuruDurumu.KabulEdildi)
+                        {
+                            <partial name="_IlanStajDurumu" model="b" />
+                        }
                     }
                 </div>
             }

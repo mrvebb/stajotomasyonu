@@ -79,6 +79,7 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
         var liste = await db.IlanBasvurulari
             .Where(b => b.OgrenciID == OgrenciID)
             .Include(b => b.Ilan).ThenInclude(i => i.Firma)
+            .Include(b => b.StajBasvurulari)
             .Include(b => b.CevaplayanSorumlu).ThenInclude(s => s!.Kullanici)
             .OrderByDescending(b => b.BasvuruTarihi)
             .AsNoTracking().ToListAsync();
@@ -162,6 +163,12 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
         if (basvuru.Durum is not (IlanBasvuruDurumu.Bekliyor or IlanBasvuruDurumu.KabulEdildi))
         {
             TempData["Hata"] = "Bu başvuru geri çekilemez.";
+            return RedirectToAction(nameof(Basvurularim));
+        }
+        // Bu kabulle okula yapılmış ve sürmekte olan staj başvurusu varsa önce o iptal edilmeli
+        if (await db.StajBasvurulari.AnyAsync(s => s.IlanBasvuruID == id && !Durumlar.Pasif.Contains(s.Durum)))
+        {
+            TempData["Hata"] = "Bu ilan için okula yaptığınız staj başvurusu sürüyor. Vazgeçtiyseniz önce staj başvurunuzu iptal ediniz (taslaksa siliniz).";
             return RedirectToAction(nameof(Basvurularim));
         }
 

@@ -14,6 +14,9 @@ public class BasvuruFormViewModel : IValidatableObject
     public bool GonderimSonrasi { get; set; }
     public BasvuruDurumu? Durum { get; set; }
 
+    // Firmanın kabul ettiği ilan başvurusundan hazırlanan başvuru (yalnızca yeni başvuruda kullanılır)
+    public int? IlanBasvuruID { get; set; }
+
     [Required(ErrorMessage = "Akademik dönem seçiniz.")]
     [Display(Name = "Akademik Dönem")]
     public int? DonemID { get; set; }

@@ -51,4 +51,7 @@ public class IlanBasvurusu
     public StajIlani Ilan { get; set; } = null!;
     public Ogrenci Ogrenci { get; set; } = null!;
     public IsyeriSorumlusu? CevaplayanSorumlu { get; set; }
+
+    // Kabulden sonra öğrencinin okula (komisyona) yaptığı staj başvurusu; iptal edilip yenisi yapılabilir
+    public ICollection<StajBasvurusu> StajBasvurulari { get; set; } = new List<StajBasvurusu>();
 }

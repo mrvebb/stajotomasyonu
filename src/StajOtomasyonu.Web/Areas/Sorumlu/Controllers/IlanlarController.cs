@@ -139,6 +139,7 @@ public class IlanlarController(StajDbContext db, BildirimServisi bildirim) : Con
         if (ilan is null) return NotFound();
         var basvurular = await db.IlanBasvurulari
             .Where(b => b.IlanID == id && b.Durum != IlanBasvuruDurumu.GeriCekildi)
+            .Include(b => b.StajBasvurulari)
             .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
             .Include(b => b.CevaplayanSorumlu).ThenInclude(s => s!.Kullanici)
             .AsNoTracking().ToListAsync();

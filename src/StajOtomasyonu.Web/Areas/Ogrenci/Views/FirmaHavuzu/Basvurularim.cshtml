@@ -49,15 +49,21 @@
                         </div>
                     }
 
+                    @if (b.Durum == IlanBasvuruDurumu.KabulEdildi)
+                    {
+                        <partial name="_IlanStajDurumu" model="b" />
+                    }
+
+                    @{ var aktifStaj = b.StajBasvurulari.Any(s => !Durumlar.Pasif.Contains(s.Durum)); }
                     <div class="d-flex flex-wrap gap-2 mt-2">
-                        @if (b.Durum == IlanBasvuruDurumu.KabulEdildi)
+                        @if (b.Durum == IlanBasvuruDurumu.KabulEdildi && !aktifStaj)
                         {
                             <a class="btn btn-sm btn-su-sari" asp-controller="Basvuru" asp-action="Yeni" asp-route-ilanBasvuruId="@b.IlanBasvuruID">
                                 <i class="bi bi-file-earmark-plus me-1"></i> Staj başvurusunu hazırla
                             </a>
                         }
                         <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@b.Ilan.FirmaID">Firma bilgisi</a>
-                        @if (b.Durum is IlanBasvuruDurumu.Bekliyor or IlanBasvuruDurumu.KabulEdildi)
+                        @if (b.Durum is IlanBasvuruDurumu.Bekliyor or IlanBasvuruDurumu.KabulEdildi && !aktifStaj)
                         {
                             <form asp-action="GeriCek" asp-route-id="@b.IlanBasvuruID" method="post" class="d-inline"
                                   onsubmit="return confirm('Başvurunuz geri çekilsin mi?@(b.Durum == IlanBasvuruDurumu.KabulEdildi ? " Firmadaki yeriniz başka bir öğrenciye açılır." : "")')">

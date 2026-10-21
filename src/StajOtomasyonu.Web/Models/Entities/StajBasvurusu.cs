@@ -11,6 +11,10 @@ public class StajBasvurusu
     public int? SorumluID { get; set; }
     public int DonemID { get; set; }
 
+    // Firma havuzundaki ilana başvurup kabul edilen öğrencinin bu ilandan hazırladığı staj başvurusu
+    public int? IlanBasvuruID { get; set; }
+    public IlanBasvurusu? IlanBasvurusu { get; set; }
+
     public StajAsamasi StajAsamasi { get; set; }
     public StajTuru StajTuru { get; set; }
     public StajDonemiTipi StajDonemiTipi { get; set; }

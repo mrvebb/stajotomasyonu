@@ -325,6 +325,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.HasOne(x => x.Ilan).WithMany(x => x.Basvurular).HasForeignKey(x => x.IlanID);
             e.HasOne(x => x.Ogrenci).WithMany().HasForeignKey(x => x.OgrenciID);
             e.HasOne(x => x.CevaplayanSorumlu).WithMany().HasForeignKey(x => x.CevaplayanSorumluID);
+            e.HasMany(x => x.StajBasvurulari).WithOne(x => x.IlanBasvurusu).HasForeignKey(x => x.IlanBasvuruID);
             // Öğrenci bir ilana bir kez başvurur (geri çektiyse aynı kayıt yeniden açılır)
             e.HasIndex(x => new { x.IlanID, x.OgrenciID }).IsUnique();
         });

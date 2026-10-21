@@ -1258,6 +1258,9 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<DateTime?>("GuncellemeTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("IlanBasvuruID")
+                        .HasColumnType("int");
+
                     b.Property<string>("IptalNedeni")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -1339,6 +1342,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.HasKey("BasvuruID");
 
                     b.HasIndex("FirmaID");
+
+                    b.HasIndex("IlanBasvuruID");
 
                     b.HasIndex("SgkCikisYapanKullaniciID");
 
@@ -1838,6 +1843,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.IlanBasvurusu", "IlanBasvurusu")
+                        .WithMany("StajBasvurulari")
+                        .HasForeignKey("IlanBasvuruID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.Ogrenci", "Ogrenci")
                         .WithMany("Basvurular")
                         .HasForeignKey("OgrenciID")
@@ -1862,6 +1872,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("Donem");
 
                     b.Navigation("Firma");
+
+                    b.Navigation("IlanBasvurusu");
 
                     b.Navigation("Ogrenci");
 
@@ -1979,6 +1991,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("Ilanlar");
 
                     b.Navigation("Sorumlular");
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IlanBasvurusu", b =>
+                {
+                    b.Navigation("StajBasvurulari");
                 });
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriSorumlusu", b =>

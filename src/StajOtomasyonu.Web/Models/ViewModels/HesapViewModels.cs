@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using StajOtomasyonu.Web.Infrastructure;
 using StajOtomasyonu.Web.Models.Entities;
 
 namespace StajOtomasyonu.Web.Models.ViewModels;
@@ -57,7 +58,7 @@ public class OgrenciKayitViewModel
     [Compare(nameof(Sifre), ErrorMessage = "Şifreler eşleşmiyor.")]
     public string SifreTekrar { get; set; } = "";
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için bilgilerinizin doğruluğunu onaylayınız.")]
+    [Isaretlenmeli(ErrorMessage = "Devam etmek için bilgilerinizin doğruluğunu onaylayınız.")]
     [Display(Name = "Girdiğim bilgilerin doğru olduğunu, yanlış beyanın sorumluluğunun bana ait olduğunu onaylıyorum.")]
     public bool BeyanOnayi { get; set; }
 }

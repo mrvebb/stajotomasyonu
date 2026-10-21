@@ -65,6 +65,7 @@ public class BasvuruController(
             && await db.IlanBasvurulari.Include(x => x.Ilan).AsNoTracking()
                 .FirstOrDefaultAsync(x => x.IlanBasvuruID == ibId && x.OgrenciID == OgrenciID && x.Durum == IlanBasvuruDurumu.KabulEdildi) is { } kabul)
         {
+            vm.IlanBasvuruID = kabul.IlanBasvuruID;
             vm.FirmaID = kabul.Ilan.FirmaID;
             vm.SorumluID = kabul.CevaplayanSorumluID ?? kabul.Ilan.SorumluID;
             vm.Departman = kabul.Ilan.Departman;
@@ -278,7 +279,15 @@ public class BasvuruController(
             return await FormuTekrarGoster();
         }
 
-        if (basvuru is null) db.StajBasvurulari.Add(b);
+        if (basvuru is null)
+        {
+            // İlan başvurusundan gelindiyse bağlantı kurulur: öğrenci ve firma, staj başvurusunun durumunu ilan sayfalarında görür.
+            // Firma formda değiştirildiyse bağlantı kurulmaz.
+            if (vm.IlanBasvuruID is int ibId && await db.IlanBasvurulari.AnyAsync(x => x.IlanBasvuruID == ibId && x.OgrenciID == OgrenciID
+                    && x.Durum == IlanBasvuruDurumu.KabulEdildi && x.Ilan.FirmaID == firma.FirmaID))
+                b.IlanBasvuruID = ibId;
+            db.StajBasvurulari.Add(b);
+        }
 
         if (yeniHesapAcildi)
             await bildirim.KomisyonaAsync("Yeni işyeri sorumlusu kaydı",
@@ -609,6 +618,14 @@ public class BasvuruController(
         await bildirim.KomisyonaAsync(tekrar ? "Eksik evrakı tamamlanan başvuru" : "Yeni staj başvurusu",
             $"{b.Ogrenci.Kullanici.AdSoyad} – {b.StajAsamasi.GorunenAd()}, {b.Firma.FirmaAdi}",
             $"/Komisyon/Basvurular/Detay/{id}");
+        // İlanından kabul ettiği öğrencinin okula başvurduğunu firma da bilsin
+        if (!tekrar && b.IlanBasvuruID is int ibId)
+        {
+            var ilanId = await db.IlanBasvurulari.Where(x => x.IlanBasvuruID == ibId).Select(x => x.IlanID).FirstAsync();
+            await bildirim.SorumluyaAsync(b.SorumluID, "Kabul ettiğiniz öğrenci okula başvurdu",
+                $"{b.Ogrenci.Kullanici.AdSoyad} staj başvurusunu ({b.StajAsamasi.GorunenAd()}, {b.BaslangicTarihi:dd.MM.yyyy} – {b.BitisTarihi:dd.MM.yyyy}) staj komisyonuna gönderdi. Komisyon onayından sonra Stajyerlerim listenize eklenecek.",
+                $"/Sorumlu/Ilanlar/Basvuranlar/{ilanId}");
+        }
         await db.SaveChangesAsync();
 
         TempData["Basari"] = "Başvurunuz staj komisyonuna gönderildi. Sonucu bu sayfadan ve bildirimlerden takip edebilirsiniz.";
