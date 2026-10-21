@@ -19,6 +19,9 @@ public class StajBasvurusu
     public StajTuru StajTuru { get; set; }
     public StajDonemiTipi StajDonemiTipi { get; set; }
 
+    // Öğrenci Beyan ve Taahhütnamesi: genel sağlık sigortası durumu (eski başvurularda boş olabilir)
+    public SigortaBeyani? SigortaBeyani { get; set; }
+
     // Rehber 1: Staj 1 ve Staj 2 aynı firmada ise farklı departmanda olmalı
     public string Departman { get; set; } = null!;
 

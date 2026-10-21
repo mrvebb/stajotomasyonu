@@ -13,12 +13,12 @@
     </div>
     <div class="table-responsive">
         <table class="table su-tablo su-mobil-kart">
-            <thead><tr><th>Kişi</th><th>Telefon</th><th>Son Giriş</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
+            <thead><tr><th>Birim</th><th>Telefon</th><th>Son Giriş</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
             <tbody>
                 @foreach (var k in Model)
                 {
                     <tr>
-                        <td data-etiket="Kişi"><div class="fw-medium">@k.AdSoyad</div><small class="text-secondary">@k.Email</small></td>
+                        <td data-etiket="Birim"><div class="fw-medium">@k.AdSoyad</div><small class="text-secondary">@k.Email</small></td>
                         <td data-etiket="Telefon" class="mobil-satir">@(k.Telefon ?? "—")</td>
                         <td data-etiket="Son giriş" class="mobil-satir small">@(k.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
                         <td data-etiket="Hesap" class="mobil-satir"><span class="rozet @(k.AktifMi ? "rozet-yesil" : "rozet-gri")">@(k.AktifMi ? "Aktif" : "Pasif")</span></td>

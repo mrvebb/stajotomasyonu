@@ -103,6 +103,10 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "SPAS Müstehaklık Belgesi")]
     public IFormFile? SpasDosya { get; set; }
 
+    [Required(ErrorMessage = "Öğrenci Beyan ve Taahhütnamesi'nde sigorta durumunuzu seçiniz.")]
+    [Display(Name = "Sigorta beyanı")]
+    public SigortaBeyani? SigortaBeyani { get; set; }
+
     // Düzenlemede daha önce yüklenmiş evrakın adı (yeniden yüklemek isteğe bağlıdır)
     public string? MevcutForm2 { get; set; }
     public string? MevcutSpas { get; set; }

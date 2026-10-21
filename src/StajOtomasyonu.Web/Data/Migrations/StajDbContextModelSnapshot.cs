@@ -1309,6 +1309,10 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int?>("SgkGirisYapanKullaniciID")
                         .HasColumnType("int");
 
+                    b.Property<string>("SigortaBeyani")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<DateTime?>("SonucIlanTarihi")
                         .HasColumnType("datetime2");
 

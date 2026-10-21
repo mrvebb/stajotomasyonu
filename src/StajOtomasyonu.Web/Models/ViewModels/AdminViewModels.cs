@@ -171,5 +171,6 @@ public class KptoPersoneliFormViewModel : HesapFormu
 
 public class BolumBaskaniFormViewModel : HesapFormu
 {
+    public const string BirimAdi = "Bölüm Başkanı";
     public int? KullaniciID { get; set; }
 }

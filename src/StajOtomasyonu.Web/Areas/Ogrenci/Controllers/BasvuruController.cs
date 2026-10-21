@@ -91,7 +91,7 @@ public class BasvuruController(
 
         var vm = new BasvuruFormViewModel
         {
-            BasvuruID = b.BasvuruID, DonemID = b.DonemID, StajAsamasi = b.StajAsamasi, StajTuru = b.StajTuru,
+            BasvuruID = b.BasvuruID, DonemID = b.DonemID, StajAsamasi = b.StajAsamasi, StajTuru = b.StajTuru, SigortaBeyani = b.SigortaBeyani,
             FirmaID = b.FirmaID, SorumluID = b.SorumluID, Departman = b.Departman,
             BaslangicTarihi = b.BaslangicTarihi, BitisTarihi = b.BitisTarihi, CumartesiDahilMi = b.CumartesiDahilMi,
             GonderimSonrasi = Durumlar.GonderimSonrasiDuzenlenebilir.Contains(b.Durum), Durum = b.Durum
@@ -256,6 +256,7 @@ public class BasvuruController(
         b.DonemID = donem.DonemID;
         b.StajAsamasi = vm.StajAsamasi;
         b.StajTuru = vm.StajTuru;
+        b.SigortaBeyani = vm.SigortaBeyani;
         b.StajDonemiTipi = donem.DonemTipi == DonemTipi.Yaz ? StajDonemiTipi.YazTatili : StajDonemiTipi.DersDonemi;
         b.Firma = firma;
         b.FirmaID = firma.FirmaID;
@@ -340,6 +341,7 @@ public class BasvuruController(
     private static Dictionary<string, string> DuzenlemeOzeti(StajBasvurusu b, string? sorumluAdi) => new()
     {
         ["Staj türü"] = b.StajTuru.GorunenAd(),
+        ["Sigorta beyanı"] = b.SigortaBeyani?.GorunenAd() ?? "—",
         ["İşyeri sorumlusu"] = sorumluAdi ?? "—",
         ["Departman"] = b.Departman,
         ["Başlangıç tarihi"] = b.BaslangicTarihi.ToString("dd.MM.yyyy"),
@@ -603,6 +605,8 @@ public class BasvuruController(
         var tipler = await db.EvrakTipleri.ToListAsync();
         var hatalar = BasvuruKurallari.EksikEvraklar(b, BasvuruKurallari.GonderimEvraklari(b), tipler)
             .Select(ad => $"{ad} yüklenmedi.").ToList();
+        if (b.SigortaBeyani is null)
+            hatalar.Add("Öğrenci Beyan ve Taahhütnamesi'nde sigorta durumunuzu seçmediniz. Başvuruyu düzenleyip seçiniz.");
         hatalar.AddRange(await kurallar.KontrolEtAsync(b, b.Ogrenci, b.Firma, b.Donem, ayar, gonderim: true));
 
         if (hatalar.Count > 0)

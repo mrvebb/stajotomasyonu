@@ -74,7 +74,7 @@ Giriş sayfasındaki "Demo Hesaplar" listesinde bir isme tıklayınca bilgiler f
 
 | Rol | Kişi | E-posta | Demo durumu |
 |---|---|---|---|
-| Bölüm başkanı (salt okunur) | Prof. Dr. Fatih BAŞÇİFTÇİ | bolum.baskani@selcuk.edu.tr | Tüm stajlar, SGK, firmalar, komisyon ve sorumlu raporları |
+| Bölüm başkanı (salt okunur) | Bölüm Başkanı (birim hesabı) | bolum.baskani@selcuk.edu.tr | Tüm stajlar, SGK, firmalar, komisyon ve sorumlu raporları |
 | KPTO | KPTO | kpto@selcuk.edu.tr | Emre'nin Staj 2 SGK girişi bekliyor (onaydan sonra düzenlendi), Emre'nin dekontu kontrol bekliyor |
 | Komisyon başkanı (yönetim işlemleri de) | Doç. Dr. Onur İNAN | onur.inan@selcuk.edu.tr | Bursa'daki firma uygunluk kararı bekliyor |
 | Komisyon üyesi | Arş. Gör. Yusuf ERYEŞİL | yusuf.eryesil@selcuk.edu.tr | – |

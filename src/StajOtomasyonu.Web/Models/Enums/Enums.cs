@@ -66,6 +66,15 @@ public enum StajTuru
     [Display(Name = "Gönüllü")] IstegeBagli
 }
 
+// Öğrenci Beyan ve Taahhütnamesi (SPAS ile birlikte): öğrencinin genel sağlık sigortası (GSS) durumu.
+// KPTO, SGK işe giriş bildirgesini bu beyana göre verir.
+public enum SigortaBeyani
+{
+    [Display(Name = "Aile üzerinden GSS var · İş ve kaza sigortası")] AiledenGssVar,
+    [Display(Name = "Aile üzerinden GSS yok · Genel sigorta")] AiledenGssYok,
+    [Display(Name = "Çalıştığı için GSS var · İş ve kaza sigortası")] CalistigiIcinGssVar
+}
+
 // Firma havuzundaki ilana yapılan başvurunun durumu (ilan sahibi firma karar verir)
 public enum IlanBasvuruDurumu
 {

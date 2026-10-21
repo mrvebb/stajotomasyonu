@@ -23,6 +23,7 @@ public class BolumBaskaniController(StajDbContext db, IPasswordHasher<Kullanici>
     [HttpPost]
     public async Task<IActionResult> Yeni(BolumBaskaniFormViewModel vm)
     {
+        BirimAdiVer(vm);
         if (await KullanicilarController.EmailKullaniliyorMuAsync(db, vm.Email ?? "", null))
             ModelState.AddModelError(nameof(vm.Email), "Bu e-posta adresi başka bir hesapta kullanılıyor.");
         if (!ModelState.IsValid) return View("Form", vm);
@@ -47,6 +48,7 @@ public class BolumBaskaniController(StajDbContext db, IPasswordHasher<Kullanici>
         var k = await db.Kullanicilar.FirstOrDefaultAsync(x => x.KullaniciID == id && x.Rol == Rol.BolumBaskani);
         if (k is null) return NotFound();
         vm.KullaniciID = id;
+        BirimAdiVer(vm);
         if (await KullanicilarController.EmailKullaniliyorMuAsync(db, vm.Email ?? "", id))
             ModelState.AddModelError(nameof(vm.Email), "Bu e-posta adresi başka bir hesapta kullanılıyor.");
         if (!ModelState.IsValid) return View("Form", vm);
@@ -55,5 +57,14 @@ public class BolumBaskaniController(StajDbContext db, IPasswordHasher<Kullanici>
         await db.SaveChangesAsync();
         TempData["Basari"] = "Bölüm başkanı hesabı güncellendi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // Bölüm başkanlığı bir birim hesabıdır (KPTO gibi): kişi adı tutulmaz, her yerde "Bölüm Başkanı" görünür
+    private void BirimAdiVer(BolumBaskaniFormViewModel vm)
+    {
+        vm.Ad = BolumBaskaniFormViewModel.BirimAdi;
+        vm.Soyad = "";
+        ModelState.Remove(nameof(vm.Ad));
+        ModelState.Remove(nameof(vm.Soyad));
     }
 }

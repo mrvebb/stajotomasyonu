@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Models.Entities;
 using StajOtomasyonu.Web.Models.Enums;
+using StajOtomasyonu.Web.Models.ViewModels;
 using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Data;
@@ -24,8 +25,8 @@ public static class DemoVeriYukleyici
             k.SifreHash = hasher.HashPassword(k, DemoSifre);
             return k;
         }
-        // Kullanıcı tablosunda unvan alanı yok; unvan ada yazılır
-        Kullanici BolumBaskani() => K(BolumBaskaniEmail, Rol.BolumBaskani, "Prof. Dr. Fatih", "BAŞÇİFTÇİ", "0332 223 00 01");
+        // Bölüm başkanlığı birim hesabıdır (KPTO gibi): kişi adı tutulmaz
+        Kullanici BolumBaskani() => K(BolumBaskaniEmail, Rol.BolumBaskani, BolumBaskaniFormViewModel.BirimAdi, "", "0332 223 00 01");
 
         if (await db.Kullanicilar.AnyAsync())
         {
@@ -37,22 +38,23 @@ public static class DemoVeriYukleyici
                 db.Kullanicilar.Add(BolumBaskani());
                 await db.SaveChangesAsync();
             }
-            // İlk sürümde demo bölüm başkanına geçici bir isim verilmişti; adını güncelle
-            var eski = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == BolumBaskaniEmail && k.Ad == "Ahmet" && k.Soyad == "YILMAZ");
-            if (eski is not null)
+            // Demo bölüm başkanı ve KPTO hesapları önceden kişi adlarıyla açılmıştı; birim adlarına çevrilir
+            foreach (var (email, birim) in new[] { (BolumBaskaniEmail, BolumBaskaniFormViewModel.BirimAdi), (KptoEmail, "KPTO") })
             {
-                eski.Ad = "Prof. Dr. Fatih";
-                eski.Soyad = "BAŞÇİFTÇİ";
+                var hesap = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == email && (k.Ad != birim || k.Soyad != ""));
+                if (hesap is null) continue;
+                hesap.Ad = birim;
+                hesap.Soyad = "";
                 await db.SaveChangesAsync();
             }
-            // Demo KPTO hesabı önceden kişi adıyla (Fatma Kaya) açılmıştı; birim adına çevrilir
-            var eskiKpto = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == KptoEmail && k.Ad == "Fatma" && k.Soyad == "Kaya");
-            if (eskiKpto is not null)
-            {
-                eskiKpto.Ad = "KPTO";
-                eskiKpto.Soyad = "";
-                await db.SaveChangesAsync();
-            }
+            await EskiSekreterHesabiniKaldirAsync(db);
+            // Sigorta beyanı sonradan eklendi: demo öğrencilerinin mevcut başvurularına örnek beyan verilir
+            string[] demoOgrenciler = ["233301047", "233301012"];
+            await db.StajBasvurulari.Where(b => b.SigortaBeyani == null && demoOgrenciler.Contains(b.Ogrenci.OgrenciNo))
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.SigortaBeyani, SigortaBeyani.AiledenGssVar));
+            // Sigorta işlemleri KPTO'ya geçmeden önce oluşan demo bildirimleri
+            await db.Bildirimler.Where(b => b.Mesaj.Contains("fakülte sekreterliği tarafından"))
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mesaj, b => b.Mesaj.Replace("fakülte sekreterliği tarafından", "KPTO tarafından")));
             return;
         }
 
@@ -154,7 +156,7 @@ public static class DemoVeriYukleyici
             var bitis = IsGunuHesaplayici.BitisTarihiHesapla(baslangic, 20, false, tatiller);
             return new StajBasvurusu
             {
-                Ogrenci = o, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu, StajDonemiTipi = dt,
+                Ogrenci = o, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu, SigortaBeyani = SigortaBeyani.AiledenGssVar, StajDonemiTipi = dt,
                 Departman = departman, BaslangicTarihi = baslangic, BitisTarihi = bitis,
                 ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(baslangic, bitis, false, tatiller),
                 Durum = durum, OlusturmaTarihi = baslangic.AddDays(-45).ToDateTime(new TimeOnly(10, 0)),
@@ -360,6 +362,33 @@ public static class DemoVeriYukleyici
                 OnayTarihi = onayBekliyor ? null : tarih.ToDateTime(new TimeOnly(17, 30)),
                 OlusturmaTarihi = tarih.ToDateTime(new TimeOnly(17, 0))
             });
+        }
+    }
+
+    // Bölüm sekreteri rolü kaldırıldı: eski demo veritabanlarında kalan pasif sekreter hesabı (ör. sekreter@selcuk.edu.tr)
+    // duyuruların yazarı ve komisyon listesinde görünmesin diye silinir; duyuruları komisyon başkanına aktarılır.
+    private static async Task EskiSekreterHesabiniKaldirAsync(StajDbContext db)
+    {
+        var sekreter = await db.Kullanicilar.Include(k => k.KomisyonUyesi)
+            .FirstOrDefaultAsync(k => k.Email == "sekreter@selcuk.edu.tr" && !k.AktifMi);
+        var baskan = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == "onur.inan@selcuk.edu.tr");
+        if (sekreter is null || baskan is null) return;
+        if (sekreter.KomisyonUyesi is not null && await db.KomisyonKararlari.AnyAsync(x => x.UyeID == sekreter.KomisyonUyesi.UyeID))
+            return;
+
+        await db.Duyurular.Where(d => d.OlusturanKullaniciID == sekreter.KullaniciID)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.OlusturanKullaniciID, baskan.KullaniciID));
+        await db.Bildirimler.Where(b => b.KullaniciID == sekreter.KullaniciID).ExecuteDeleteAsync();
+        try
+        {
+            if (sekreter.KomisyonUyesi is not null) db.KomisyonUyeleri.Remove(sekreter.KomisyonUyesi);
+            db.Kullanicilar.Remove(sekreter);
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Hesaba bağlı başka kayıt varsa (ör. yüklediği evrak) dokunulmaz
+            db.ChangeTracker.Clear();
         }
     }
 }

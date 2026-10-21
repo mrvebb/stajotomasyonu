@@ -52,6 +52,7 @@
                             <td data-etiket="Öğrenci">
                                 <div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div>
                                 <div class="small text-secondary">No: @b.Ogrenci.OgrenciNo · T.C.: <span class="font-monospace">@b.Ogrenci.TCKN</span></div>
+                                <div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div>
                                 <partial name="_Notlar" model="b" />
                             </td>
                             <td data-etiket="Staj"><div>@b.Firma.FirmaAdi</div><div class="small text-secondary">@b.StajAsamasi.GorunenAd() · @b.Firma.Sehir · @b.Durum.GorunenAd()</div></td>
@@ -92,6 +93,7 @@
                             <td data-etiket="Öğrenci">
                                 <div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div>
                                 <div class="small text-secondary">No: @b.Ogrenci.OgrenciNo · T.C.: <span class="font-monospace">@b.Ogrenci.TCKN</span></div>
+                                <div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div>
                                 <partial name="_Notlar" model="b" />
                             </td>
                             <td data-etiket="Staj"><div>@b.Firma.FirmaAdi</div><div class="small"><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></div></td>
@@ -140,7 +142,7 @@
                     @foreach (var b in Model.Tamamlanan)
                     {
                         <tr>
-                            <td data-etiket="Öğrenci"><div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div><div class="small text-secondary">@b.Ogrenci.OgrenciNo</div></td>
+                            <td data-etiket="Öğrenci"><div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div><div class="small text-secondary">@b.Ogrenci.OgrenciNo</div><div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div></td>
                             <td data-etiket="Staj">@b.Firma.FirmaAdi<div class="small text-secondary">@b.StajAsamasi.GorunenAd() · @b.Donem.AkademikYil</div></td>
                             <td data-etiket="Başlangıç" class="mobil-satir">@b.SgkGirisTarihi?.ToString("dd.MM.yyyy")</td>
                             <td data-etiket="Ayrılış" class="mobil-satir">@b.SgkCikisTarihi?.ToString("dd.MM.yyyy")</td>

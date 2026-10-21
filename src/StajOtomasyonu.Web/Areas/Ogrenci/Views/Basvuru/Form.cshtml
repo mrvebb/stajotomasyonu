@@ -211,6 +211,25 @@
                     <div class="form-text"><i class="bi bi-check-circle-fill text-success"></i> Yüklü: @Model.MevcutSpas – değiştirmek için yeni dosya seçebilirsiniz.</div>
                 }
             </div>
+            <div class="col-12">
+                <fieldset class="border rounded-3 p-3">
+                    <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">Öğrenci Beyan ve Taahhütnamesi</legend>
+                    <p class="small text-secondary mb-2">Sigorta (SGK) işlemleriniz KPTO tarafından bu beyana göre yapılır. Size uyan seçeneği işaretleyiniz.</p>
+                    @foreach (var (deger, metin) in new (SigortaBeyani, string)[]
+                    {
+                        (SigortaBeyani.AiledenGssVar, "Ailemden Annem / Babam üzerinden Genel sağlık sigortası kapsamında <strong><u>sağlık hizmeti alıyorum</u></strong>. Bu nedenle mesleki uygulama boyunca genel sağlık sigortası kapsamında olmayı kabul etmiyorum. <strong>(İŞ VE KAZA SİGORTASI)</strong>"),
+                        (SigortaBeyani.AiledenGssYok, "Ailemden Annem / Babam üzerinden Genel sağlık sigortası kapsamında <strong><u>sağlık hizmeti almıyorum</u></strong>. Bu nedenle mesleki uygulama boyunca genel sağlık sigortası kapsamında olmayı kabul ediyorum. <strong>(GENEL SİGORTA)</strong>"),
+                        (SigortaBeyani.CalistigiIcinGssVar, "Kamu / özel sektörde çalışmamdan dolayı genel sağlık sigortası kapsamında sağlık hizmeti alıyorum. Bu nedenle staj / işyeri eğitimim süresince genel sağlık sigortası kapsamında olmayı kabul etmiyorum."),
+                    })
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" asp-for="SigortaBeyani" value="@deger" id="sigorta-@deger" />
+                            <label class="form-check-label small" for="sigorta-@deger">@Html.Raw(metin)</label>
+                        </div>
+                    }
+                    <span asp-validation-for="SigortaBeyani" class="text-danger small"></span>
+                </fieldset>
+            </div>
             @if (!ViewData.ModelState.IsValid && (Model.Form2Dosya is not null || Model.SpasDosya is not null))
             {
                 <div class="col-12"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Form hatalı olduğu için seçtiğiniz dosyalar kaydedilmedi; lütfen dosyaları yeniden seçiniz.</div></div>

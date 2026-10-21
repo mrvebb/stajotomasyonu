@@ -14,6 +14,12 @@
         <dt>Staj</dt>
         <dd>@Model.StajAsamasi.GorunenAd() · @Model.StajTuru.GorunenAd() · @Model.StajDonemiTipi.GorunenAd()</dd>
 
+        @if (User.Rol() != Rol.IsyeriSorumlusu)
+        {
+            <dt>Sigorta</dt>
+            <dd><partial name="_SigortaBeyani" model="Model.SigortaBeyani" /></dd>
+        }
+
         <dt>Dönem</dt>
         <dd>@Model.Donem.AkademikYil @Model.Donem.DonemTipi.GorunenAd()</dd>
 
