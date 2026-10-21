@@ -1,0 +1,39 @@
+@model List<Kullanici>
+@{
+    ViewData["Title"] = "KPTO Personeli";
+}
+<div class="alert alert-info small">
+    <i class="bi bi-info-circle me-1"></i> Tüm sigorta işlemleri KPTO'da yürütülür. Komisyonun onayladığı başvurular KPTO'ya gönderilir; KPTO personeli stajyerlerin
+    SGK işe giriş ve işten ayrılış bildirgelerini işler ve staj ücreti dekontlarını kontrol eder.
+    Bu hesap yalnızca KPTO panelini görür; staj defterlerine ve değerlendirmelere erişemez.
+</div>
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">KPTO · Sigorta ve Dekont İşlemleri</h2>
+        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-person-plus me-1"></i> Yeni KPTO Personeli</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table su-tablo su-mobil-kart">
+            <thead><tr><th>Kişi</th><th>Telefon</th><th>Son Giriş</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    <tr>
+                        <td data-etiket="Kişi"><div class="fw-medium">@k.AdSoyad</div><small class="text-secondary">@k.Email</small></td>
+                        <td data-etiket="Telefon" class="mobil-satir">@(k.Telefon ?? "—")</td>
+                        <td data-etiket="Son giriş" class="mobil-satir small">@(k.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td data-etiket="Hesap" class="mobil-satir"><span class="rozet @(k.AktifMi ? "rozet-yesil" : "rozet-gri")">@(k.AktifMi ? "Aktif" : "Pasif")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@k.KullaniciID" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <partial name="_HesapIslemleri" model="k" />
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="bos-durum">Henüz KPTO personeli tanımlanmadı. Sigorta ve dekont bildirimleri kimseye gitmez.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

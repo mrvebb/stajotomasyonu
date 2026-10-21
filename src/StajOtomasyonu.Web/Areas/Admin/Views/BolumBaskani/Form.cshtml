@@ -1,0 +1,24 @@
+@model BolumBaskaniFormViewModel
+@{
+    var yeni = Model.KullaniciID is null;
+    ViewData["Title"] = yeni ? "Yeni Bölüm Başkanı Hesabı" : "Bölüm Başkanı Hesabını Düzenle";
+}
+<div class="su-kart">
+    <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.KullaniciID">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" placeholder="Unvanıyla, ör. Prof. Dr. Fatih" /><span asp-validation-for="Ad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Soyad" class="form-label"></label><input asp-for="Soyad" class="form-control" /><span asp-validation-for="Soyad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" placeholder="ad.soyad@selcuk.edu.tr" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /></div>
+        </div>
+        @if (yeni)
+        {
+            <p class="small text-secondary mt-3 mb-0">Kaydettiğinizde geçici bir şifre üretilir; kişi ilk girişte şifresini değiştirir.</p>
+        }
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            <button class="btn btn-su-sari">Kaydet</button>
+        </div>
+    </form>
+</div>

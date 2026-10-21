@@ -1,0 +1,112 @@
+@model KomisyonBasvuruDetayViewModel
+@{
+    var b = Model.Basvuru;
+    ViewData["Title"] = $"Başvuru İnceleme · {b.Ogrenci.Kullanici.AdSoyad}";
+    var kararVerilebilir = b.Durum == BasvuruDurumu.Gonderildi;
+}
+<div class="su-kart mb-4"><partial name="_DurumAkisi" model="b.Durum" /></div>
+
+<partial name="_SgkDurumu" model="b" />
+<partial name="_BasvuruGecmisi" model="b" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><partial name="_BasvuruOzet" model="b" /></div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Kontrol Listesi</h2>
+            <ul class="su-kontrol">
+                <li>
+                    @if (b.Ogrenci.TamamlananYariyil >= Model.Ayar.MinYariyil) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
+                    <span>Tamamlanan yarıyıl: @b.Ogrenci.TamamlananYariyil</span>
+                </li>
+                <li>
+                    @if (b.Firma.OnayDurumu == FirmaOnayDurumu.Uygun) { <i class="bi bi-check-circle-fill text-success"></i> }
+                    else { <i class="bi bi-exclamation-circle-fill text-warning"></i> }
+                    <span>Firma uygunluğu: <strong>@b.Firma.OnayDurumu.GorunenAd()</strong></span>
+                </li>
+                <li>
+                    @if (b.Sorumlu is not null) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
+                    <span>Sorumlu mezuniyeti: @(b.Sorumlu is null ? "belirtilmedi" : $"{b.Sorumlu.MezuniyetBolumu.GorunenAd()}, {b.Sorumlu.UniversiteOzeti}")</span>
+                </li>
+                <li>
+                    @if (b.ToplamIsGunu >= Model.Ayar.GerekenGun(b.StajAsamasi)) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
+                    <span>Staj süresi: @b.ToplamIsGunu iş günü (gereken @Model.Ayar.GerekenGun(b.StajAsamasi))</span>
+                </li>
+                <li>
+                    @if (Model.EksikEvraklar.Count == 0) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
+                    <span>Zorunlu evraklar @(Model.EksikEvraklar.Count == 0 ? "tamam" : "eksik: " + string.Join(", ", Model.EksikEvraklar))</span>
+                </li>
+                @foreach (var u in Model.KuralUyarilari)
+                {
+                    <li><i class="bi bi-exclamation-triangle-fill text-warning"></i> <span>@u</span></li>
+                }
+            </ul>
+
+            @if (b.Firma.OnayDurumu != FirmaOnayDurumu.Uygun)
+            {
+                <div class="border rounded-3 p-3 mt-3" style="background:var(--su-zemin)">
+                    <div class="fw-semibold small mb-2">Firma Uygunluk Kararı</div>
+                    <form asp-controller="Firmalar" asp-action="Karar" asp-route-id="@b.FirmaID" method="post">
+                        <input type="hidden" name="donusBasvuruId" value="@b.BasvuruID" />
+                        <textarea name="aciklama" class="form-control form-control-sm mb-2" rows="2" maxlength="1000" placeholder="Açıklama (ör. bilgisayar mühendisi istihdam ediyor)"></textarea>
+                        <div class="d-flex gap-2">
+                            <button name="durum" value="@FirmaOnayDurumu.Uygun" class="btn btn-sm btn-success flex-fill">Firma Uygun</button>
+                            <button name="durum" value="@FirmaOnayDurumu.UygunDegil" class="btn btn-sm btn-outline-danger flex-fill">Uygun Değil</button>
+                        </div>
+                    </form>
+                    <a class="small d-block mt-2" asp-controller="Firmalar" asp-action="Detay" asp-route-id="@b.FirmaID">Firma ayrıntıları</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Evraklar</h2>
+    <partial name="_EvrakListesi" model="new EvrakListesiModel(b, KomisyonInceleyebilir: true)" />
+</div>
+
+@if (kararVerilebilir)
+{
+    <div class="su-kart mb-4 border-warning">
+        <h2 class="su-kart-baslik kucuk">Komisyon Kararı</h2>
+        @if (Model.OnayEngeli is not null)
+        {
+            <div class="alert alert-warning small"><i class="bi bi-info-circle"></i> Onay verilemez: @Model.OnayEngeli</div>
+        }
+        <form asp-action="Karar" asp-route-id="@b.BasvuruID" method="post">
+            <label class="form-label" for="gerekce">Gerekçe / açıklama <span class="text-secondary small">(evrak eksik ve ret kararlarında zorunlu, öğrenciye gösterilir)</span></label>
+            <textarea id="gerekce" name="gerekce" class="form-control mb-3" rows="3" maxlength="2000"></textarea>
+            <div class="d-flex flex-wrap gap-2">
+                <button name="sonuc" value="@KararSonucu.Onaylandi" class="btn btn-success" @(Model.OnayEngeli is null ? null : "disabled")><i class="bi bi-check-circle me-1"></i> Onayla</button>
+                <button name="sonuc" value="@KararSonucu.EvrakEksik" class="btn btn-warning"><i class="bi bi-file-earmark-x me-1"></i> Evrak Eksik</button>
+                <button name="sonuc" value="@KararSonucu.Reddedildi" class="btn btn-outline-danger" onclick="return confirm('Başvuru reddedilecek. Emin misiniz?')"><i class="bi bi-x-circle me-1"></i> Reddet</button>
+            </div>
+        </form>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Karar Geçmişi</h2>
+            <partial name="_KararGecmisi" model="b.Kararlar" />
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Öğrencinin Diğer Stajları</h2>
+            @if (Model.OgrencininDigerStajlari.Count == 0)
+            {
+                <div class="bos-durum"><i class="bi bi-folder2"></i>Başka staj kaydı yok.</div>
+            }
+            @foreach (var d in Model.OgrencininDigerStajlari)
+            {
+                <div class="d-flex justify-content-between border-bottom py-2 small">
+                    <span>@d.StajAsamasi.GorunenAd() · @d.Firma.FirmaAdi · @d.Departman</span>
+                    <span class="rozet @d.Durum.RozetSinifi()">@d.Durum.GorunenAd()</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

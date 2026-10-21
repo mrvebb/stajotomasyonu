@@ -1,0 +1,62 @@
+@model StajBasvurusu
+@{
+    var sorumlu = Model.Sorumlu;
+}
+<div class="su-kart h-100">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <h2 class="su-kart-baslik kucuk mb-0">Staj Bilgileri</h2>
+        <span class="rozet @Model.Durum.RozetSinifi()">@Model.Durum.GorunenAd()</span>
+    </div>
+    <dl class="su-bilgi">
+        <dt>Öğrenci</dt>
+        <dd>@Model.Ogrenci.Kullanici.AdSoyad <span class="text-secondary">· @Model.Ogrenci.OgrenciNo · @Model.Ogrenci.Sinif. sınıf</span></dd>
+
+        <dt>Staj</dt>
+        <dd>@Model.StajAsamasi.GorunenAd() · @Model.StajTuru.GorunenAd() · @Model.StajDonemiTipi.GorunenAd()</dd>
+
+        <dt>Dönem</dt>
+        <dd>@Model.Donem.AkademikYil @Model.Donem.DonemTipi.GorunenAd()</dd>
+
+        <dt>Firma</dt>
+        <dd>
+            @Model.Firma.FirmaAdi
+            <span class="rozet @(Model.Firma.OnayDurumu == FirmaOnayDurumu.Uygun ? "rozet-yesil" : Model.Firma.OnayDurumu == FirmaOnayDurumu.UygunDegil ? "rozet-kirmizi" : "rozet-sari") ms-1">@Model.Firma.OnayDurumu.GorunenAd()</span>
+            <div class="small text-secondary">@Model.Firma.FaaliyetAlani.GorunenAd() · @Model.Firma.Sehir / @Model.Firma.Ulke @(Model.Firma.YurtDisiMi ? "· Yurt dışı" : "") @(Model.Firma.UniversiteKurumuMu ? "· Üniversite kurumu" : "")</div>
+        </dd>
+
+        <dt>Departman</dt>
+        <dd>@Model.Departman</dd>
+
+        <dt>Sorumlu</dt>
+        <dd>
+            @if (sorumlu is null) { <span class="text-secondary">Belirtilmedi</span> }
+            else
+            {
+                @sorumlu.Kullanici.AdSoyad @(string.IsNullOrEmpty(sorumlu.Unvan) ? "" : $"· {sorumlu.Unvan}")
+                <div class="small text-secondary">@sorumlu.MezuniyetBolumu.GorunenAd(), @sorumlu.UniversiteOzeti ·@sorumlu.Kullanici.Email</div>
+            }
+        </dd>
+
+        <dt>Tarihler</dt>
+        <dd>
+            @Model.BaslangicTarihi.ToString("dd.MM.yyyy") – @Model.BitisTarihi.ToString("dd.MM.yyyy")
+            <span class="text-secondary">· @Model.ToplamIsGunu iş günü @(Model.CumartesiDahilMi ? "(Cumartesi dahil)" : "")</span>
+        </dd>
+
+        @if (Model.MulakatTarihi is DateTime mulakat)
+        {
+            <dt>Mülakat</dt>
+            <dd>@mulakat.ToString("dd.MM.yyyy HH:mm") <span class="text-secondary">· @Model.MulakatYeri</span></dd>
+        }
+        @if (Model.KabulEdilenGunSayisi is int kabul)
+        {
+            <dt>Kabul Edilen</dt>
+            <dd><strong>@kabul / @Model.ToplamIsGunu gün</strong></dd>
+        }
+        @if (!string.IsNullOrEmpty(Model.IptalNedeni))
+        {
+            <dt>İptal Nedeni</dt>
+            <dd>@Model.IptalNedeni</dd>
+        }
+    </dl>
+</div>

@@ -1,0 +1,32 @@
+@model List<Bildirim>
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Bildirimler";
+}
+<div class="su-kart">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <h2 class="su-kart-baslik kucuk">Bildirimlerim</h2>
+        @if (Model.Any(b => !b.OkunduMu))
+        {
+            <form asp-action="TumunuOkundu" method="post"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-all"></i> Tümünü okundu say</button></form>
+        }
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-bell-slash"></i>Bildiriminiz yok.</div>
+    }
+    @foreach (var b in Model)
+    {
+        <form asp-action="BildirimAc" asp-route-id="@b.BildirimID" method="post" class="su-duyuru su-bildirim rounded-3 px-2 @(b.OkunduMu ? null : "okunmadi")">
+            <div class="su-ikon-kutu"><i class="bi @(b.OkunduMu ? "bi-bell" : "bi-bell-fill")"></i></div>
+            <div class="flex-grow-1">
+                <div class="su-duyuru-tarih">@b.Tarih.ToString("dd.MM.yyyy HH:mm")</div>
+                <div class="su-duyuru-baslik">@b.Baslik @if (!b.OkunduMu) { <span class="rozet rozet-sari ms-1">Yeni</span> }</div>
+                <p class="su-duyuru-icerik">@b.Mesaj</p>
+            </div>
+            <div class="align-self-center">
+                <button class="btn btn-sm btn-outline-primary text-nowrap">@(string.IsNullOrEmpty(b.Link) ? "Okundu" : "Aç")</button>
+            </div>
+        </form>
+    }
+</div>

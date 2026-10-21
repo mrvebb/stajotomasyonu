@@ -1,0 +1,71 @@
+@model BolumOgrenciDetayViewModel
+@{
+    var o = Model.Ogrenci;
+    var m = Model.Mezuniyet;
+    ViewData["Title"] = o.Kullanici.AdSoyad;
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Öğrenci Bilgileri</h2>
+            <dl class="su-bilgi">
+                <dt>Ad Soyad</dt><dd>@o.Kullanici.AdSoyad</dd>
+                <dt>Öğrenci No</dt><dd>@o.OgrenciNo</dd>
+                <dt>T.C. Kimlik No</dt><dd>@o.TCKN</dd>
+                <dt>Sınıf</dt><dd>@o.Sinif · @o.TamamlananYariyil yarıyıl</dd>
+                <dt>E-posta</dt><dd>@o.Kullanici.Email</dd>
+                <dt>Telefon</dt><dd>@(o.Kullanici.Telefon ?? "—")</dd>
+                <dt>Hesap</dt><dd>@(o.Kullanici.AktifMi ? "Aktif" : "Pasif") · son giriş @(o.Kullanici.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</dd>
+            </dl>
+            <h3 class="h6 mt-4">Mezuniyet İçin Staj</h3>
+            @foreach (var a in new[] { m.Staj1, m.Staj2 })
+            {
+                <div class="d-flex justify-content-between small mt-2">
+                    <span>@a.Asama.GorunenAd(): @a.KabulEdilenGun / @a.GerekenGun gün</span>
+                    @if (a.Tamamlandi) { <span class="text-success"><i class="bi bi-check-circle-fill"></i> Tamamlandı</span> } else { <span class="text-secondary">@a.EksikGun gün eksik</span> }
+                </div>
+                <div class="su-ilerleme"><div style="width:@(Math.Min(100, a.KabulEdilenGun * 100 / Math.Max(1, a.GerekenGun)))%"></div></div>
+            }
+            <div class="mt-3">
+                @if (m.UygunMu)
+                {
+                    <span class="rozet rozet-yesil"><i class="bi bi-mortarboard-fill"></i> Staj yükümlülüğü tamamlandı</span>
+                }
+                else
+                {
+                    <span class="rozet rozet-kirmizi"><i class="bi bi-exclamation-circle"></i> Stajı eksik</span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Stajları</h2>
+            @{ var stajlar = o.Basvurular.Where(b => b.Durum != BasvuruDurumu.Taslak).OrderByDescending(x => x.OlusturmaTarihi).ToList(); }
+            @if (stajlar.Count == 0)
+            {
+                <div class="bos-durum"><i class="bi bi-folder2"></i>Staj kaydı yok.</div>
+            }
+            @foreach (var b in stajlar)
+            {
+                <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                    <div>
+                        <div class="fw-medium">@b.StajAsamasi.GorunenAd() · <a asp-controller="Firmalar" asp-action="Detay" asp-route-id="@b.FirmaID">@b.Firma.FirmaAdi</a></div>
+                        <div class="small text-secondary">
+                            @b.Donem.AkademikYil @b.Donem.DonemTipi.GorunenAd() · @b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy")
+                            · @b.StajTuru.GorunenAd()@(b.Sorumlu is null ? "" : $" · Sorumlu: {b.Sorumlu.Kullanici.AdSoyad}")
+                        </div>
+                        <div class="small text-secondary">
+                            SGK: @(b.Firma.YurtDisiMi ? "yurt dışı (üniversite yapmaz)" : b.SgkGirisTarihi is DateOnly g ? $"giriş {g:dd.MM.yyyy}" + (b.SgkCikisTarihi is DateOnly c ? $", çıkış {c:dd.MM.yyyy}" : "") : "giriş yapılmadı")
+                            @if (b.KabulEdilenGunSayisi is int k) { <span>· Kabul edilen: @k gün</span> }
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span>
+                        <div><a class="small" asp-controller="Stajlar" asp-action="Detay" asp-route-id="@b.BasvuruID">Aç</a></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

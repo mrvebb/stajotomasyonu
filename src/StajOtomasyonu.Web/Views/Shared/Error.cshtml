@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+<div class="su-kart text-center mx-auto" style="max-width: 620px">
+    <div class="bos-durum pb-2">
+        <i class="bi bi-exclamation-octagon text-danger"></i>
+        <h2 class="h5 text-dark">İşleminiz sırasında beklenmeyen bir hata oluştu.</h2>
+        <p class="mb-0">Lütfen daha sonra tekrar deneyiniz. Sorun devam ederse staj komisyonuna bildiriniz.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small mt-3 mb-0">Hata kodu: <code>@Model.RequestId</code></p>
+        }
+    </div>
+    <a class="btn btn-su" asp-area="" asp-controller="Home" asp-action="Index">Anasayfaya Dön</a>
+</div>

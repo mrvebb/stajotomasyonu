@@ -1,0 +1,71 @@
+# =========================================================
+# Staj Otomasyonu - Docker Compose
+#
+# Çalıştırma:   docker compose up -d --build
+# Adres:        http://localhost:5026
+# Durdurma:     docker compose down
+# Sıfırlama:    docker compose down -v   (veritabanı ve yüklenen dosyalar silinir)
+#
+# Şifre ve portlar .env dosyasından okunur.
+# =========================================================
+
+services:
+
+  # ---- MSSQL veritabanı ----
+  veritabani:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: staj-veritabani
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_SIFRE}
+      MSSQL_PID: "Express"
+      TZ: Europe/Istanbul
+    ports:
+      # Sunumda SSMS / Azure Data Studio ile tabloları göstermek için:
+      # Sunucu: localhost,14330  Kullanıcı: sa  Şifre: .env içindeki SA_SIFRE
+      - "${VERITABANI_PORT}:1433"
+    volumes:
+      - veritabani-verisi:/var/opt/mssql
+    # Web uygulaması, SQL Server sorgu kabul etmeye başlayana kadar bekler
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  # ---- ASP.NET Core web uygulaması ----
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: staj-otomasyonu-web:latest
+    container_name: staj-web
+    depends_on:
+      veritabani:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # appsettings.json'daki LocalDB bağlantısını ezer
+      ConnectionStrings__StajDb: "Server=veritabani,1433;Database=StajOtomasyonuDb;User Id=sa;Password=${SA_SIFRE};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      AnahtarKlasoru: /app/App_Data/anahtarlar
+      DemoModu: "true"
+      # Kayıt doğrulama kodları için SMTP. .env dosyasında SMTP_SUNUCU boşsa e-postalar gönderilmez,
+      # konteynerde /app/App_Data/postakutusu klasörüne yazılır ve (demo modunda) kod ekranda gösterilir.
+      Eposta__SmtpSunucu: ${SMTP_SUNUCU:-}
+      Eposta__Port: ${SMTP_PORT:-587}
+      Eposta__KullaniciAdi: ${SMTP_KULLANICI:-}
+      Eposta__Sifre: ${SMTP_SIFRE:-}
+      Eposta__GonderenAdres: ${SMTP_GONDEREN:-staj@selcuk.edu.tr}
+    ports:
+      - "${WEB_PORT}:8080"
+    volumes:
+      - yuklenen-dosyalar:/app/App_Data/yuklemeler
+      - oturum-anahtarlari:/app/App_Data/anahtarlar
+    restart: unless-stopped
+
+volumes:
+  veritabani-verisi:
+  yuklenen-dosyalar:
+  oturum-anahtarlari:

@@ -1,0 +1,14 @@
+# Docker imajına kopyalanmayacak dosyalar (derlemeyi hızlandırır)
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/App_Data/
+.git/
+.env
+docker-compose*.yml
+Dockerfile
+*.md
+*.bat
+*.tar

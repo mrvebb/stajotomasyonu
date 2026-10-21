@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Staj Otomasyonu";
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        @await Component.InvokeAsync("Duyurular", new { adet = 6 })
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="su-kart">
+            <h2 class="su-kart-baslik kucuk">Staj İşlemleri</h2>
+            @if (girisYapti)
+            {
+                <p class="text-secondary mb-3">Hoş geldiniz, <strong>@User.AdSoyad()</strong>.</p>
+                <a class="btn btn-su-sari w-100" asp-area="@Roller.AreaAdi(User.Rol())" asp-controller="Panel" asp-action="Index">
+                    <i class="bi bi-speedometer2 me-1"></i> Panelime Git
+                </a>
+            }
+            else
+            {
+                <p class="text-secondary mb-3">
+                    Başvuru evraklarınızı yükleyebilir, staj defterinizi doldurabilir ve sonuçlarınızı görebilirsiniz.
+                </p>
+                <a class="btn btn-su-sari w-100" asp-controller="Hesap" asp-action="Giris">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sisteme Giriş
+                </a>
+            }
+        </div>
+
+        @await Component.InvokeAsync("Belgeler")
+    </div>
+</div>
+
+@{
+    // Anasayfadaki staj akış diyagramı; geniş ekranda 1→4, alt satırda 5←8 (yılan düzeni)
+    var surec = new (string Baslik, string Aciklama, string Ikon)[]
+    {
+        ("Staj İşlemleri", "Yönerge ve uygulama esaslarını okuyun.", "bi-journal-text"),
+        ("Belgeler", "Gerekli formları sistemden indirin.", "bi-download"),
+        ("Başvuru", "Form 1 ile işyerine başvurun.", "bi-send"),
+        ("Onay", "İşyerinden kabul alın.", "bi-building-check"),
+        ("Staj Kabul", "Form 2 ve SPAS belgesini yükleyin.", "bi-file-earmark-arrow-up"),
+        ("Staj Yeri Değerlendirme", "Komisyon staj yerinin uygunluğuna karar verir.", "bi-people"),
+        ("Staj Başlangıç", "SGK bildirgesini yükleyin, defteri her gün doldurun.", "bi-journal-check"),
+        ("Staj Sonu", "Raporu teslim edin, sonucu sistemden takip edin.", "bi-flag")
+    };
+}
+<div class="su-kart mt-4" id="surec">
+    <h2 class="su-kart-baslik kucuk">Staj Süreci</h2>
+    <ol class="su-surec">
+        @for (var i = 0; i < surec.Length; i++)
+        {
+            <li>
+                <span class="su-surec-no">@(i + 1)</span>
+                <i class="bi @surec[i].Ikon su-surec-ikon"></i>
+                <strong>@surec[i].Baslik</strong>
+                <span class="su-surec-aciklama">@surec[i].Aciklama</span>
+                @if (i < surec.Length - 1)
+                {
+                    <span class="su-surec-ok" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+                }
+            </li>
+        }
+    </ol>
+    <div class="su-surec-kural">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+            <strong>Staj 1 → Staj 2:</strong> Staj 1 en erken 2. sınıfın sonunda (4 yarıyıl), Staj 2 en erken 3. sınıfın sonunda (6 yarıyıl) yapılır.
+            Staj 2 başvurusu için Staj 1'in komisyonca <strong>onaylanmış</strong> olması ve Staj 2'nin Staj 1 bittikten sonra başlaması yeterlidir;
+            iki staj 3. sınıfın yazında <strong>arka arkaya</strong> ya da Staj 2 4. sınıfın yazında yapılabilir. Aynı iş yerinde yapılan stajlar farklı departmanlarda olmalıdır.
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@model DefterListesiModel
+@{
+    var gunler = Model.Basvuru.DefterGunleri.OrderBy(g => g.Tarih).ToList();
+    var kimlik = $"defter-{Model.Basvuru.BasvuruID}";
+}
+@if (gunler.Count == 0)
+{
+    <div class="bos-durum"><i class="bi bi-journal"></i>Staj defterine henüz giriş yapılmadı.</div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-3 small mb-3">
+        <span><strong>@gunler.Count</strong> / @Model.Basvuru.DefterGunSayisi gün dolduruldu</span>
+        <span class="text-success"><strong>@gunler.Count(g => g.SorumluOnayi == GunOnayDurumu.Onaylandi)</strong> onaylı</span>
+        <span>Devam: @gunler.Count(g => g.DevamDurumu == DevamDurumu.Geldi) geldi,
+            @gunler.Count(g => g.DevamDurumu == DevamDurumu.Izinli) izinli,
+            @gunler.Count(g => g.DevamDurumu == DevamDurumu.Raporlu) raporlu,
+            <span class="@(gunler.Any(g => g.DevamDurumu == DevamDurumu.Gelmedi) ? "text-danger fw-semibold" : null)">@gunler.Count(g => g.DevamDurumu == DevamDurumu.Gelmedi) gelmedi</span>
+        </span>
+    </div>
+    <div class="accordion su-defter" id="@kimlik">
+        @foreach (var g in gunler)
+        {
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button @(Model.Daraltilmis ? "collapsed" : null)" type="button" data-bs-toggle="collapse" data-bs-target="#@kimlik-@g.GunID">
+                        <span class="me-3 text-secondary small text-nowrap">@g.GunNo. gün · @g.Tarih.ToString("dd.MM.yyyy ddd")</span>
+                        <span class="flex-grow-1 me-2">@g.CalismaKonusu</span>
+                        @if (g.DevamDurumu != DevamDurumu.Geldi)
+                        {
+                            <span class="rozet @(g.DevamDurumu == DevamDurumu.Gelmedi ? "rozet-kirmizi" : "rozet-sari") me-2">@g.DevamDurumu.GorunenAd()</span>
+                        }
+                        <span class="rozet @g.SorumluOnayi.RozetSinifi() me-2">@if (g.Imza is not null) { <i class="bi bi-patch-check-fill"></i> } @g.SorumluOnayi.GorunenAd()</span>
+                    </button>
+                </h3>
+                <div id="@kimlik-@g.GunID" class="accordion-collapse collapse @(Model.Daraltilmis ? null : "show")">
+                    <div class="accordion-body">
+                        <div class="small text-secondary">Günlük özet</div>
+                        <div class="su-defter-metin">@g.Icerik</div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            @if (g.SayfaDosyaYolu is not null)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" href="/Dosya/Sayfa/@g.GunID" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Rapor sayfası</a>
+                            }
+                            @if (g.Imza is { } imza)
+                            {
+                                <a class="btn btn-sm btn-outline-success" href="/EImza/Dogrula?kod=@imza.KisaKod" target="_blank" title="e-İmzayı doğrula">
+                                    <i class="bi bi-patch-check-fill"></i> e-İmza @imza.ImzaTarihi.ToString("dd.MM.yyyy HH:mm") · <code>@imza.KisaKod</code>
+                                </a>
+                            }
+                        </div>
+                        @if (g.Ekler.Count > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                @foreach (var ek in g.Ekler)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" href="/Dosya/Ek/@ek.EkID" target="_blank"><i class="bi bi-paperclip"></i> @(ek.Aciklama ?? ek.DosyaAdi)</a>
+                                }
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(g.SorumluNotu))
+                        {
+                            <div class="alert alert-warning small mt-3 mb-0"><strong>Sorumlu notu:</strong> @g.SorumluNotu</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

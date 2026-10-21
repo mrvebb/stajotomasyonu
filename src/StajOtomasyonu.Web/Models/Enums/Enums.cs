@@ -1,0 +1,169 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace StajOtomasyonu.Web.Models.Enums;
+
+// Not: Enum'lar veritabanında okunabilir olması için metin (nvarchar) olarak saklanır.
+
+// Bölümde ayrı bir sekreter rolü yoktur; yönetim işlemlerini (dönem, kullanıcı, firma, duyuru vb.) staj komisyonu yapar.
+public enum Rol
+{
+    [Display(Name = "Öğrenci")] Ogrenci,
+    [Display(Name = "Komisyon Üyesi")] Komisyon,
+    [Display(Name = "İşyeri Sorumlusu")] IsyeriSorumlusu,
+    // Stajyerlerin sigorta (SGK işe giriş / işten ayrılış) işlemlerini ve staj ücreti dekontlarını takip eden KPTO personeli
+    [Display(Name = "KPTO Personeli")] Kpto,
+    // Tüm sistemi salt okunur izler: stajlar, SGK, firmalar, komisyon ve işyeri sorumluları, başarı raporları
+    [Display(Name = "Bölüm Başkanı")] BolumBaskani
+}
+
+public enum KomisyonGorevi
+{
+    [Display(Name = "Başkan")] Baskan,
+    [Display(Name = "Üye")] Uye
+}
+
+// Form-5 3/II: Stajların yapılabileceği yerler
+public enum FaaliyetAlani
+{
+    [Display(Name = "Yazılım")] Yazilim,
+    [Display(Name = "Donanım")] Donanim,
+    [Display(Name = "Ağ")] Ag,
+    [Display(Name = "Bilgi İşlem Birimi")] BilgiIslem
+}
+
+public enum FirmaOnayDurumu
+{
+    [Display(Name = "İncelenmedi")] Beklemede,
+    [Display(Name = "Uygun")] Uygun,
+    [Display(Name = "Uygun Değil")] UygunDegil
+}
+
+// SSS Soru 8: Sorumlu kişinin mezun olması gereken bölümler
+public enum MezuniyetBolumu
+{
+    [Display(Name = "Bilgisayar Mühendisliği")] BilgisayarMuhendisligi,
+    [Display(Name = "Yazılım Mühendisliği")] YazilimMuhendisligi,
+    [Display(Name = "Elektrik-Elektronik Mühendisliği")] ElektrikElektronikMuhendisligi,
+    [Display(Name = "Mekatronik Mühendisliği")] MekatronikMuhendisligi
+}
+
+public enum DonemTipi
+{
+    [Display(Name = "Yaz")] Yaz,
+    [Display(Name = "Güz")] Guz,
+    [Display(Name = "Bahar")] Bahar
+}
+
+public enum StajAsamasi
+{
+    [Display(Name = "Staj 1")] Staj1,
+    [Display(Name = "Staj 2")] Staj2
+}
+
+public enum StajTuru
+{
+    [Display(Name = "Zorunlu")] Zorunlu,
+    [Display(Name = "İsteğe Bağlı")] IstegeBagli
+}
+
+// Rehber 6: Yaz tatili / ders dönemi staj aralığı
+public enum StajDonemiTipi
+{
+    [Display(Name = "Yaz Tatili")] YazTatili,
+    [Display(Name = "Ders Dönemi")] DersDonemi
+}
+
+// Staj Akış Diyagramı'ndaki adımların sistemdeki karşılığı
+public enum BasvuruDurumu
+{
+    [Display(Name = "Taslak")] Taslak,
+    [Display(Name = "Gönderildi")] Gonderildi,
+    [Display(Name = "Evrak Eksik")] EvrakEksik,
+    // Komisyon onayıyla başvuru, sigorta girişi için KPTO'ya gönderilir
+    [Display(Name = "KPTO'ya Gönderildi")] KomisyonOnayladi,
+    [Display(Name = "Reddedildi")] Reddedildi,
+    [Display(Name = "Staj Devam Ediyor")] DevamEdiyor,
+    [Display(Name = "Rapor Teslim Edildi")] RaporTeslimEdildi,
+    [Display(Name = "Değerlendirmede")] Degerlendirmede,
+    [Display(Name = "Düzeltme İstendi")] DuzeltmeIstendi,
+    [Display(Name = "Başarılı")] Basarili,
+    [Display(Name = "Başarısız")] Basarisiz,
+    [Display(Name = "İptal Edildi")] IptalEdildi
+}
+
+public enum EvrakDurumu
+{
+    [Display(Name = "İnceleniyor")] Bekliyor,
+    [Display(Name = "Onaylandı")] Onaylandi,
+    [Display(Name = "Reddedildi")] Reddedildi
+}
+
+// Form 3 (Staj Devam Formu) karşılığı
+public enum DevamDurumu
+{
+    [Display(Name = "Geldi")] Geldi,
+    [Display(Name = "İzinli")] Izinli,
+    [Display(Name = "Raporlu")] Raporlu,
+    [Display(Name = "Gelmedi")] Gelmedi
+}
+
+// Staj sırasında alınan izin; izinli iş günleri stajın sonuna eklenir
+public enum IzinTuru
+{
+    [Display(Name = "Hastalık (sağlık raporu)")] Hastalik,
+    [Display(Name = "Mazeret İzni")] Mazeret,
+    // Staj aralığına sonradan eklenen resmi tatil: o gün staj yapılmaz, staj bir iş günü uzar (komisyon tatil eklediğinde otomatik)
+    [Display(Name = "Resmi Tatil")] ResmiTatil
+}
+
+public enum GunOnayDurumu
+{
+    [Display(Name = "Onay Bekliyor")] Bekliyor,
+    [Display(Name = "Onaylandı")] Onaylandi,
+    [Display(Name = "Düzeltme İstendi")] DuzeltmeIstendi
+}
+
+public enum IsyeriSonucu
+{
+    [Display(Name = "Başarılı")] Basarili,
+    [Display(Name = "Başarısız")] Basarisiz
+}
+
+public enum KararAsamasi
+{
+    [Display(Name = "Başvuru Onayı")] BasvuruOnayi,
+    [Display(Name = "Final Değerlendirme")] FinalDegerlendirme,
+    [Display(Name = "İtiraz Sonucu")] ItirazSonucu
+}
+
+public enum KararSonucu
+{
+    [Display(Name = "Onaylandı")] Onaylandi,
+    [Display(Name = "Evrak Eksik")] EvrakEksik,
+    [Display(Name = "Reddedildi")] Reddedildi,
+    [Display(Name = "Başarılı")] Basarili,
+    [Display(Name = "Başarısız")] Basarisiz,
+    [Display(Name = "Düzeltme İstendi")] DuzeltmeIstendi,
+    [Display(Name = "İtiraz Kabul")] ItirazKabul,
+    [Display(Name = "İtiraz Red")] ItirazRed
+}
+
+public enum ImzaBelgeTuru
+{
+    [Display(Name = "Staj Defteri Günü")] DefterGunu,
+    [Display(Name = "Staj Değerlendirme Formu (Form 4)")] IsyeriDegerlendirmesi
+}
+
+public enum BelgeKategorisi
+{
+    [Display(Name = "Yönerge ve Rehberler")] Yonerge,
+    [Display(Name = "Formlar")] Form,
+    [Display(Name = "Rapor Şablonları")] Sablon
+}
+
+public enum ItirazDurumu
+{
+    [Display(Name = "İnceleniyor")] Bekliyor,
+    [Display(Name = "Kabul Edildi")] KabulEdildi,
+    [Display(Name = "Reddedildi")] Reddedildi
+}
