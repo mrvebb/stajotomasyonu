@@ -66,9 +66,18 @@ public class EpostaDogrulama(IPasswordHasher<Kullanici> hasher)
             "Şifrenizi sıfırlamak için aşağıdaki kodu şifre sıfırlama sayfasına giriniz:",
             "Şifre sıfırlamayı siz istemediyseniz bu e-postayı dikkate almayınız; şifreniz değişmez.");
 
-    private static (string Konu, string Metin, string Html) Eposta(string adSoyad, string kod, string konu, string metinGiris, string htmlGiris, string uyari)
+    // İşyeri sorumlusunun defter günü / Form 4 onayı için gönderilen kod
+    public static (string Konu, string Metin, string Html) OnayKoduEpostasi(string adSoyad, string kod) =>
+        Eposta(adSoyad, kod, $"Staj Otomasyonu onay doğrulama kodunuz: {kod}",
+            "Selçuk Üniversitesi Bilgisayar Mühendisliği Staj Otomasyonu'nda staj defteri / değerlendirme onayınızı tamamlamak için doğrulama kodunuz:",
+            "Onayınızı tamamlamak için aşağıdaki kodu onay ekranındaki \"Doğrulama kodu\" alanına giriniz:",
+            "Bu onayı siz başlatmadıysanız kodu kimseyle paylaşmayınız ve şifrenizi değiştiriniz.",
+            OnayKoduServisi.Gecerlilik);
+
+    private static (string Konu, string Metin, string Html) Eposta(string adSoyad, string kod, string konu, string metinGiris, string htmlGiris, string uyari,
+        TimeSpan? gecerlilik = null)
     {
-        var dakika = (int)Gecerlilik.TotalMinutes;
+        var dakika = (int)(gecerlilik ?? Gecerlilik).TotalMinutes;
         var metin = $"""
             Merhaba {adSoyad},
 

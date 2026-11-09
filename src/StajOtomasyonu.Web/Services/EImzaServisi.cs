@@ -8,9 +8,9 @@ namespace StajOtomasyonu.Web.Services;
 // İşyeri sorumlusunun elektronik onayı (e-imza).
 //
 // Nasıl çalışır?
-// 1) Sorumlu onay verirken e-imza şifresini girer (oturumu açık bırakılmış bir bilgisayarda
-//    başkasının onun yerine onay vermesini engeller). Şimdilik tüm sorumlular için ortak şifre
-//    appsettings.json "EImza:Sifre" değeridir (varsayılan 123).
+// 1) Sorumlu onay verirken e-postasına gönderilen 6 haneli doğrulama kodunu girer (bkz. OnayKoduServisi);
+//    kod veritabanındaki kayıtla eşleşmezse onay verilmez. Böylece oturumu açık bırakılmış bir
+//    bilgisayarda başkası onun yerine onay veremez.
 // 2) Onaylanan içeriğin (günlük özet + yüklenen rapor sayfası dosyası) SHA-256 özeti alınır.
 // 3) Özet; sorumlu, kayıt ve zaman bilgisiyle birlikte sunucunun gizli anahtarıyla HMAC-SHA256
 //    ile imzalanır. Gizli anahtar veritabanında değil, ayrı bir dosyada tutulur; bu yüzden
@@ -22,13 +22,6 @@ namespace StajOtomasyonu.Web.Services;
 public class EImzaServisi(IConfiguration config, IWebHostEnvironment env, DosyaServisi dosyalar)
 {
     private readonly Lazy<byte[]> anahtar = new(() => AnahtarYukle(config, env));
-
-    private string EImzaSifresi => config["EImza:Sifre"] is { Length: > 0 } s ? s : "123";
-
-    // Girilen e-imza şifresi doğru mu? Karşılaştırma sabit sürelidir (zamanlamadan tahmin edilemez).
-    public bool SifreDogruMu(string? sifre) =>
-        !string.IsNullOrEmpty(sifre)
-        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(sifre), Encoding.UTF8.GetBytes(EImzaSifresi));
 
     public ElektronikImza Imzala(ImzaBelgeTuru tur, int kayitId, int sorumluId, int kullaniciId, string icerikOzeti,
         string? ip = null, string? tarayici = null, DateTime? tarih = null)

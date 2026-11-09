@@ -15,7 +15,7 @@ namespace StajOtomasyonu.Web.Areas.SorumluPaneli.Controllers;
 [Area("Sorumlu")]
 [Authorize(Roles = Roller.IsyeriSorumlusu)]
 public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, DosyaServisi dosyalar, BildirimServisi bildirim,
-    EImzaServisi eImza) : Controller
+    EImzaServisi eImza, OnayKoduServisi onayKodu) : Controller
 {
     private int SorumluID => User.ProfilID();
 
@@ -50,7 +50,7 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
     }
 
     [HttpPost]
-    public async Task<IActionResult> Form(int id, Form4ViewModel vm, string? sifre)
+    public async Task<IActionResult> Form(int id, Form4ViewModel vm, string? kod)
     {
         var b = await StajGetirAsync(id);
         if (b is null) return NotFound();
@@ -60,9 +60,15 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
             return RedirectToAction(nameof(Form), new { id });
         }
 
-        // Form 4 de e-imza ile gönderilir: e-imza şifresi doğrulanır
-        if (!eImza.SifreDogruMu(sifre))
-            ModelState.AddModelError("", "e-İmza şifresi hatalı. Formu imzalamak için e-imza şifrenizi giriniz.");
+        // Form 4 de e-imza ile gönderilir: e-postaya gönderilen doğrulama kodu eşleştirilir.
+        // Kod, form hatasız olduğunda kullanılır ki hatalı formda boşa harcanmasın.
+        OnayKodu? onay = null;
+        if (ModelState.IsValid)
+        {
+            (var sonuc, onay) = await onayKodu.DogrulaAsync(User.KullaniciID(), kod);
+            if (onay is null)
+                ModelState.AddModelError("", OnayKoduServisi.HataMesaji(sonuc) + " Form kaydedilmedi.");
+        }
 
         if (!ModelState.IsValid)
         {
@@ -95,6 +101,7 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
         // Form içeriği imzalanır (her güncellemede yeni imza oluşturulur)
         var imza = eImza.Imzala(ImzaBelgeTuru.IsyeriDegerlendirmesi, d.DegerlendirmeID, SorumluID, User.KullaniciID(), EImzaServisi.Form4Ozeti(d),
             HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString());
+        imza.OnayKoduID = onay!.OnayKoduID;
         db.ElektronikImzalar.Add(imza);
         d.Imza = imza;
         await db.SaveChangesAsync();

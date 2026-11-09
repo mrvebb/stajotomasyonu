@@ -26,6 +26,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     public DbSet<Bildirim> Bildirimler => Set<Bildirim>();
     public DbSet<Belge> Belgeler => Set<Belge>();
     public DbSet<ElektronikImza> ElektronikImzalar => Set<ElektronikImza>();
+    public DbSet<OnayKodu> OnayKodlari => Set<OnayKodu>();
     public DbSet<StajIlani> StajIlanlari => Set<StajIlani>();
     public DbSet<IlanBasvurusu> IlanBasvurulari => Set<IlanBasvurusu>();
     public DbSet<BasvuruDuzenlemesi> BasvuruDuzenlemeleri => Set<BasvuruDuzenlemesi>();
@@ -249,6 +250,17 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.Property(x => x.TarayiciBilgisi).HasMaxLength(300);
             e.HasIndex(x => new { x.BelgeTuru, x.KayitID });
             e.HasOne(x => x.Sorumlu).WithMany().HasForeignKey(x => x.SorumluID);
+            e.HasOne(x => x.OnayKodu).WithMany().HasForeignKey(x => x.OnayKoduID).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        b.Entity<OnayKodu>(e =>
+        {
+            e.ToTable("OnayKodlari");
+            e.HasKey(x => x.OnayKoduID);
+            e.Property(x => x.KodHash).HasMaxLength(500).IsRequired();
+            e.Property(x => x.IpAdresi).HasMaxLength(45);
+            e.HasIndex(x => new { x.KullaniciID, x.GonderimTarihi });
+            e.HasOne(x => x.Kullanici).WithMany().HasForeignKey(x => x.KullaniciID);
         });
 
         b.Entity<KomisyonKarari>(e =>

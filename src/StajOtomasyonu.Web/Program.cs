@@ -45,6 +45,7 @@ builder.Services.AddScoped<BildirimServisi>();
 builder.Services.AddSingleton<DosyaServisi>();
 builder.Services.AddSingleton<EImzaServisi>();
 builder.Services.AddScoped<EpostaDogrulama>();
+builder.Services.AddScoped<OnayKoduServisi>();
 builder.Services.AddSingleton<GirisKilidi>();
 builder.Services.AddScoped<IstatistikServisi>();
 builder.Services.AddScoped<BolumRaporServisi>();

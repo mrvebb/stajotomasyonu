@@ -9,12 +9,14 @@ using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Areas.SorumluPaneli.Controllers;
 
-// Sorumlu, staj defteri günlerini e-imza ile onaylar veya düzeltme ister.
+// Sorumlu, staj defteri günlerini e-imza ile onaylar veya düzeltme ister. Her onayda e-postasına
+// gönderilen doğrulama kodunu girer; kod veritabanındaki kayıtla eşleşmezse onay verilmez.
 // Günlük onay, Bölüm Esasları 5-b'deki "Form 3 yetkili kişiye günlük olarak onaylatılmalıdır" kuralının karşılığıdır.
 // Devam durumunu (geldi / gelmedi / izinli / raporlu) öğrenci değil sorumlu belirler.
 [Area("Sorumlu")]
 [Authorize(Roles = Roller.IsyeriSorumlusu)]
-public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaServisi eImza, AyarServisi ayarServisi) : Controller
+public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaServisi eImza, OnayKoduServisi onayKodu,
+    AyarServisi ayarServisi) : Controller
 {
     private int SorumluID => User.ProfilID();
     private static DateOnly Bugun => DateOnly.FromDateTime(DateTime.Today);
@@ -64,16 +66,15 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
 
     // Öğrencinin hiç doldurmadığı bir geçmiş günü sorumlu "Gelmedi" olarak kaydeder ve e-imzalar
     [HttpPost]
-    public async Task<IActionResult> Gelmedi(int basvuruId, DateOnly tarih, string? sifre)
+    public async Task<IActionResult> Gelmedi(int basvuruId, DateOnly tarih, string? kod)
     {
-        if (!SifreDogruMu(sifre)) return GeriDon();
-
         var eksik = (await EksikGunlerAsync(basvuruId)).FirstOrDefault(g => g.Tarih == tarih);
         if (eksik is null)
         {
             TempData["Hata"] = "Bu gün işaretlenemez: stajyer o günü zaten yazmış, gün henüz geçmemiş ya da staj sizin sorumluluğunuzda değil.";
             return GeriDon();
         }
+        if (await KodDogrulaAsync(kod) is not { } onay) return GeriDon();
 
         var gun = new StajDefteriGunu
         {
@@ -84,7 +85,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         await db.SaveChangesAsync(); // e-imza özeti için günün kimliği gerekir
 
         gun.Basvuru = await db.StajBasvurulari.FirstAsync(b => b.BasvuruID == basvuruId);
-        Imzala(gun);
+        Imzala(gun, onay);
         await bildirim.OgrenciyeAsync(gun.Basvuru.OgrenciID, "Devamsızlık kaydedildi",
             $"İşyeri sorumlunuz {tarih:dd.MM.yyyy} ({eksik.GunNo}. gün) için \"Gelmedi\" kaydı girdi.",
             $"/Ogrenci/Defter?basvuruId={basvuruId}");
@@ -95,32 +96,38 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
     }
 
     [HttpPost]
-    public async Task<IActionResult> Onayla(int gunId, DevamDurumu devamDurumu, string? sifre)
+    public async Task<IActionResult> Onayla(int gunId, DevamDurumu devamDurumu, string? kod)
     {
         var gun = await KendiGunuAsync(gunId);
         if (gun is null) return NotFound();
-        if (!SifreDogruMu(sifre)) return GeriDon();
+        if (await KodDogrulaAsync(kod) is not { } onay) return GeriDon();
 
         gun.DevamDurumu = devamDurumu; // Sorumlu devam bilgisini düzeltebilir (imzalanan içeriğe dahildir)
-        Imzala(gun);
+        Imzala(gun, onay);
         await db.SaveChangesAsync();
         TempData["Basari"] = $"{gun.Basvuru.Ogrenci.Kullanici.AdSoyad} – {gun.Tarih:dd.MM.yyyy} e-imza ile onaylandı. İmza kodu: {gun.Imza!.KisaKod}";
         return GeriDon();
     }
 
     [HttpPost]
-    public async Task<IActionResult> TopluOnay(int[] gunIdleri, string? sifre)
+    public async Task<IActionResult> TopluOnay(int[] gunIdleri, string? kod)
     {
-        if (!SifreDogruMu(sifre)) return GeriDon();
-
         var gunler = await db.StajDefteriGunleri.Include(g => g.Basvuru)
             .Where(g => gunIdleri.Contains(g.GunID) && g.Basvuru.SorumluID == SorumluID
                         && g.Basvuru.Durum == BasvuruDurumu.DevamEdiyor && g.SorumluOnayi != GunOnayDurumu.Onaylandi)
             .ToListAsync();
+        if (gunler.Count == 0)
+        {
+            TempData["Hata"] = "Onaylanacak gün seçmediniz.";
+            return GeriDon();
+        }
+        // Tek kod, listelenen günlerin hepsini onaylar
+        if (await KodDogrulaAsync(kod) is not { } onay) return GeriDon();
+
         foreach (var g in gunler)
-            Imzala(g);
+            Imzala(g, onay);
         await db.SaveChangesAsync();
-        TempData[gunler.Count > 0 ? "Basari" : "Hata"] = gunler.Count > 0 ? $"{gunler.Count} gün e-imza ile onaylandı." : "Onaylanacak gün seçmediniz.";
+        TempData["Basari"] = $"{gunler.Count} gün e-imza ile onaylandı.";
         return GeriDon();
     }
 
@@ -147,10 +154,11 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
     }
 
     // Günün içeriği (özet + rapor sayfası dosyası) özetlenip sorumlu adına imzalanır
-    private void Imzala(StajDefteriGunu gun)
+    private void Imzala(StajDefteriGunu gun, OnayKodu onay)
     {
         var imza = eImza.Imzala(ImzaBelgeTuru.DefterGunu, gun.GunID, SorumluID, User.KullaniciID(), eImza.DefterGunuOzeti(gun),
             HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString());
+        imza.OnayKoduID = onay.OnayKoduID;
         db.ElektronikImzalar.Add(imza);
         gun.Imza = imza;
         gun.SorumluOnayi = GunOnayDurumu.Onaylandi;
@@ -158,12 +166,13 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         gun.OnayTarihi = imza.ImzaTarihi;
     }
 
-    // e-imza şifresi her onayda sorulur: oturumu açık bir bilgisayarda başkası onay veremez
-    private bool SifreDogruMu(string? sifre)
+    // Girilen kod, sorumluya e-postayla gönderilen son kodla eşleştirilir; eşleşmezse onay verilmez
+    private async Task<OnayKodu?> KodDogrulaAsync(string? kod)
     {
-        if (eImza.SifreDogruMu(sifre)) return true;
-        TempData["Hata"] = "e-İmza şifresi hatalı; onay verilmedi.";
-        return false;
+        var (sonuc, kayit) = await onayKodu.DogrulaAsync(User.KullaniciID(), kod);
+        if (kayit is null)
+            TempData["Hata"] = OnayKoduServisi.HataMesaji(sonuc) + " Onay verilmedi.";
+        return kayit;
     }
 
     private Task<StajDefteriGunu?> KendiGunuAsync(int gunId) =>

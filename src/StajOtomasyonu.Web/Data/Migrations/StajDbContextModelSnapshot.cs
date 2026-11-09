@@ -17,7 +17,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.21")
+                .HasAnnotation("ProductVersion", "9.0.22")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -298,6 +298,9 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int>("KullaniciID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("OnayKoduID")
+                        .HasColumnType("int");
+
                     b.Property<int>("SorumluID")
                         .HasColumnType("int");
 
@@ -309,6 +312,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
 
                     b.HasIndex("KisaKod")
                         .IsUnique();
+
+                    b.HasIndex("OnayKoduID");
 
                     b.HasIndex("SorumluID");
 
@@ -953,6 +958,45 @@ namespace StajOtomasyonu.Web.Data.Migrations
 
                             t.HasCheckConstraint("CK_Ogrenci_TCKN", "LEN([TCKN]) = 11");
                         });
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.OnayKodu", b =>
+                {
+                    b.Property<int>("OnayKoduID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OnayKoduID"));
+
+                    b.Property<int>("DenemeSayisi")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GonderimTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IpAdresi")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("KodHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("KullaniciID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("KullanimTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("SonGecerlilik")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("OnayKoduID");
+
+                    b.HasIndex("KullaniciID", "GonderimTarihi");
+
+                    b.ToTable("OnayKodlari", (string)null);
                 });
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.ResmiTatil", b =>
@@ -1694,11 +1738,18 @@ namespace StajOtomasyonu.Web.Data.Migrations
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.ElektronikImza", b =>
                 {
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.OnayKodu", "OnayKodu")
+                        .WithMany()
+                        .HasForeignKey("OnayKoduID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.IsyeriSorumlusu", "Sorumlu")
                         .WithMany()
                         .HasForeignKey("SorumluID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("OnayKodu");
 
                     b.Navigation("Sorumlu");
                 });
@@ -1827,6 +1878,17 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.Kullanici", "Kullanici")
                         .WithOne("Ogrenci")
                         .HasForeignKey("StajOtomasyonu.Web.Models.Entities.Ogrenci", "KullaniciID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.OnayKodu", b =>
+                {
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.Kullanici", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

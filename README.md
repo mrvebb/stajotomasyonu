@@ -106,7 +106,15 @@ Anasayfadaki **Dosyalar** bölümünde şunlar bulunur ve giriş yapmadan indiri
 
 ## İşyeri sorumlusunun e-imzası
 
-İşyeri sorumlusu defter günlerini ve Form 4'ü onaylarken **e-imza şifresini** girer (şimdilik tüm sorumlular için `123`; `appsettings.json` içindeki `EImza:Sifre` ile değiştirilir). Şifre yazılırken ekranda gizli görünür. Böylece oturumu açık bırakılmış bir bilgisayarda başkası onun yerine onay veremez.
+İşyeri sorumlusu defter günlerini ve Form 4'ü onaylarken **e-postasına gönderilen doğrulama kodunu** girer:
+
+1. Onay ekranında **"E-postama doğrulama kodu gönder"** düğmesine basar. Sistem 6 haneli bir kod üretir, **OnayKodlari** tablosuna kaydeder ve sorumlunun e-posta adresine gönderir.
+2. Sorumlu kodu onay alanına yazar. Girilen kod, o sorumluya **en son gönderilen** kayıtla eşleştirilir; eşleşmezse onay verilmez.
+3. Eşleşen kod kullanılmış olarak işaretlenir (**tek kullanımlıktır**) ve oluşan e-imza kaydı `OnayKoduID` ile bu koda bağlanır. Birden fazla günü tek kodla onaylamak için "Tümünü Onayla" kullanılır.
+
+Kod **10 dakika** geçerlidir, **5 hatalı denemeden** sonra iptal olur, yeni kod **60 saniyede bir** istenebilir; yeni kod gönderilince öncekiler geçersiz olur. Kod veritabanına açık yazılmaz, şifreler gibi özeti (hash) saklanır; gönderim ve kullanım zamanı ile deneme sayısı da kaydedilir. Böylece oturumu açık bırakılmış bir bilgisayarda, sorumlunun e-postasına erişimi olmayan biri onun yerine onay veremez.
+
+SMTP tanımlı değilse (demo) kod ekranda da gösterilir ve e-posta `App_Data/postakutusu/` klasörüne yazılır.
 
 Her onayda sistem iki şey üretir:
 
@@ -231,13 +239,14 @@ Komisyon panelindeki **İstatistik ve Raporlar** sayfası (akademik yıla göre 
 
 ## Otomatik testler
 
-`tests/StajOtomasyonu.Tests` projesinde iş kuralları için 63 birim testi vardır:
+`tests/StajOtomasyonu.Tests` projesinde iş kuralları için 90 birim testi vardır:
 
 - iş günü hesabı (Pazar, Cumartesi, resmi tatil, bitiş tarihi),
 - Staj 1 → Staj 2 kuralı (arka arkaya staj ve 6 yarıyıl şartı dahil), aynı aşama için ikinci başvuru, aynı firmada aynı departman,
 - 4 hafta kuralı (ve ayardan değiştirildiğinde yeni değerin uygulanması), 20 iş günü, 4 yarıyıl,
 - öğrenci numarası öneki, T.C. Kimlik No ve şifre kuralları,
 - e-posta doğrulama kodu (süre, deneme hakkı, tek kullanımlık olması, tekrar gönderim beklemesi),
+- işyeri sorumlusunun onay kodu (veritabanındaki son kodla eşleştirme, tek kullanımlık olması, süre ve deneme hakkı),
 - mezuniyet hesabı,
 - SGK giriş/çıkış kuralları ve hatırlatma servisi.
 
@@ -266,7 +275,7 @@ Yönergede bir değişiklik yapıldığında testler çalıştırılarak hiçbir
    - O günün sayfasını bölümün **Rapor Sayfası** şablonuyla hazırlar ve **PDF** olarak yükler.
    - Sisteme kısa bir **günlük özet** yazar.
 
-   **İşyeri sorumlusu** her günü **e-imza** ile onaylar ya da düzeltme ister. Bu günlük onay, Form 3'ün yerine geçer.
+   **İşyeri sorumlusu** her günü e-postasına gelen doğrulama koduyla **e-imza** ile onaylar ya da düzeltme ister. Bu günlük onay, Form 3'ün yerine geçer.
 6. Staj bitince sorumlu **Form 4**'ü doldurur. Bu form gizlidir; öğrenci göremez.
 7. Öğrenci rapor çıktısını alır ve her sayfayı işyerine imzalatıp kaşeletir. Taranmış raporu yükleyip **teslim eder**.
 8. Komisyon **mülakat planlar** ve şu kararlardan birini verir:
