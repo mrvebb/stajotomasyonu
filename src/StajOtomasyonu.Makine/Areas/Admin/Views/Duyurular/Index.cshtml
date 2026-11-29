@@ -1,0 +1,32 @@
+@model List<Duyuru>
+@{
+    ViewData["Title"] = "Duyurular";
+}
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">Genel Duyurular</h2>
+        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-megaphone me-1"></i> Yeni Duyuru</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-megaphone"></i>Duyuru yok.</div>
+    }
+    @foreach (var d in Model)
+    {
+        <div class="su-duyuru">
+            <div class="su-ikon-kutu"><i class="bi bi-megaphone-fill"></i></div>
+            <div class="flex-grow-1">
+                <div class="su-duyuru-tarih">@d.YayinTarihi.ToString("dd.MM.yyyy HH:mm") · @d.OlusturanKullanici.AdSoyad
+                    <span class="rozet @(d.YayindaMi ? "rozet-yesil" : "rozet-gri") ms-1">@(d.YayindaMi ? "Yayında" : "Taslak")</span></div>
+                <div class="su-duyuru-baslik">@d.Baslik</div>
+                <p class="su-duyuru-icerik">@d.Icerik</p>
+            </div>
+            <div class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@d.DuyuruID"><i class="bi bi-pencil"></i></a>
+                <form asp-action="Sil" asp-route-id="@d.DuyuruID" method="post" class="d-inline" onsubmit="return confirm('Duyuru silinsin mi?')">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

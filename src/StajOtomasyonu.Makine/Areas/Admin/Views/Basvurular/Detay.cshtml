@@ -1,0 +1,56 @@
+@model StajBasvurusu
+@{
+    ViewData["Title"] = $"Başvuru · {Model.Ogrenci.Kullanici.AdSoyad}";
+}
+<div class="su-kart mb-4"><partial name="_DurumAkisi" model="Model.Durum" /></div>
+
+<partial name="_SgkDurumu" model="Model" />
+<partial name="_BasvuruGecmisi" model="Model" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><partial name="_BasvuruOzet" model="Model" /></div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Evrak Teslim İşlemleri</h2>
+            <ul class="su-kontrol mb-3">
+                <li><i class="bi bi-info-circle text-primary"></i> Islak imzalı Form 2 (2 asıl nüsha), Form 3 ve Form 4 (kapalı zarf) ve staj raporu ulaştığında evrak listesinden "Asıl teslim alındı" olarak işaretleyiniz.</li>
+                <li><i class="bi bi-shield-check text-primary"></i> SGK işe giriş ve işten ayrılış bildirgelerini KPTO verir; durumu bu sayfadaki "SGK" kartında görünür. @(Model.Firma.YurtDisiMi ? "(Yurt dışı staj – SGK üniversiteye ait değil.)" : "")</li>
+            </ul>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary" asp-controller="Ogrenciler" asp-action="Detay" asp-route-id="@Model.OgrenciID"><i class="bi bi-person me-1"></i> Öğrenci Kartı</a>
+                @if (Durumlar.DefterliDurumlar.Contains(Model.Durum))
+                {
+                    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@Model.BasvuruID" target="_blank"><i class="bi bi-printer me-1"></i> Rapor Çıktısı</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Evraklar</h2>
+    <partial name="_EvrakListesi" model="new EvrakListesiModel(Model, AsilTeslimIsaretlenebilir: true)" />
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Komisyon Kararları</h2>
+            <partial name="_KararGecmisi" model="Model.Kararlar" />
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">İşyeri Değerlendirmesi (Form 4)</h2>
+            <partial name="_Form4Ozet" model="Model.IsyeriDegerlendirmesi" />
+        </div>
+    </div>
+</div>
+
+@if (Model.DefterGunleri.Count > 0)
+{
+    <div class="su-kart">
+        <h2 class="su-kart-baslik kucuk">Staj Defteri</h2>
+        <partial name="_DefterGunleri" model="new DefterListesiModel(Model)" />
+    </div>
+}

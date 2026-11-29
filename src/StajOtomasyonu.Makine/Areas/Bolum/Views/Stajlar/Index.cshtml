@@ -1,0 +1,48 @@
+@model TakipViewModel
+@{
+    ViewData["Title"] = "Tüm Stajlar";
+    var f = Model.Filtre;
+}
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Akademik Yıl Özeti</h2>
+    @if (Model.YilOzetleri.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-bar-chart"></i>Henüz kayıt yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo text-center">
+                <thead><tr><th class="text-start">Akademik Yıl</th><th>Toplam</th><th>İşlemde</th><th>Stajda</th><th>Başarılı</th><th>Başarısız / Ret</th><th>İptal</th><th>Kabul Edilen Gün</th></tr></thead>
+                <tbody>
+                    @foreach (var y in Model.YilOzetleri)
+                    {
+                        <tr>
+                            <td class="text-start fw-semibold"><a asp-route-Yil="@y.Yil">@y.Yil</a></td>
+                            <td>@y.Toplam</td>
+                            <td>@y.Bekleyen</td>
+                            <td>@y.Devam</td>
+                            <td class="text-success fw-semibold">@y.Basarili</td>
+                            <td class="text-danger">@y.Basarisiz</td>
+                            <td class="text-secondary">@y.Iptal</td>
+                            <td>@y.KabulGun</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h2 class="su-kart-baslik kucuk">Stajlar (@Model.Basvurular.Count)</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-success" asp-action="BasariliExcel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"
+               title="Seçili yıl/dönem/aşamadaki başarılı stajlar (durum filtresinden bağımsız)"><i class="bi bi-award me-1"></i> Başarılı Stajlar (Excel)</a>
+            <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"><i class="bi bi-file-earmark-excel me-1"></i> Listeyi Excel'e Aktar</a>
+        </div>
+    </div>
+    <div class="mb-3"><partial name="_TakipFiltresi" model="Model" /></div>
+    <partial name="_BasvuruTablosu" model="Model.Basvurular" />
+</div>

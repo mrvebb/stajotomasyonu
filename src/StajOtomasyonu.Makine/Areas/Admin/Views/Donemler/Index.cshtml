@@ -1,0 +1,31 @@
+@model List<AkademikDonem>
+@{
+    ViewData["Title"] = "Akademik Dönemler";
+}
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">Staj Dönemleri</h2>
+        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-plus-circle me-1"></i> Yeni Dönem</a>
+    </div>
+    <p class="small text-secondary">Yalnızca "aktif" dönemlere başvuru yapılabilir. Staj tarihleri dönemin staj aralığında olmalıdır.</p>
+    <div class="table-responsive">
+        <table class="table su-tablo">
+            <thead><tr><th>Dönem</th><th>Staj Aralığı</th><th>Başvuru Son</th><th>Evrak Son</th><th>Rapor Son</th><th>Staj</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="fw-medium">@d.AkademikYil @d.DonemTipi.GorunenAd()</td>
+                        <td class="small">@d.BaslangicTarihi.ToString("dd.MM.yyyy") – @d.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="small">@d.BasvuruSonTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="small">@d.EvrakSonTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="small">@d.RaporSonTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>@d.Basvurular.Count</td>
+                        <td><span class="rozet @(d.AktifMi ? "rozet-yesil" : "rozet-gri")">@(d.AktifMi ? "Başvuruya açık" : "Kapalı")</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@d.DonemID"><i class="bi bi-pencil"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

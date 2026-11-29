@@ -1,0 +1,31 @@
+@model SorumluFormViewModel
+@{
+    var yeni = Model.SorumluID is null;
+    ViewData["Title"] = yeni ? "Yeni İşyeri Sorumlusu" : "Sorumluyu Düzenle";
+}
+<div class="su-kart">
+    <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.SorumluID">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" /><span asp-validation-for="Ad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Soyad" class="form-label"></label><input asp-for="Soyad" class="form-control" /><span asp-validation-for="Soyad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /></div>
+            <div class="col-md-6"><label asp-for="FirmaID" class="form-label"></label>
+                <select asp-for="FirmaID" asp-items="Model.Firmalar" class="form-select"><option value="">Seçiniz…</option></select>
+                <span asp-validation-for="FirmaID" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Unvan" class="form-label"></label><input asp-for="Unvan" class="form-control" /></div>
+            <div class="col-md-6"><label asp-for="MezuniyetBolumu" class="form-label"></label>
+                <select asp-for="MezuniyetBolumu" asp-items="Html.GetEnumSelectList<MezuniyetBolumu>()" class="form-select"><option value="">Seçiniz…</option></select>
+                <span asp-validation-for="MezuniyetBolumu" class="text-danger small"></span>
+                <div class="form-text">Staj, işyerinin görevlendirdiği bir mühendis veya teknik öğretmen (makine, imalat, otomotiv, mekatronik, metalurji ve malzeme, enerji sistemleri mühendisliği ya da makine öğretmenliği mezunu) gözetiminde yapılır.</div></div>
+            <div class="col-md-4"><label asp-for="MezunUniversite" class="form-label"></label><input asp-for="MezunUniversite" class="form-control" placeholder="ör. Selçuk Üniversitesi" /><span asp-validation-for="MezunUniversite" class="text-danger small"></span></div>
+            <div class="col-md-2"><label asp-for="MezuniyetYili" class="form-label"></label><input asp-for="MezuniyetYili" type="number" min="1950" max="2100" class="form-control" /><span asp-validation-for="MezuniyetYili" class="text-danger small"></span></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            <button class="btn btn-su-sari">Kaydet</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,14 @@
+@model BasariSatiri
+@* Başarı oranı çubuğu: oran yazıyla da gösterilir, renk tek başına bilgi taşımaz *@
+@if (Model.BasariOrani is double o)
+{
+    <div class="d-flex align-items-center gap-2" title="@Model.Ad: @Model.Basarili / @Model.Sonuclanan başarılı">
+        <div class="su-cubuk-iz flex-grow-1"><div class="su-cubuk" style="width:@(o.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+        <span class="small text-nowrap" style="min-width:3.2rem">%@o.ToString("0.#")</span>
+    </div>
+    <div class="small text-secondary">@Model.Basarili başarılı · @Model.Basarisiz başarısız</div>
+}
+else
+{
+    <span class="small text-secondary">Sonuçlanan staj yok</span>
+}

@@ -1,0 +1,39 @@
+@model List<BasvuruSatiri>
+@{
+    var rol = User.Rol();
+    // Satırın açılacağı detay sayfası role ve duruma göre belirlenir
+    string Link(BasvuruSatiri b) => rol switch
+    {
+        Rol.Komisyon when Durumlar.DefterliDurumlar.Contains(b.Durum) => $"/Komisyon/Degerlendirme/Detay/{b.BasvuruID}",
+        Rol.Komisyon => $"/Komisyon/Basvurular/Detay/{b.BasvuruID}",
+        Rol.BolumBaskani => $"/Bolum/Stajlar/Detay/{b.BasvuruID}",
+        _ => "#"
+    };
+}
+@if (Model.Count == 0)
+{
+    <div class="bos-durum"><i class="bi bi-inbox"></i>Kayıt bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table su-tablo">
+            <thead>
+                <tr><th>Öğrenci</th><th>Firma</th><th>Aşama</th><th>Tarihler</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td><div class="fw-medium">@b.OgrenciAdSoyad</div><small class="text-secondary">@b.OgrenciNo</small></td>
+                        <td>@b.FirmaAdi<div><small class="text-secondary">@b.Donem</small></div></td>
+                        <td>@b.StajAsamasi.GorunenAd()</td>
+                        <td class="text-nowrap small">@b.BaslangicTarihi.ToString("dd.MM.yyyy")<br />@b.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                        <td><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-su" href="@Link(b)">Aç</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,89 @@
+@model List<StajBasvurusu>
+@using StajOtomasyonu.Web.Areas.OgrenciPaneli.Controllers
+@{
+    ViewData["Title"] = "Sonuçlarım";
+    var ayar = (StajAyarlari)ViewBag.Ayar;
+    var toplamKabul = Model.Sum(b => b.KabulEdilenGunSayisi ?? 0);
+    var yuzde = Math.Min(100, toplamKabul * 100 / Math.Max(1, ayar.ToplamGerekenGun));
+}
+<div class="su-kart mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-6">
+            <h2 class="h5 fw-semibold mb-1">Staj Durumu</h2>
+            <div class="small text-secondary">Mezuniyet için Staj 1 ve Staj 2 olmak üzere toplam @ayar.ToplamGerekenGun iş günü staj gereklidir.</div>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between small mb-1"><span>Kabul edilen toplam gün</span><strong>@toplamKabul / @ayar.ToplamGerekenGun</strong></div>
+            <div class="su-ilerleme"><div style="width:@yuzde%"></div></div>
+        </div>
+    </div>
+</div>
+
+@foreach (var asama in new[] { StajAsamasi.Staj1, StajAsamasi.Staj2 })
+{
+    var stajlar = Model.Where(b => b.StajAsamasi == asama).ToList();
+    var basarili = stajlar.FirstOrDefault(b => b.Durum == BasvuruDurumu.Basarili);
+    <div class="su-kart mb-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <h2 class="su-kart-baslik kucuk">@asama.GorunenAd()</h2>
+            @if (basarili is not null)
+            {
+                <span class="rozet rozet-yesil"><i class="bi bi-check2-circle"></i> Tamamlandı</span>
+            }
+        </div>
+        @if (stajlar.Count == 0)
+        {
+            <div class="bos-durum"><i class="bi bi-hourglass"></i>Bu aşama için henüz başvuru yok.</div>
+        }
+        @foreach (var b in stajlar)
+        {
+            var karar = b.Kararlar.Where(k => k.KararAsamasi != KararAsamasi.BasvuruOnayi).OrderByDescending(k => k.KararTarihi).FirstOrDefault();
+            var itirazEngeli = SonuclarController.ItirazEngeli(b, ayar);
+            var itiraz = b.Itirazlar.FirstOrDefault();
+            <div class="border rounded-4 p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <div class="fw-semibold">@b.Firma.FirmaAdi <span class="text-secondary fw-normal">· @b.Departman</span></div>
+                        <div class="small text-secondary">@b.Donem.AkademikYil @b.Donem.DonemTipi.GorunenAd() · @b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy") · @b.ToplamIsGunu iş günü</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span>
+                        @if (b.KabulEdilenGunSayisi is int kabul)
+                        {
+                            <div class="small mt-1">Kabul edilen: <strong>@kabul gün</strong></div>
+                        }
+                    </div>
+                </div>
+
+                @if (Durumlar.Sonuclanmis.Contains(b.Durum))
+                {
+                    <div class="small mt-2">Sonuç ilan tarihi: @b.SonucIlanTarihi?.ToString("dd.MM.yyyy")
+                        @if (karar is not null && !string.IsNullOrEmpty(karar.Gerekce)) { <br /><span class="text-secondary">Komisyon açıklaması: @karar.Gerekce</span> }
+                    </div>
+                }
+
+                @if (itiraz is not null)
+                {
+                    <div class="alert @(itiraz.Durum == ItirazDurumu.KabulEdildi ? "alert-success" : itiraz.Durum == ItirazDurumu.Reddedildi ? "alert-secondary" : "alert-info") small mt-3 mb-0">
+                        <strong>İtirazınız (@itiraz.ItirazTarihi.ToString("dd.MM.yyyy")):</strong> @itiraz.Durum.GorunenAd()
+                        <div class="mt-1">@itiraz.Metin</div>
+                        @if (!string.IsNullOrEmpty(itiraz.SonucAciklama)) { <div class="mt-1"><strong>Komisyon yanıtı:</strong> @itiraz.SonucAciklama</div> }
+                    </div>
+                }
+                else if (itirazEngeli is null)
+                {
+                    <details class="mt-3">
+                        <summary class="small fw-semibold text-primary">Sonuca itiraz et (son gün: @b.SonucIlanTarihi!.Value.AddDays(ayar.ItirazSuresiGun).ToString("dd.MM.yyyy"))</summary>
+                        <form asp-action="Itiraz" method="post" class="mt-2">
+                            <input type="hidden" name="basvuruId" value="@b.BasvuruID" />
+                            <textarea name="metin" class="form-control mb-2" rows="3" maxlength="4000" required placeholder="İtiraz gerekçenizi ayrıntılı yazınız"></textarea>
+                            <button class="btn btn-sm btn-su">İtirazı Gönder</button>
+                        </form>
+                    </details>
+                }
+
+                <div class="mt-2"><a class="small" asp-controller="Basvuru" asp-action="Detay" asp-route-id="@b.BasvuruID">Başvuru detayına git <i class="bi bi-arrow-right"></i></a></div>
+            </div>
+        }
+    </div>
+}

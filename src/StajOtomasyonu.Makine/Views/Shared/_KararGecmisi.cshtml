@@ -1,0 +1,45 @@
+@model IEnumerable<KomisyonKarari>
+@{
+    var kararlar = Model.OrderByDescending(k => k.KararTarihi).ToList();
+}
+@if (kararlar.Count == 0)
+{
+    <div class="bos-durum"><i class="bi bi-clipboard"></i>Henüz komisyon kararı yok.</div>
+}
+else
+{
+    <ul class="su-zaman">
+        @foreach (var k in kararlar)
+        {
+            var rozet = k.Sonuc switch
+            {
+                KararSonucu.Onaylandi or KararSonucu.Basarili or KararSonucu.ItirazKabul => "rozet-yesil",
+                KararSonucu.Reddedildi or KararSonucu.Basarisiz or KararSonucu.ItirazRed => "rozet-kirmizi",
+                _ => "rozet-sari"
+            };
+            <li>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="rozet @rozet">@k.Sonuc.GorunenAd()</span>
+                    <span class="small text-secondary">@k.KararAsamasi.GorunenAd() · @k.KararTarihi.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                <div class="small mt-1">@k.Uye.Unvan @k.Uye.Kullanici.AdSoyad</div>
+                @if (k.KabulEdilenGun is int gun)
+                {
+                    <div class="small">Kabul edilen gün: <strong>@gun</strong></div>
+                }
+                @if (k.MulakatTarihi is DateTime m)
+                {
+                    <div class="small">Mülakat: @m.ToString("dd.MM.yyyy HH:mm")</div>
+                }
+                @if (k.DuzeltmeSonTarihi is DateOnly d)
+                {
+                    <div class="small text-danger">Düzeltme için son tarih: @d.ToString("dd.MM.yyyy")</div>
+                }
+                @if (!string.IsNullOrEmpty(k.Gerekce))
+                {
+                    <div class="small text-secondary mt-1">@k.Gerekce</div>
+                }
+            </li>
+        }
+    </ul>
+}

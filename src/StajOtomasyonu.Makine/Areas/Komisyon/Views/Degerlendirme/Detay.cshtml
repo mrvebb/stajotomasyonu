@@ -1,0 +1,102 @@
+@model DegerlendirmeDetayViewModel
+@{
+    var b = Model.Basvuru;
+    ViewData["Title"] = $"Staj Değerlendirme · {b.Ogrenci.Kullanici.AdSoyad}";
+    var degerlendirilebilir = b.Durum is BasvuruDurumu.RaporTeslimEdildi or BasvuruDurumu.Degerlendirmede;
+}
+<div class="su-kart mb-4"><partial name="_DurumAkisi" model="b.Durum" /></div>
+
+<partial name="_SgkDurumu" model="b" />
+<partial name="_BasvuruGecmisi" model="b" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><partial name="_BasvuruOzet" model="b" /></div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">İşyeri Değerlendirmesi (Form 4)</h2>
+            <partial name="_Form4Ozet" model="b.IsyeriDegerlendirmesi" />
+            <hr />
+            <div class="row text-center g-2">
+                <div class="col-4"><div class="fw-bold fs-5">@b.ToplamIsGunu</div><div class="small text-secondary">planlanan</div></div>
+                <div class="col-4"><div class="fw-bold fs-5 text-success">@Model.FiiliGun</div><div class="small text-secondary">fiilen çalışılan</div></div>
+                <div class="col-4"><div class="fw-bold fs-5 @(Model.DevamsizGun > 0 ? "text-danger" : null)">@Model.DevamsizGun</div><div class="small text-secondary">izin/rapor/devamsız</div></div>
+            </div>
+            <a class="btn btn-outline-primary w-100 mt-3" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank"><i class="bi bi-printer me-1"></i> Rapor Çıktısını Aç</a>
+        </div>
+    </div>
+</div>
+
+@if (degerlendirilebilir)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="su-kart h-100">
+                <h2 class="su-kart-baslik kucuk">Mülakat</h2>
+                <form asp-action="Mulakat" asp-route-id="@b.BasvuruID" method="post">
+                    <label class="form-label small" for="tarih">Tarih ve saat</label>
+                    <input type="datetime-local" class="form-control mb-2" id="tarih" name="tarih" value="@b.MulakatTarihi?.ToString("yyyy-MM-ddTHH:mm")" required />
+                    <label class="form-label small" for="yer">Yer</label>
+                    <input class="form-control mb-3" id="yer" name="yer" maxlength="200" value="@(b.MulakatYeri ?? "Makine Mühendisliği Toplantı Salonu")" required />
+                    <button class="btn btn-su w-100"><i class="bi bi-calendar-plus me-1"></i> @(b.MulakatTarihi is null ? "Mülakat Planla" : "Mülakatı Güncelle")</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="su-kart h-100 border-warning">
+                <h2 class="su-kart-baslik kucuk">Komisyon Kararı</h2>
+                @if (Model.Form4Uyari is not null)
+                {
+                    <div class="alert alert-warning small">@Model.Form4Uyari</div>
+                }
+                <form asp-action="Karar" asp-route-id="@b.BasvuruID" method="post" id="kararFormu">
+                    <div class="row g-2 mb-2">
+                        @foreach (var (s, renk) in new[] { (KararSonucu.Basarili, "success"), (KararSonucu.Basarisiz, "danger"), (KararSonucu.DuzeltmeIstendi, "secondary") })
+                        {
+                            var kapali = s == KararSonucu.Basarili && (Model.YalnizcaBasarisiz || b.IsyeriDegerlendirmesi is null);
+                            <div class="col-sm-4">
+                                <input type="radio" class="btn-check" name="sonuc" id="sonuc-@s" value="@s" @(kapali ? "disabled" : null) required />
+                                <label class="btn btn-outline-@renk w-100" for="sonuc-@s">@s.GorunenAd()</label>
+                            </div>
+                        }
+                    </div>
+                    <div id="duzeltmeAlani" hidden class="mb-2">
+                        <label class="form-label small" for="duzeltmeSonTarihi">Düzeltilmiş raporun son teslim tarihi</label>
+                        <input type="date" class="form-control" id="duzeltmeSonTarihi" name="duzeltmeSonTarihi" value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" />
+                    </div>
+                    <label class="form-label small" for="gerekce">Gerekçe / açıklama (öğrenciye gösterilir)</label>
+                    <textarea class="form-control mb-3" id="gerekce" name="gerekce" rows="3" maxlength="2000"></textarea>
+                    <button class="btn btn-su-sari w-100" onclick="return confirm('Karar kaydedilip öğrenciye bildirilecek. Onaylıyor musunuz?')">Kararı Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Staj Defteri</h2>
+    <partial name="_DefterGunleri" model="new DefterListesiModel(b)" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Evraklar</h2>
+            <partial name="_EvrakListesi" model="new EvrakListesiModel(b, KomisyonInceleyebilir: true)" />
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Karar Geçmişi</h2>
+            <partial name="_KararGecmisi" model="b.Kararlar" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll("input[name=sonuc]").forEach(r => r.addEventListener("change", () => {
+            const s = document.querySelector("input[name=sonuc]:checked")?.value;
+            document.getElementById("duzeltmeAlani").hidden = s !== "@KararSonucu.DuzeltmeIstendi";
+        }));
+    </script>
+}

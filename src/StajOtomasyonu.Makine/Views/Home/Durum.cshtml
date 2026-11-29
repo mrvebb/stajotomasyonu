@@ -1,0 +1,27 @@
+@model int
+@{
+    var (ikon, baslik, aciklama) = Model switch
+    {
+        404 => ("bi-signpost-split", "Aradığınız sayfa bulunamadı.", "Adres hatalı yazılmış ya da kayıt silinmiş olabilir."),
+        400 => ("bi-arrow-clockwise", "İsteğiniz işlenemedi.", "Sayfa uzun süre açık kaldıysa oturum bilgisi eskimiş olabilir. Sayfayı yenileyip tekrar deneyiniz."),
+        403 => ("bi-shield-lock", "Bu sayfayı görüntüleme yetkiniz yok.", "Sayfa başka bir kullanıcı rolüne aittir."),
+        _ => ("bi-exclamation-octagon", "İşleminiz tamamlanamadı.", "Lütfen daha sonra tekrar deneyiniz. Sorun devam ederse staj komisyonuna bildiriniz.")
+    };
+    ViewData["Title"] = Model == 404 ? "Sayfa Bulunamadı" : "Hata";
+}
+<div class="su-kart text-center mx-auto" style="max-width: 620px">
+    <div class="bos-durum pb-2">
+        <i class="bi @ikon"></i>
+        <div class="text-secondary small fw-semibold mb-1">Hata @Model</div>
+        <h2 class="h5 text-dark">@baslik</h2>
+        <p class="mb-0">@aciklama</p>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-su" asp-area="@Roller.AreaAdi(User.Rol())" asp-controller="Panel" asp-action="Index">Panelime Dön</a>
+    }
+    else
+    {
+        <a class="btn btn-su" asp-area="" asp-controller="Home" asp-action="Index">Anasayfaya Dön</a>
+    }
+</div>

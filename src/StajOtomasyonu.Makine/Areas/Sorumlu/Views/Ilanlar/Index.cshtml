@@ -1,0 +1,63 @@
+@model List<StajIlani>
+@{
+    ViewData["Title"] = "Staj İlanlarım";
+    var firma = (Firma)ViewBag.Firma;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var sayilar = (Dictionary<int, (int Bekleyen, int Kabul)>)ViewBag.BasvuruSayilari;
+}
+@if (firma.OnayDurumu != FirmaOnayDurumu.Uygun)
+{
+    <div class="alert alert-warning small">
+        <i class="bi bi-hourglass-split me-1"></i> <strong>@firma.FirmaAdi</strong> henüz staj komisyonunca uygun bulunmadı (durum: @firma.OnayDurumu.GorunenAd()).
+        İlanlarınızı şimdiden hazırlayabilirsiniz; firma uygun bulunduğunda öğrencilere görünür.
+    </div>
+}
+else
+{
+    <div class="alert alert-info small">
+        <i class="bi bi-info-circle me-1"></i> Yayındaki ilanlarınız, son başvuru tarihine kadar öğrencilerin <strong>Firma Havuzu</strong> sayfasında listelenir.
+    </div>
+}
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h2 class="su-kart-baslik kucuk">@firma.FirmaAdi · İlanlar</h2>
+        <a class="btn btn-su-sari btn-sm" asp-action="Yeni"><i class="bi bi-plus-circle me-1"></i> Yeni İlan</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-megaphone"></i>Henüz ilan yayınlamadınız.</div>
+    }
+    else
+    {
+        <div class="d-grid gap-3">
+            @foreach (var i in Model)
+            {
+                var (bekleyen, kabul) = sayilar.GetValueOrDefault(i.IlanID);
+                var durum = !i.YayindaMi ? ("Yayında değil", "rozet-gri")
+                    : i.SonBasvuruTarihi < bugun ? ("Süresi doldu", "rozet-kirmizi")
+                    : kabul >= i.Kontenjan ? ("Kontenjan doldu", "rozet-mavi")
+                    : ("Yayında", "rozet-yesil");
+                <div>
+                    <partial name="_IlanKarti" model="i" />
+                    <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                        <span class="rozet @durum.Item2">@durum.Item1</span>
+                        <a class="btn btn-sm @(bekleyen > 0 ? "btn-su-sari" : "btn-outline-primary")" asp-action="Basvuranlar" asp-route-id="@i.IlanID">
+                            <i class="bi bi-person-lines-fill"></i> Başvuranlar
+                            @if (bekleyen > 0) { <span class="badge text-bg-danger ms-1">@bekleyen yeni</span> }
+                            <span class="ms-1 small">(kabul @kabul/@i.Kontenjan)</span>
+                        </a>
+                        <span class="small text-secondary me-auto">@i.Sorumlu.Kullanici.AdSoyad · @i.OlusturmaTarihi.ToString("dd.MM.yyyy")</span>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@i.IlanID"><i class="bi bi-pencil"></i> Düzenle</a>
+                        <form asp-action="YayinDurumu" asp-route-id="@i.IlanID" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-secondary">@(i.YayindaMi ? "Yayından kaldır" : "Yayına al")</button>
+                        </form>
+                        <form asp-action="Sil" asp-route-id="@i.IlanID" method="post" class="d-inline" onsubmit="return confirm('İlan silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

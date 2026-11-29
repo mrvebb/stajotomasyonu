@@ -1,0 +1,108 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using StajOtomasyonu.Web.Data;
+using StajOtomasyonu.Web.Models.Entities;
+using StajOtomasyonu.Web.Models.Enums;
+using StajOtomasyonu.Web.Models.ViewModels;
+using StajOtomasyonu.Web.Services;
+
+namespace StajOtomasyonu.Web.Infrastructure;
+
+// Komisyonun "Yıllara Göre Takip" ve "Tüm Başvurular" listesinde ortak kullanılan sorgular
+public static class TakipSorgusu
+{
+    public static IQueryable<StajBasvurusu> Filtrele(this IQueryable<StajBasvurusu> q, TakipFiltre f)
+    {
+        q = q.Where(b => b.Durum != BasvuruDurumu.Taslak);
+        if (!string.IsNullOrWhiteSpace(f.Yil)) q = q.Where(b => b.Donem.AkademikYil == f.Yil);
+        if (f.DonemID is int donem) q = q.Where(b => b.DonemID == donem);
+        if (f.Durum is BasvuruDurumu durum) q = q.Where(b => b.Durum == durum);
+        if (f.Asama is StajAsamasi asama) q = q.Where(b => b.StajAsamasi == asama);
+        if (!string.IsNullOrWhiteSpace(f.Arama))
+        {
+            var a = f.Arama.Trim();
+            q = q.Where(b => (b.Ogrenci.Kullanici.Ad + " " + b.Ogrenci.Kullanici.Soyad).Contains(a)
+                             || b.Ogrenci.OgrenciNo.Contains(a) || b.Firma.FirmaAdi.Contains(a));
+        }
+        return q;
+    }
+
+    public static async Task<TakipViewModel> HazirlaAsync(StajDbContext db, TakipFiltre f, int gerekenToplamGun)
+    {
+        var vm = new TakipViewModel { Filtre = f, GerekenToplamGun = gerekenToplamGun };
+
+        vm.Basvurular = await db.StajBasvurulari.Filtrele(f)
+            .OrderByDescending(b => b.BaslangicTarihi)
+            .SatiraDonustur()
+            .ToListAsync();
+
+        vm.Yillar = await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync();
+        var donemler = await db.AkademikDonemler.OrderByDescending(d => d.BaslangicTarihi).AsNoTracking().ToListAsync();
+        vm.Donemler = donemler.Select(d => new SelectListItem($"{d.AkademikYil} {d.DonemTipi.GorunenAd()}", d.DonemID.ToString(), d.DonemID == f.DonemID)).ToList();
+
+        // Akademik yıllara göre özet
+        var hepsi = await db.StajBasvurulari.Where(b => b.Durum != BasvuruDurumu.Taslak)
+            .Select(b => new { b.Donem.AkademikYil, b.Durum, b.KabulEdilenGunSayisi })
+            .ToListAsync();
+        vm.YilOzetleri = hepsi.GroupBy(x => x.AkademikYil).OrderByDescending(g => g.Key)
+            .Select(g => new YilOzeti(
+                g.Key,
+                g.Count(),
+                g.Count(x => x.Durum is BasvuruDurumu.Gonderildi or BasvuruDurumu.EvrakEksik or BasvuruDurumu.RaporTeslimEdildi or BasvuruDurumu.Degerlendirmede or BasvuruDurumu.DuzeltmeIstendi),
+                g.Count(x => x.Durum is BasvuruDurumu.KomisyonOnayladi or BasvuruDurumu.DevamEdiyor),
+                g.Count(x => x.Durum == BasvuruDurumu.Basarili),
+                g.Count(x => x.Durum is BasvuruDurumu.Basarisiz or BasvuruDurumu.Reddedildi),
+                g.Count(x => x.Durum == BasvuruDurumu.IptalEdildi),
+                g.Sum(x => x.KabulEdilenGunSayisi ?? 0)))
+            .ToList();
+
+        // Öğrenci bazında staj tamamlama durumu (mezuniyet için 40 gün)
+        var ogrenciler = await db.Ogrenciler
+            .Select(o => new
+            {
+                AdSoyad = o.Kullanici.Ad + " " + o.Kullanici.Soyad, o.OgrenciNo, o.Sinif,
+                Stajlar = o.Basvurular.Where(b => b.Durum != BasvuruDurumu.Taslak)
+                    .Select(b => new { b.StajAsamasi, b.Durum, b.KabulEdilenGunSayisi, b.OlusturmaTarihi }).ToList()
+            })
+            .OrderBy(o => o.OgrenciNo)
+            .ToListAsync();
+        vm.Ogrenciler = ogrenciler.Select(o => new OgrenciStajOzeti(
+            o.AdSoyad, o.OgrenciNo, o.Sinif,
+            o.Stajlar.Where(s => s.StajAsamasi == StajAsamasi.Staj1).OrderByDescending(s => s.OlusturmaTarihi).Select(s => (BasvuruDurumu?)s.Durum).FirstOrDefault(),
+            o.Stajlar.Where(s => s.StajAsamasi == StajAsamasi.Staj2).OrderByDescending(s => s.OlusturmaTarihi).Select(s => (BasvuruDurumu?)s.Durum).FirstOrDefault(),
+            o.Stajlar.Sum(s => s.KabulEdilenGunSayisi ?? 0))).ToList();
+
+        return vm;
+    }
+
+    // Staj listesinin Excel (.xlsx) dosyası
+    public static byte[] Excel(IEnumerable<BasvuruSatiri> satirlar)
+    {
+        var x = new ExcelTablosu("Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "Firma", "Aşama", "Dönem", "Başlangıç", "Bitiş", "Durum");
+        foreach (var b in satirlar)
+            x.Ekle(b.OgrenciNo, b.OgrenciAdSoyad, b.FirmaAdi, b.StajAsamasi.GorunenAd(), b.Donem, b.BaslangicTarihi, b.BitisTarihi, b.Durum.GorunenAd());
+        return x.Olustur();
+    }
+
+    // Komisyonun başarılı bulduğu stajlar (yıl/dönem/aşama/arama filtresine göre). Durum filtresi yok sayılır.
+    public static Task<List<StajBasvurusu>> BasarililarAsync(StajDbContext db, TakipFiltre f) =>
+        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Durum = BasvuruDurumu.Basarili })
+            .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
+            .Include(b => b.Firma).Include(b => b.Donem)
+            .Include(b => b.Sorumlu).ThenInclude(s => s!.Kullanici)
+            .OrderBy(b => b.Donem.AkademikYil).ThenBy(b => b.Ogrenci.OgrenciNo).ThenBy(b => b.StajAsamasi)
+            .AsNoTracking().ToListAsync();
+
+    // Başarılı stajlar listesi: öğrenci işleri / mezuniyet ve bölüm arşivi için
+    public static byte[] BasariliExcel(IEnumerable<StajBasvurusu> stajlar)
+    {
+        var x = new ExcelTablosu("Başarılı Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Aşama", "Staj Türü", "Dönem", "Firma", "Şehir",
+            "Departman", "İşyeri Sorumlusu", "Başlangıç", "Bitiş", "Kabul Edilen Gün", "İzinli Gün", "Sonuç Tarihi");
+        foreach (var b in stajlar)
+            x.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, b.Ogrenci.Sinif,
+                b.StajAsamasi.GorunenAd(), b.StajTuru.GorunenAd(), $"{b.Donem.AkademikYil} {b.Donem.DonemTipi.GorunenAd()}",
+                b.Firma.FirmaAdi, b.Firma.Sehir, b.Departman, b.Sorumlu?.Kullanici.AdSoyad,
+                b.BaslangicTarihi, b.BitisTarihi, b.KabulEdilenGunSayisi ?? b.ToplamIsGunu, b.IzinGunSayisi, b.SonucIlanTarihi?.Date);
+        return x.Olustur();
+    }
+}

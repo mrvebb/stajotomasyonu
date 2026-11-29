@@ -1,0 +1,19 @@
+@model List<Duyuru>
+<div class="su-kart">
+    <h2 class="su-kart-baslik">Genel Duyurular</h2>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-megaphone"></i>Henüz duyuru yok.</div>
+    }
+    @foreach (var d in Model)
+    {
+        <div class="su-duyuru">
+            <div class="su-ikon-kutu"><i class="bi bi-megaphone-fill"></i></div>
+            <div>
+                <div class="su-duyuru-tarih">@d.YayinTarihi.ToString("dd.MM.yyyy")</div>
+                <div class="su-duyuru-baslik">@d.Baslik</div>
+                <p class="su-duyuru-icerik">@d.Icerik</p>
+            </div>
+        </div>
+    }
+</div>
