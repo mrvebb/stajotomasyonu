@@ -1,0 +1,125 @@
+@model BolumPanelViewModel
+@{
+    ViewData["Title"] = "Bölüm Başkanlığı · Genel Bakış";
+    var g = Model.Genel;
+    string Oran(double? o) => o is double d ? $"%{d:0.#}" : "—";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <p class="text-secondary mb-0">Hoş geldiniz, <strong>@User.AdSoyad()</strong>. Bu panel tüm staj sürecini salt okunur gösterir; işlemleri komisyon, KPTO ve işyeri sorumluları yapar.</p>
+    <form method="get"><partial name="_YilSecici" model="(Model.Yil, Model.Yillar)" /></form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="su-istatistik vurgu"><div class="su-ikon-kutu"><i class="bi bi-award"></i></div>
+        <div><div class="deger">@Oran(g.BasariOrani)</div><div class="etiket">başarı oranı (@g.Basarili / @g.Sonuclanan sonuçlanan)</div></div></div></div>
+    <div class="col-6 col-xl-3"><a class="text-decoration-none" asp-area="" asp-controller="Raporlar" asp-action="Mezuniyet"><div class="su-istatistik"><div class="su-ikon-kutu"><i class="bi bi-mortarboard"></i></div>
+        <div><div class="deger">@Model.MezuniyetUygun / @Model.ToplamOgrenci</div><div class="etiket">öğrenci iki stajı da tamamladı</div></div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="text-decoration-none" asp-controller="Stajlar" asp-route-Durum="@BasvuruDurumu.DevamEdiyor" asp-route-Yil="@Model.Yil"><div class="su-istatistik"><div class="su-ikon-kutu"><i class="bi bi-person-workspace"></i></div>
+        <div><div class="deger">@Model.StajdaOlan</div><div class="etiket">şu an stajda (@Model.ToplamBasvuru başvuru)</div></div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="text-decoration-none" asp-controller="Firmalar" asp-route-yil="@Model.Yil"><div class="su-istatistik"><div class="su-ikon-kutu"><i class="bi bi-buildings"></i></div>
+        <div><div class="deger">@Model.FirmaSayisi</div><div class="etiket">staj yapılan firma@(Model.OnayBekleyenFirma > 0 ? $" · {Model.OnayBekleyenFirma} uygunluk bekliyor" : "")</div></div></div></a></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Bekleyen İşler</h2>
+            <p class="small text-secondary">Güncel iş yükü (yıl seçiminden bağımsız).</p>
+            <ul class="su-kontrol mb-0">
+                <li><i class="bi bi-hourglass-split text-primary"></i> Komisyonun inceleyeceği başvuru: <strong>@Model.IncelenecekBasvuru</strong></li>
+                <li><i class="bi bi-clipboard-check text-primary"></i> Değerlendirme bekleyen staj raporu: <strong>@Model.DegerlendirmeBekleyen</strong></li>
+                <li><i class="bi bi-chat-left-text text-primary"></i> Sonuçlanmamış itiraz: <strong>@Model.BekleyenItiraz</strong></li>
+                <li><i class="bi bi-journal-check text-primary"></i> İşyeri sorumlusu onayı bekleyen defter günü: <strong>@Model.OnayBekleyenDefterGunu</strong></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="su-kart h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="su-kart-baslik kucuk">SGK (Sigorta)</h2>
+                <a class="small" asp-controller="Sgk">Ayrıntı <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <p class="small text-secondary">Bildirgeleri KPTO işler.</p>
+            <ul class="su-kontrol mb-0">
+                <li><i class="bi bi-box-arrow-in-right text-primary"></i> İşe giriş bekleyen: <strong>@Model.SgkGirisBekleyen</strong></li>
+                <li><i class="bi bi-box-arrow-right text-primary"></i> Sigortalı / çıkış bekleyen: <strong>@Model.SgkCikisBekleyen</strong></li>
+                <li>
+                    <i class="bi @(Model.SgkGeciken > 0 ? "bi-exclamation-triangle-fill text-danger" : "bi-check-circle text-success")"></i>
+                    Süresi geçmiş SGK işlemi: <strong class="@(Model.SgkGeciken > 0 ? "text-danger" : null)">@Model.SgkGeciken</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Dikkat Gerektiren Stajlar</h2>
+    @if (Model.Dikkat.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-check2-circle"></i>Gecikmiş işlem yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo su-mobil-kart">
+                <thead><tr><th>Öğrenci</th><th>Firma</th><th>Durum</th><th>Neden</th><th class="text-center">Gün</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Dikkat)
+                    {
+                        var b = d.Basvuru;
+                        <tr>
+                            <td data-etiket="Öğrenci"><div class="fw-medium">@b.OgrenciAdSoyad</div><small class="text-secondary">@b.OgrenciNo · @b.StajAsamasi.GorunenAd()</small></td>
+                            <td data-etiket="Firma" class="mobil-satir">@b.FirmaAdi</td>
+                            <td data-etiket="Durum" class="mobil-satir"><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></td>
+                            <td data-etiket="Neden" class="mobil-satir">
+                                @if (d.Kritik) { <i class="bi bi-exclamation-triangle-fill text-danger" title="Kritik"></i> }
+                                @d.Neden
+                            </td>
+                            <td data-etiket="Gün" class="mobil-satir text-md-center"><span class="rozet @(d.Kritik ? "rozet-kirmizi" : "rozet-sari")">@d.Gun gün</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-su" asp-controller="Stajlar" asp-action="Detay" asp-route-id="@b.BasvuruID">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="su-kart h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="su-kart-baslik kucuk">Dönem Bazında Başarı Oranları</h2>
+                <a class="small" asp-area="" asp-controller="Raporlar" asp-action="Istatistik" asp-route-yil="@Model.Yil">Tüm istatistikler <i class="bi bi-arrow-right"></i></a>
+            </div>
+            @if (Model.Donemler.Count == 0)
+            {
+                <div class="bos-durum"><i class="bi bi-bar-chart"></i>Henüz başvuru yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table su-tablo su-mobil-kart">
+                        <thead><tr><th>Dönem</th><th class="text-center">Başvuru</th><th style="min-width:220px">Başarı Oranı</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in Model.Donemler.Concat(Model.Asamalar))
+                            {
+                                <tr>
+                                    <td data-etiket="Dönem" class="@(Model.Asamalar.Contains(d) ? "fw-semibold" : null)">@d.Ad</td>
+                                    <td data-etiket="Başvuru" class="text-md-center">@d.Toplam</td>
+                                    <td data-etiket="Başarı oranı"><partial name="_BasariCubugu" model="d" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Başvuruların Durumu</h2>
+            <partial name="~/Views/Raporlar/_CubukListesi.cshtml" model="Model.DurumDagilimi" />
+        </div>
+    </div>
+</div>

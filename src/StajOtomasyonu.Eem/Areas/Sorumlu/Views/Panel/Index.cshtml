@@ -1,0 +1,55 @@
+@model SorumluPanelViewModel
+@{
+    ViewData["Title"] = "İşyeri Sorumlusu Paneli";
+}
+<p class="text-secondary mb-4">Hoş geldiniz, <strong>@User.AdSoyad()</strong> · @Model.FirmaAdi</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="su-istatistik"><div class="su-ikon-kutu"><i class="bi bi-people"></i></div>
+            <div><div class="deger">@Model.AktifStajyer</div><div class="etiket">Aktif stajyer</div></div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="su-istatistik vurgu"><div class="su-ikon-kutu"><i class="bi bi-journal-check"></i></div>
+            <div><div class="deger">@Model.OnayBekleyenGun</div><div class="etiket">Onay bekleyen defter günü</div></div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="su-istatistik"><div class="su-ikon-kutu"><i class="bi bi-clipboard-data"></i></div>
+            <div><div class="deger">@Model.Form4Bekleyen</div><div class="etiket">Doldurulacak Form 4</div></div></div>
+    </div>
+</div>
+
+<div class="su-kart">
+    <h2 class="su-kart-baslik kucuk">Stajyerlerim</h2>
+    @if (Model.Stajyerler.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-people"></i>Şu anda sorumlu olduğunuz stajyer bulunmuyor.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Öğrenci</th><th>Departman</th><th>Tarihler</th><th>Defter</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Stajyerler)
+                    {
+                        <tr>
+                            <td><div class="fw-medium">@s.OgrenciAdSoyad</div><small class="text-secondary">@s.StajAsamasi.GorunenAd()</small></td>
+                            <td>@s.Departman</td>
+                            <td class="text-nowrap small">@s.BaslangicTarihi.ToString("dd.MM.yyyy")<br />@s.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="small">
+                                @s.DoldurulanGun / @s.ToplamIsGunu gün
+                                @if (s.OnayBekleyenGun > 0)
+                                {
+                                    <div><span class="rozet rozet-sari">@s.OnayBekleyenGun onay bekliyor</span></div>
+                                }
+                            </td>
+                            <td><span class="rozet @s.Durum.RozetSinifi()">@s.Durum.GorunenAd()</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-su" asp-controller="Stajyerler" asp-action="Detay" asp-route-id="@s.BasvuruID">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,30 @@
+@inject IConfiguration Config
+@model IReadOnlyList<StajOtomasyonu.Web.Controllers.FakulteController.BolumBilgisi>
+@{
+    Layout = "_FakulteLayout";
+    ViewData["Title"] = "Teknoloji Fakültesi Staj İşlemleri";
+}
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Hoş Geldiniz</h2>
+    <p class="mb-0 text-secondary">
+        Selçuk Üniversitesi Teknoloji Fakültesi staj işlemleri sayfasıdır. Staj başvurusu, belgeler ve staj süreciyle ilgili
+        bilgiler için soldaki listeden ya da aşağıdan bölümünüzü seçiniz.
+    </p>
+</div>
+
+<div class="row g-3">
+    @foreach (var b in Model)
+    {
+        var href = StajOtomasyonu.Web.Controllers.FakulteController.Adres(b, Url, Config);
+        <div class="col-md-6">
+            <a class="fk-kart" href="@href">
+                <div class="su-ikon-kutu"><i class="bi @b.Ikon"></i></div>
+                <div>
+                    <div class="fk-kart-ad">@b.Ad</div>
+                    <div class="fk-kart-aciklama">@b.Aciklama</div>
+                </div>
+                <i class="bi bi-chevron-right fk-kart-git" aria-hidden="true"></i>
+            </a>
+        </div>
+    }
+</div>

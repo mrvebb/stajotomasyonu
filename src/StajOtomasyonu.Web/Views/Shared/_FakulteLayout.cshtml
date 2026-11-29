@@ -1,0 +1,82 @@
+@inject IConfiguration Config
+@* Teknoloji Fakültesi sayfalarının düzeni: üstte fakülte başlığı, solda bölüm listesi.
+   Bilgisayar Mühendisliği sayfaları kendi düzenini (_Layout) kullanmaya devam eder. *@
+@{
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var seciliBolum = ViewData["SeciliBolum"] as string;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Selçuk Üniversitesi</title>
+    <link rel="icon" type="image/png" href="~/img/selcuk-amblem.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/fakulte.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="su-header">
+        <div class="container-xxl">
+            <a class="su-logo" asp-controller="Fakulte" asp-action="Index" title="Teknoloji Fakültesi Staj İşlemleri">
+                <img src="~/img/selcuk-logo-beyaz.png" alt="Selçuk Üniversitesi" />
+                <span class="su-logo-yazi d-none d-lg-inline">Staj İşlemleri<small>Teknoloji Fakültesi</small></span>
+            </a>
+            @if (girisYapti)
+            {
+                <div class="su-header-sag">
+                    <a class="btn btn-hizli-menu" asp-area="@Roller.AreaAdi(User.Rol())" asp-controller="Panel" asp-action="Index">
+                        <i class="bi bi-speedometer2 me-1"></i> <span class="d-none d-sm-inline">PANELİM</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </header>
+
+    <section class="su-sayfa-baslik">
+        <div class="container-xxl">
+            <h1>@ViewData["Title"]</h1>
+            <ol class="su-breadcrumb">
+                <li><a asp-controller="Fakulte" asp-action="Index">Teknoloji Fakültesi</a></li>
+                @if (ViewData["BolumAdi"] is string bolumAdi)
+                {
+                    <li>@bolumAdi</li>
+                }
+            </ol>
+        </div>
+    </section>
+
+    <main class="py-4">
+        <div class="container-xxl">
+            <div class="row g-4">
+                <aside class="col-lg-3">
+                    <nav class="fk-bolumler" aria-label="Bölümler">
+                        <div class="fk-bolumler-baslik">Bölümler</div>
+                        @foreach (var b in StajOtomasyonu.Web.Controllers.FakulteController.Bolumler)
+                        {
+                            var href = StajOtomasyonu.Web.Controllers.FakulteController.Adres(b, Url, Config);
+                            <a class="fk-bolum @(b.Kod == seciliBolum ? "aktif" : null)" href="@href" aria-current="@(b.Kod == seciliBolum ? "page" : null)">
+                                @b.Ad
+                            </a>
+                        }
+                    </nav>
+                </aside>
+                <div class="col-lg-9">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="su-footer">
+        <div class="container-xxl d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; @DateTime.Now.Year Selçuk Üniversitesi Teknoloji Fakültesi</span>
+            <span>Staj Otomasyon Sistemi</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

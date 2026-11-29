@@ -1,0 +1,234 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using StajOtomasyonu.Web.Models.Entities;
+using StajOtomasyonu.Web.Models.Enums;
+using StajOtomasyonu.Web.Services;
+
+namespace StajOtomasyonu.Web.Models.ViewModels;
+
+public class BasvuruFormViewModel : IValidatableObject
+{
+    public int? BasvuruID { get; set; }
+
+    // Komisyona gönderilmiş başvurunun düzenlenmesi: dönem, aşama ve firma değiştirilemez; değişiklikler kaydedilip bildirilir
+    public bool GonderimSonrasi { get; set; }
+    public BasvuruDurumu? Durum { get; set; }
+
+    // Firmanın kabul ettiği ilan başvurusundan hazırlanan başvuru (yalnızca yeni başvuruda kullanılır)
+    public int? IlanBasvuruID { get; set; }
+
+    [Required(ErrorMessage = "Akademik dönem seçiniz.")]
+    [Display(Name = "Akademik Dönem")]
+    public int? DonemID { get; set; }
+
+    [Display(Name = "Staj Aşaması")]
+    public StajAsamasi StajAsamasi { get; set; }
+
+    [Display(Name = "Staj Türü")]
+    public StajTuru StajTuru { get; set; } = StajTuru.Zorunlu;
+
+    [Display(Name = "Devam zorunluluğu olan dersim kalmadı; stajımı dönem aralığından bağımsız, istediğim tarihlerde yapmak istiyorum.")]
+    public bool DevamZorunluDersYok { get; set; }
+
+    // Öğrenci 4. sınıfsa beyan kutusu gösterilir; işaretlenirse tarih seçimi dönem aralığıyla sınırlanmaz
+    public bool SerbestStajHakki { get; set; }
+    public string SerbestEnErken { get; set; } = "";
+
+    // ---- Firma: listeden seçilir ya da yeni firma bilgisi girilir ----
+    public bool YeniFirmaMi { get; set; }
+
+    [Display(Name = "Firma")]
+    public int? FirmaID { get; set; }
+
+    [Display(Name = "Firma Adı"), StringLength(200)]
+    public string? FirmaAdi { get; set; }
+
+    [Display(Name = "Faaliyet Alanı")]
+    public FaaliyetAlani? FaaliyetAlani { get; set; }
+
+    [Display(Name = "Sektör"), StringLength(100)]
+    public string? Sektor { get; set; }
+
+    [Display(Name = "Adres"), StringLength(500)]
+    public string? Adres { get; set; }
+
+    [Display(Name = "Şehir"), StringLength(50)]
+    public string? Sehir { get; set; }
+
+    [Display(Name = "Ülke"), StringLength(50)]
+    public string? Ulke { get; set; } = "Türkiye";
+
+    [Display(Name = "Firma yurt dışında")]
+    public bool YurtDisiMi { get; set; }
+
+    [Display(Name = "Üniversite veya üniversiteye bağlı bir kurum")]
+    public bool UniversiteKurumuMu { get; set; }
+
+    [Display(Name = "Firma Telefonu"), StringLength(20)]
+    public string? FirmaTelefon { get; set; }
+
+    [Display(Name = "Firma E-postası"), EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz."), StringLength(150)]
+    public string? FirmaEposta { get; set; }
+
+    // ---- İşyeri sorumlusu: listeden seçilir ya da yeni sorumlu bilgisi girilir ----
+    public bool YeniSorumluMu { get; set; }
+
+    [Display(Name = "İşyeri Sorumlusu")]
+    public int? SorumluID { get; set; }
+
+    [Display(Name = "Sorumlu Adı"), StringLength(50)]
+    public string? SorumluAd { get; set; }
+
+    [Display(Name = "Sorumlu Soyadı"), StringLength(50)]
+    public string? SorumluSoyad { get; set; }
+
+    [Display(Name = "Sorumlu E-postası"), EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz."), StringLength(150)]
+    public string? SorumluEmail { get; set; }
+
+    [Display(Name = "Sorumlu Telefonu"), StringLength(20)]
+    public string? SorumluTelefon { get; set; }
+
+    [Display(Name = "Sorumlu Unvanı"), StringLength(100)]
+    public string? SorumluUnvan { get; set; }
+
+    [Display(Name = "Sorumlunun Mezun Olduğu Bölüm")]
+    public MezuniyetBolumu? SorumluMezuniyet { get; set; }
+
+    [Display(Name = "Sorumlunun Mezun Olduğu Üniversite"), StringLength(150)]
+    public string? SorumluUniversite { get; set; }
+
+    [Display(Name = "Mezuniyet Yılı"), Range(1950, 2100, ErrorMessage = "Geçerli bir mezuniyet yılı giriniz.")]
+    public short? SorumluMezuniyetYili { get; set; }
+
+    [Display(Name = "Sorumlunun belirtilen bölümden mezun olduğunu beyan ederim.")]
+    public bool SorumluMezuniyetOnay { get; set; }
+
+    // ---- Başvuru evrakları: Form 2 ve SPAS başvuruyla birlikte yüklenir ----
+    [Display(Name = "Form 2 - Staj Kabul Formu")]
+    public IFormFile? Form2Dosya { get; set; }
+
+    [Display(Name = "SPAS Müstehaklık Belgesi")]
+    public IFormFile? SpasDosya { get; set; }
+
+    [Required(ErrorMessage = "Öğrenci Beyan ve Taahhütnamesi'nde sigorta durumunuzu seçiniz.")]
+    [Display(Name = "Sigorta beyanı")]
+    public SigortaBeyani? SigortaBeyani { get; set; }
+
+    // Düzenlemede daha önce yüklenmiş evrakın adı (yeniden yüklemek isteğe bağlıdır)
+    public string? MevcutForm2 { get; set; }
+    public string? MevcutSpas { get; set; }
+
+    // ---- Staj bilgileri ----
+    [Required(ErrorMessage = "Departman / birim zorunludur.")]
+    [Display(Name = "Departman / Birim"), StringLength(100)]
+    public string Departman { get; set; } = "";
+
+    [Required(ErrorMessage = "Başlangıç tarihi zorunludur.")]
+    [Display(Name = "Başlangıç Tarihi")]
+    public DateOnly? BaslangicTarihi { get; set; }
+
+    [Required(ErrorMessage = "Bitiş tarihi zorunludur.")]
+    [Display(Name = "Bitiş Tarihi")]
+    public DateOnly? BitisTarihi { get; set; }
+
+    [Display(Name = "Kurumda Cumartesi günleri de çalışılıyor (belgelenmek kaydıyla)")]
+    public bool CumartesiDahilMi { get; set; }
+
+    // ---- Form seçim listeleri ----
+    public List<SelectListItem> Donemler { get; set; } = [];
+    public List<SelectListItem> Firmalar { get; set; } = [];
+    // Daha önce öğrencilerin staj yaptığı yerler (en çok stajyer alan önce)
+    public List<GecmisStajYeri> GecmisStajYerleri { get; set; } = [];
+    public string SorumlularJson { get; set; } = "[]";
+    public string DonemlerJson { get; set; } = "[]";
+    public int Staj1Gun { get; set; }
+    public int Staj2Gun { get; set; }
+    public int MinBasvuruOnceHafta { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (YeniFirmaMi)
+        {
+            if (string.IsNullOrWhiteSpace(FirmaAdi)) yield return new("Firma adı zorunludur.", [nameof(FirmaAdi)]);
+            if (FaaliyetAlani is null) yield return new("Firmanın faaliyet alanını seçiniz.", [nameof(FaaliyetAlani)]);
+            if (string.IsNullOrWhiteSpace(Adres)) yield return new("Firma adresi zorunludur.", [nameof(Adres)]);
+            if (string.IsNullOrWhiteSpace(Sehir)) yield return new("Şehir zorunludur.", [nameof(Sehir)]);
+        }
+        else if (FirmaID is null)
+            yield return new("Firma seçiniz veya yeni firma bilgisi giriniz.", [nameof(FirmaID)]);
+
+        if (YeniSorumluMu)
+        {
+            if (string.IsNullOrWhiteSpace(SorumluAd)) yield return new("Sorumlunun adı zorunludur.", [nameof(SorumluAd)]);
+            if (string.IsNullOrWhiteSpace(SorumluSoyad)) yield return new("Sorumlunun soyadı zorunludur.", [nameof(SorumluSoyad)]);
+            if (string.IsNullOrWhiteSpace(SorumluEmail)) yield return new("Sorumlunun e-postası zorunludur (sisteme giriş için).", [nameof(SorumluEmail)]);
+            if (SorumluMezuniyet is null) yield return new("Sorumlunun mezun olduğu bölümü seçiniz.", [nameof(SorumluMezuniyet)]);
+            if (string.IsNullOrWhiteSpace(SorumluUniversite)) yield return new("Sorumlunun mezun olduğu üniversiteyi yazınız.", [nameof(SorumluUniversite)]);
+            if (!SorumluMezuniyetOnay) yield return new("Sorumlunun mezuniyet bölümünü onaylamanız gerekir.", [nameof(SorumluMezuniyetOnay)]);
+        }
+        else if (SorumluID is null)
+            yield return new("İşyeri sorumlusunu seçiniz veya yeni sorumlu bilgisi giriniz.", [nameof(SorumluID)]);
+    }
+}
+
+public record GecmisStajYeri(int FirmaID, string FirmaAdi, string Sehir, FaaliyetAlani FaaliyetAlani, int StajyerSayisi, List<string> Departmanlar);
+
+public class BasvuruDetayViewModel
+{
+    public StajBasvurusu Basvuru { get; set; } = null!;
+    public StajAyarlari Ayar { get; set; } = null!;
+    public List<EvrakTipi> YuklenebilirTipler { get; set; } = [];
+    public List<string> GonderimEksikleri { get; set; } = [];
+    public List<string> RaporEksikleri { get; set; } = [];
+    public bool StajBaslatilabilir { get; set; }
+    public string? BaslatmaEngeli { get; set; }
+    public int DoldurulanGun { get; set; }
+    public int OnaylananGun { get; set; }
+    public bool IptalEdilebilir { get; set; }
+    public bool Form7Gerekli { get; set; }
+    // Komisyona gönderildikten sonra (staj başlamadan) düzenlenebilir mi?
+    public bool GonderimSonrasiDuzenlenebilir { get; set; }
+    // Devam eden stajda hastalık/mazeret izni eklenebilir mi?
+    public bool IzinEklenebilir { get; set; }
+}
+
+public class DefterGunuSatiri
+{
+    public int GunNo { get; set; }
+    public DateOnly Tarih { get; set; }
+    public StajDefteriGunu? Kayit { get; set; }
+    public bool Gelecek { get; set; }
+}
+
+public class DefterViewModel
+{
+    public StajBasvurusu Basvuru { get; set; } = null!;
+    public List<StajBasvurusu> DigerStajlar { get; set; } = [];
+    public List<DefterGunuSatiri> Gunler { get; set; } = [];
+    // Staj aralığındaki resmi tatiller: izinli sayılır, defter doldurulmaz (bilgi için listede gösterilir)
+    public List<ResmiTatil> Tatiller { get; set; } = [];
+    public bool Duzenlenebilir { get; set; }
+    public int? SablonBelgeID { get; set; }
+}
+
+public class DefterGunuFormViewModel
+{
+    public int BasvuruID { get; set; }
+    public DateOnly Tarih { get; set; }
+    public int GunNo { get; set; }
+
+    [Required(ErrorMessage = "Çalışma konusu zorunludur.")]
+    [Display(Name = "Çalışma Konusu"), StringLength(200)]
+    public string CalismaKonusu { get; set; } = "";
+
+    [Required(ErrorMessage = "Günlük özet zorunludur.")]
+    [Display(Name = "Günlük Özet"), StringLength(2000, ErrorMessage = "Günlük özet en fazla 2000 karakter olabilir.")]
+    public string Icerik { get; set; } = "";
+
+    // Sayfada gösterim için
+    public StajDefteriGunu? Kayit { get; set; }
+    public int MinKarakter { get; set; }
+    public string FirmaAdi { get; set; } = "";
+    public bool Duzenlenebilir { get; set; }
+    public int? SablonBelgeID { get; set; }
+}

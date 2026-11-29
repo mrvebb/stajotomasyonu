@@ -6,6 +6,8 @@ namespace StajOtomasyonu.Web.Controllers;
 
 public class HomeController : Controller
 {
+    // Bilgisayar Mühendisliği staj anasayfası. Sitenin girişi ("/") Teknoloji Fakültesi sayfasıdır (FakulteController).
+    [Route("bilgisayar")]
     public IActionResult Index() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

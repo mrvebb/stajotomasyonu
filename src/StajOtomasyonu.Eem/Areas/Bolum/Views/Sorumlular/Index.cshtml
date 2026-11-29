@@ -1,0 +1,32 @@
+@model SorumluRaporViewModel
+@{
+    ViewData["Title"] = "İşyeri Sorumluları";
+}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count</div><div class="etiket">işyeri sorumlusu</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Sum(s => s.OnaylananGun)</div><div class="etiket">onaylanan defter günü</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik @(Model.Satirlar.Sum(s => s.BekleyenGun) > 0 ? "vurgu" : null)"><div><div class="deger">@Model.Satirlar.Sum(s => s.BekleyenGun)</div><div class="etiket">onay bekleyen gün</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Sum(s => s.Form4Sayisi)</div><div class="etiket">doldurulan Form 4</div></div></div></div>
+</div>
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <h2 class="su-kart-baslik kucuk">Sorumluların Performansı</h2>
+        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-yil="@Model.Yil" asp-route-arama="@Model.Arama"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
+    </div>
+    <p class="small text-secondary">
+        Ortalama onay süresi: öğrencinin defter gününü yazmasından sorumlunun e-imzayla onaylamasına kadar geçen süre.
+        Form 4: sorumlunun doldurduğu değerlendirme sayısı ve puan ortalaması (5 üzerinden).
+    </p>
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-sm-4 col-md-3"><partial name="_YilSecici" model="(Model.Yil, Model.Yillar)" /></div>
+        <div class="col-sm-8 col-md-5">
+            <label class="form-label small" for="arama">Sorumlu / firma</label>
+            <div class="input-group input-group-sm">
+                <input class="form-control" id="arama" name="arama" value="@Model.Arama" />
+                <button class="btn btn-su"><i class="bi bi-funnel"></i></button>
+            </div>
+        </div>
+    </form>
+    <partial name="_SorumluTablosu" model="Model.Satirlar" />
+</div>

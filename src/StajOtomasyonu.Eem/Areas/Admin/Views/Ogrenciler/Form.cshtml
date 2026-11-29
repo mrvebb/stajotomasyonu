@@ -1,0 +1,36 @@
+@model OgrenciFormViewModel
+@{
+    var yeni = Model.OgrenciID is null;
+    ViewData["Title"] = yeni ? "Yeni Öğrenci" : "Öğrenciyi Düzenle";
+}
+<div class="su-kart">
+    <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.OgrenciID">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" /><span asp-validation-for="Ad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="Soyad" class="form-label"></label><input asp-for="Soyad" class="form-control" /><span asp-validation-for="Soyad" class="text-danger small"></span></div>
+            <div class="col-md-6"><label class="form-label" for="epostaOnizleme">Öğrenci E-postası</label><input id="epostaOnizleme" class="form-control" value="@Model.Email" readonly tabindex="-1" /><div class="form-text">Öğrenci numarasından otomatik oluşturulur.</div></div>
+            <div class="col-md-6"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /></div>
+            <div class="col-md-4"><label asp-for="OgrenciNo" class="form-label"></label><input asp-for="OgrenciNo" class="form-control" /><span asp-validation-for="OgrenciNo" class="text-danger small"></span></div>
+            <div class="col-md-4"><label asp-for="TCKN" class="form-label"></label><input asp-for="TCKN" class="form-control" maxlength="11" inputmode="numeric" /><span asp-validation-for="TCKN" class="text-danger small"></span></div>
+            <div class="col-md-2"><label asp-for="Sinif" class="form-label"></label><input asp-for="Sinif" class="form-control" /><span asp-validation-for="Sinif" class="text-danger small"></span></div>
+            <div class="col-md-2"><label asp-for="TamamlananYariyil" class="form-label"></label><input asp-for="TamamlananYariyil" class="form-control" /><span asp-validation-for="TamamlananYariyil" class="text-danger small"></span></div>
+        </div>
+        @if (yeni)
+        {
+            <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle"></i> Kayıttan sonra geçici bir şifre üretilir; öğrenci ilk girişte kendi şifresini belirler.</p>
+        }
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            <button class="btn btn-su-sari">Kaydet</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const no = document.getElementById("OgrenciNo"), ep = document.getElementById("epostaOnizleme");
+        const guncelle = () => ep.value = no.value.trim() ? no.value.trim() + "@@@Dogrulama.OgrenciEpostaAlani" : "";
+        no.addEventListener("input", guncelle); guncelle();
+    </script>
+}

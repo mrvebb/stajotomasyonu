@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Staj Otomasyonu";
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        @await Component.InvokeAsync("Duyurular", new { adet = 6 })
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="su-kart">
+            <h2 class="su-kart-baslik kucuk">Staj İşlemleri</h2>
+            @if (girisYapti)
+            {
+                <p class="text-secondary mb-3">Hoş geldiniz, <strong>@User.AdSoyad()</strong>.</p>
+                <a class="btn btn-su-sari w-100" asp-area="@Roller.AreaAdi(User.Rol())" asp-controller="Panel" asp-action="Index">
+                    <i class="bi bi-speedometer2 me-1"></i> Panelime Git
+                </a>
+            }
+            else
+            {
+                <p class="text-secondary mb-3">
+                    Başvuru evraklarınızı yükleyebilir, staj defterinizi doldurabilir ve sonuçlarınızı görebilirsiniz.
+                </p>
+                <a class="btn btn-su-sari w-100" asp-controller="Hesap" asp-action="Giris">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sisteme Giriş
+                </a>
+            }
+        </div>
+
+        <div class="su-kart">
+            <h2 class="su-kart-baslik kucuk">Staj Komisyonu</h2>
+            <ul class="list-unstyled small mb-2">
+                <li class="mb-1"><i class="bi bi-person-badge text-primary me-1"></i> <strong>Komisyon Başkanı:</strong> Doç. Dr. Mehmet Akif ŞAHMAN</li>
+                <li class="mb-1"><i class="bi bi-person text-primary me-1"></i> <strong>Üye:</strong> Dr. Öğr. Üyesi Osman ÖZER</li>
+                <li><i class="bi bi-person text-primary me-1"></i> <strong>Üye:</strong> Öğr. Gör. Dr. Enes YÜCEL</li>
+            </ul>
+            <div class="small text-secondary"><i class="bi bi-clock me-1"></i> Görüşme: Normal öğretim Perşembe, ikinci öğretim Cuma günleri 15:00'e kadar.</div>
+        </div>
+
+        @await Component.InvokeAsync("Belgeler")
+    </div>
+</div>
+
+@{
+    // Anasayfadaki staj akış diyagramı; geniş ekranda 1→4, alt satırda 5←8 (yılan düzeni)
+    var surec = new (string Baslik, string Aciklama, string Ikon)[]
+    {
+        ("Yönerge ve Toplantı", "Fakülte Staj Uygulama Yönergesi'ni okuyun; Nisan'daki bilgilendirme toplantısına katılın.", "bi-journal-text"),
+        ("Firmaya Başvuru", "Form-1 ile staj yapacağınız firmaya başvurun (komisyona teslim edilmez).", "bi-send"),
+        ("Form-2 ve SPAS", "Fotoğraflı Form-2 ve SPAS belgesini 1 Haziran'a kadar sisteme yükleyin.", "bi-file-earmark-arrow-up"),
+        ("Komisyon Kararı", "Komisyon staj yerini ve evrakları değerlendirir; sonuçlar 10 Haziran'da açıklanır.", "bi-people"),
+        ("SGK Girişi", "Onaylanan başvuru KPTO'ya iletilir; sigorta girişi staj başlamadan yapılır.", "bi-shield-check"),
+        ("Staj ve Defter", "Defteri her gün sisteme yazın, rapor sayfasını yükleyin; sorumlu sistemden onaylar.", "bi-journal-check"),
+        ("Değerlendirme", "İşyeri sorumlusu Form-4'ü sistemden doldurur; raporunuzu güz döneminin 2. haftasına kadar teslim edin.", "bi-clipboard-check"),
+        ("Sonuç", "Komisyon stajı değerlendirir; sonucu sistemden takip edin, 1 hafta içinde itiraz edebilirsiniz.", "bi-flag"),
+    };
+}
+<div class="su-kart mt-4" id="surec">
+    <h2 class="su-kart-baslik kucuk">Staj Süreci</h2>
+    <ol class="su-surec">
+        @for (var i = 0; i < surec.Length; i++)
+        {
+            <li>
+                <span class="su-surec-no">@(i + 1)</span>
+                <i class="bi @surec[i].Ikon su-surec-ikon"></i>
+                <strong>@surec[i].Baslik</strong>
+                <span class="su-surec-aciklama">@surec[i].Aciklama</span>
+                @if (i < surec.Length - 1)
+                {
+                    <span class="su-surec-ok" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+                }
+            </li>
+        }
+    </ol>
+    <div class="su-surec-kural">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+            <strong>Staj 1 → Staj 2:</strong> Staj I ve Staj II en az 20'şer iş günüdür (toplam 40 iş günü) ve staja başlamak için en az 4 yarıyıl tamamlanmış olmalıdır.
+            Başvurudan önce staj dersi seçilip danışman onayı yaptırılmalıdır. Stajlar en az iki farklı işletmede ya da aynı işletmenin farklı birimlerinde yapılır;
+            yalnızca biri üniversite kurumlarında yapılabilir. Ücretli stajlarda Form-16 ve ödeme dekontu sisteme yüklenir.
+        </div>
+    </div>
+</div>
