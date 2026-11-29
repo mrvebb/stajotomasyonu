@@ -8,20 +8,10 @@
 }
 <div class="alert alert-info small">
     <i class="bi bi-shield-lock me-1"></i>
-    Onaylar <strong>e-imza</strong> ile verilir: onaylamadan önce <strong>"E-postama doğrulama kodu gönder"</strong> düğmesine basınız ve e-postanıza gelen
-    <strong>6 haneli kodu</strong> onay alanına yazınız. Kod @((int)OnayKoduServisi.Gecerlilik.TotalMinutes) dakika geçerlidir ve tek bir onay işleminde kullanılır
-    (birden fazla günü tek kodla onaylamak için "Tümünü Onayla"yı kullanabilirsiniz). Sistem, onayladığınız günlük özeti ve
-    rapor sayfası dosyasını imza kodu ile kayıt altına alır; böylece onayın sizin tarafınızdan verildiği ve belgenin sonradan değişmediği doğrulanabilir.
+    Onay verirken <strong>sorumlu kodunuzu</strong> onay alanına yazınız (birden fazla günü tek seferde onaylamak için "Tümünü Onayla"yı kullanabilirsiniz).
+    Sistem, onayladığınız günlük özeti ve rapor sayfası dosyasını onay kodu ile kayıt altına alır; böylece onayın sizin tarafınızdan verildiği ve belgenin sonradan değişmediği doğrulanabilir.
     <div class="mt-1"><i class="bi bi-person-check me-1"></i> Stajyerin <strong>devam durumunu</strong> (geldi / gelmedi / izinli / raporlu) siz belirlersiniz: onaylarken seçiniz. Stajyerin hiç yazmadığı günleri aşağıdan "Gelmedi" olarak işaretleyebilirsiniz.</div>
 </div>
-
-@if (eksikGunler.Count > 0 || Model.Any(g => g.SorumluOnayi != GunOnayDurumu.Onaylandi))
-{
-    <div class="su-kart mb-4">
-        <h2 class="su-kart-baslik kucuk"><i class="bi bi-shield-lock"></i> Onay Doğrulama Kodu</h2>
-        <partial name="_OnayKoduGonder" />
-    </div>
-}
 
 <div class="su-kart mb-4">
     <form method="get" class="row g-2 align-items-end">
@@ -46,7 +36,7 @@
 {
     <div class="su-kart mb-4 border-warning">
         <h2 class="su-kart-baslik kucuk"><i class="bi bi-calendar-x"></i> Stajyerin Yazmadığı Günler (@eksikGunler.Count)</h2>
-        <p class="small text-secondary">Geçmiş iş günlerinden stajyerin defterine hiç kayıt girmediği günler. Stajyer o gün gelmediyse "Gelmedi" olarak e-imza (doğrulama kodu) ile işaretleyiniz; geldiyse günü yazmasını isteyiniz.</p>
+        <p class="small text-secondary">Geçmiş iş günlerinden stajyerin defterine hiç kayıt girmediği günler. Stajyer o gün gelmediyse "Gelmedi" olarak sorumlu kodunuzla işaretleyiniz; geldiyse günü yazmasını isteyiniz.</p>
         <div class="table-responsive">
             <table class="table su-tablo su-mobil-kart">
                 <thead><tr><th>Stajyer</th><th>Gün</th><th class="text-end">İşlem</th></tr></thead>
@@ -60,7 +50,7 @@
                                 <form asp-action="Gelmedi" method="post" class="d-flex gap-2 justify-content-end">
                                     <input type="hidden" name="basvuruId" value="@e.BasvuruID" />
                                     <input type="hidden" name="tarih" value="@e.Tarih.ToString("yyyy-MM-dd")" />
-                                    <input type="text" name="kod" class="form-control form-control-sm" style="max-width:160px" placeholder="Doğrulama kodu" inputmode="numeric" maxlength="7" autocomplete="one-time-code" aria-label="E-postanıza gelen doğrulama kodu" required />
+                                    <input type="text" name="kod" class="form-control form-control-sm" style="max-width:160px" placeholder="Sorumlu kodu" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sorumlu kodu" required />
                                     <button class="btn btn-sm btn-outline-danger text-nowrap" onclick="return confirm('@e.Tarih.ToString("dd.MM.yyyy") \'Gelmedi\' olarak kaydedilecek. Emin misiniz?')"><i class="bi bi-x-circle me-1"></i> Gelmedi</button>
                                 </form>
                             </td>
@@ -83,9 +73,9 @@ else
     {
         <form asp-action="TopluOnay" method="post" class="su-kart mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-end">
             @foreach (var g in bekleyenler) { <input type="hidden" name="gunIdleri" value="@g.GunID" /> }
-            <span class="small text-secondary me-auto">Listelenen @bekleyenler.Count günü tek seferde e-imza ile onaylayabilirsiniz (devam durumları gösterildiği gibi kaydedilir).</span>
-            <input type="text" name="kod" class="form-control form-control-sm" style="max-width:180px" placeholder="Doğrulama kodu" inputmode="numeric" maxlength="7" autocomplete="one-time-code" aria-label="E-postanıza gelen doğrulama kodu" required />
-            <button class="btn btn-success btn-sm" onclick="return confirm('Listelenen @bekleyenler.Count gün e-imza ile onaylanacak. Emin misiniz?')"><i class="bi bi-pen me-1"></i> Tümünü e-İmza ile Onayla</button>
+            <span class="small text-secondary me-auto">Listelenen @bekleyenler.Count günü tek seferde onaylayabilirsiniz (devam durumları gösterildiği gibi kaydedilir).</span>
+            <input type="text" name="kod" class="form-control form-control-sm" style="max-width:180px" placeholder="Sorumlu kodu" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sorumlu kodu" required />
+            <button class="btn btn-success btn-sm" onclick="return confirm('Listelenen @bekleyenler.Count gün onaylanacak. Emin misiniz?')"><i class="bi bi-check2-all me-1"></i> Tümünü Onayla</button>
         </form>
     }
 
@@ -138,8 +128,8 @@ else
                                     <option value="@d" selected="@(d == g.DevamDurumu)">@d.GorunenAd()</option>
                                 }
                             </select>
-                            <input type="text" name="kod" class="form-control form-control-sm" style="max-width:150px" placeholder="Doğrulama kodu" inputmode="numeric" maxlength="7" autocomplete="one-time-code" aria-label="E-postanıza gelen doğrulama kodu" required />
-                            <button class="btn btn-sm btn-success text-nowrap"><i class="bi bi-pen"></i> e-İmza ile Onayla</button>
+                            <input type="text" name="kod" class="form-control form-control-sm" style="max-width:150px" placeholder="Sorumlu kodu" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sorumlu kodu" required />
+                            <button class="btn btn-sm btn-success text-nowrap"><i class="bi bi-check2-circle"></i> Onayla</button>
                         </form>
                     </div>
                     <div class="col-lg-6">

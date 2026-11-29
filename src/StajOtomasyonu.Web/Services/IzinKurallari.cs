@@ -35,7 +35,8 @@ public static class IzinKurallari
         return IsGunuHesaplayici.BitisTarihiHesapla(b.BitisTarihi.AddDays(1), 1, b.CumartesiDahilMi, yeniTatiller);
     }
 
-    public static string? Hata(StajBasvurusu b, DateOnly? baslangic, int gun, string? aciklama, ISet<DateOnly> tatiller)
+    // haric: komisyonun onaylamakta olduğu talep (kendisiyle çakışma sayılmaz)
+    public static string? Hata(StajBasvurusu b, DateOnly? baslangic, int gun, string? aciklama, ISet<DateOnly> tatiller, StajIzni? haric = null)
     {
         if (b.Durum != BasvuruDurumu.DevamEdiyor) return "İzin yalnızca devam eden staj için eklenebilir.";
         if (baslangic is not DateOnly t) return "İznin başladığı günü seçiniz.";
@@ -51,10 +52,11 @@ public static class IzinKurallari
             return $"Seçilen günden staj bitişine {kalan} iş günü var; izin bundan uzun olamaz. Kalan günler için yeni bir izin ekleyiniz.";
 
         var gunler = IzinGunleri(t, gun, b.CumartesiDahilMi, tatiller);
-        // Resmi tatil kayıtları zaten iş günü değildir; çakışma kontrolüne girmez
-        var oncekiler = b.Izinler.Where(i => i.Tur != IzinTuru.ResmiTatil)
+        // Resmi tatil kayıtları zaten iş günü değildir; çakışma kontrolüne girmez. Reddedilen talepler sayılmaz,
+        // onay bekleyenler sayılır (aynı günler için ikinci talep gönderilemez).
+        var oncekiler = b.Izinler.Where(i => i.Tur != IzinTuru.ResmiTatil && i.Durum != IzinDurumu.Reddedildi && !ReferenceEquals(i, haric))
             .SelectMany(i => IzinGunleri(i.BaslangicTarihi, i.GunSayisi, b.CumartesiDahilMi, tatiller)).ToHashSet();
-        if (gunler.Any(oncekiler.Contains)) return "Bu tarihlerin bir kısmı için daha önce izin eklenmiş.";
+        if (gunler.Any(oncekiler.Contains)) return "Bu tarihlerin bir kısmı için daha önce izin eklenmiş veya izin talebi gönderilmiş.";
 
         var geldiOnayli = b.DefterGunleri.Where(g => gunler.Contains(g.Tarih) && g.DevamDurumu == DevamDurumu.Geldi && g.SorumluOnayi == GunOnayDurumu.Onaylandi)
             .Select(g => g.Tarih).Order().ToList();

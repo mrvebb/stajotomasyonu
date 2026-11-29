@@ -31,6 +31,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     public DbSet<IlanBasvurusu> IlanBasvurulari => Set<IlanBasvurusu>();
     public DbSet<BasvuruDuzenlemesi> BasvuruDuzenlemeleri => Set<BasvuruDuzenlemesi>();
     public DbSet<StajIzni> StajIzinleri => Set<StajIzni>();
+    public DbSet<SgkListesi> SgkListeleri => Set<SgkListesi>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -152,6 +153,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.Property(x => x.MulakatYeri).HasMaxLength(200);
             e.Property(x => x.SgkBelgeNo).HasMaxLength(50);
             e.HasOne(x => x.SgkGirisYapan).WithMany().HasForeignKey(x => x.SgkGirisYapanKullaniciID);
+            e.HasOne(x => x.SgkListesi).WithMany(x => x.Basvurular).HasForeignKey(x => x.SgkListesiID).OnDelete(DeleteBehavior.NoAction);
             e.HasOne(x => x.SgkCikisYapan).WithMany().HasForeignKey(x => x.SgkCikisYapanKullaniciID);
             e.HasOne(x => x.Ogrenci).WithMany(x => x.Basvurular).HasForeignKey(x => x.OgrenciID);
             e.HasOne(x => x.Firma).WithMany(x => x.Basvurular).HasForeignKey(x => x.FirmaID);
@@ -176,6 +178,15 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.HasOne(x => x.Kullanici).WithMany().HasForeignKey(x => x.KullaniciID);
         });
 
+        b.Entity<SgkListesi>(e =>
+        {
+            e.ToTable("SgkListeleri");
+            e.HasKey(x => x.SgkListesiID);
+            e.Property(x => x.DosyaAdi).HasMaxLength(200).IsRequired();
+            e.Property(x => x.DosyaYolu).HasMaxLength(500).IsRequired();
+            e.HasOne(x => x.GonderenKullanici).WithMany().HasForeignKey(x => x.GonderenKullaniciID).OnDelete(DeleteBehavior.NoAction);
+        });
+
         b.Entity<StajIzni>(e =>
         {
             e.ToTable("StajIzinleri", t => t.HasCheckConstraint("CK_Izin_Gun", "[GunSayisi] BETWEEN 1 AND 60"));
@@ -183,6 +194,9 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.Property(x => x.Aciklama).HasMaxLength(500).IsRequired();
             e.HasOne(x => x.Basvuru).WithMany(x => x.Izinler).HasForeignKey(x => x.BasvuruID);
             e.HasOne(x => x.KaydedenKullanici).WithMany().HasForeignKey(x => x.KaydedenKullaniciID);
+            e.Property(x => x.KararNotu).HasMaxLength(500);
+            e.HasOne(x => x.KararVerenKullanici).WithMany().HasForeignKey(x => x.KararVerenKullaniciID).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(x => x.Durum);
         });
 
         b.Entity<StajEvraki>(e =>

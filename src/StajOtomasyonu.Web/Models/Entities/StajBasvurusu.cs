@@ -22,6 +22,10 @@ public class StajBasvurusu
     // Öğrenci Beyan ve Taahhütnamesi: genel sağlık sigortası durumu (eski başvurularda boş olabilir)
     public SigortaBeyani? SigortaBeyani { get; set; }
 
+    // Öğrencinin "devam zorunluluğu olan dersim kalmadı" beyanı. 4. sınıf öğrencisi bu beyanla stajını
+    // dönem aralığına bağlı kalmadan istediği zaman yapabilir; komisyon beyanı transkriptten kontrol eder.
+    public bool DevamZorunluDersYok { get; set; }
+
     // Rehber 1: Staj 1 ve Staj 2 aynı firmada ise farklı departmanda olmalı
     public string Departman { get; set; } = null!;
 
@@ -72,12 +76,16 @@ public class StajBasvurusu
     public DateTime? SgkCikisKayitTarihi { get; set; }
     public int? SgkCikisYapanKullaniciID { get; set; }
 
+    // KPTO'nun sigorta girişini komisyona gönderdiği Excel listesi (null: henüz gönderilmedi)
+    public int? SgkListesiID { get; set; }
+
     public Ogrenci Ogrenci { get; set; } = null!;
     public Firma Firma { get; set; } = null!;
     public IsyeriSorumlusu? Sorumlu { get; set; }
     public AkademikDonem Donem { get; set; } = null!;
     public Kullanici? SgkGirisYapan { get; set; }
     public Kullanici? SgkCikisYapan { get; set; }
+    public SgkListesi? SgkListesi { get; set; }
 
     public ICollection<StajEvraki> Evraklar { get; set; } = new List<StajEvraki>();
     public ICollection<StajDefteriGunu> DefterGunleri { get; set; } = new List<StajDefteriGunu>();
@@ -107,8 +115,10 @@ public class BasvuruDuzenlemesi
     public Kullanici Kullanici { get; set; } = null!;
 }
 
-// Staj sırasında alınan hastalık/mazeret izni. İzinli iş günleri stajın sonuna eklenir,
-// komisyona, işyeri sorumlusuna ve (sigorta bitişi değiştiği için) KPTO'ya bildirilir.
+// Staj sırasında alınan hastalık/mazeret izni. Öğrencinin talebi önce staj komisyonuna gider; komisyon izin
+// sebebini geçerli bulursa izinli iş günleri stajın sonuna eklenir, işyeri sorumlusuna ve (sigorta bitişi
+// değiştiği için) KPTO'ya bildirilir. Reddedilen izin stajı etkilemez.
+// Bekleyen talepte Eski/YeniBitisTarihi tahminidir; onay anında yeniden hesaplanır.
 public class StajIzni
 {
     public int IzinID { get; set; }
@@ -122,6 +132,13 @@ public class StajIzni
     public DateTime KayitTarihi { get; set; } = DateTime.Now;
     public int KaydedenKullaniciID { get; set; }
 
+    // Resmi tatil kayıtları komisyon onayı gerektirmez; öğrenci talepleri Bekliyor ile oluşturulur
+    public IzinDurumu Durum { get; set; } = IzinDurumu.Onaylandi;
+    public int? KararVerenKullaniciID { get; set; }
+    public DateTime? KararTarihi { get; set; }
+    public string? KararNotu { get; set; }
+
     public StajBasvurusu Basvuru { get; set; } = null!;
     public Kullanici KaydedenKullanici { get; set; } = null!;
+    public Kullanici? KararVerenKullanici { get; set; }
 }

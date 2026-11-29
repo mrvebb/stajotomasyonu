@@ -12,7 +12,13 @@
         <dd>@Model.Ogrenci.Kullanici.AdSoyad <span class="text-secondary">· @Model.Ogrenci.OgrenciNo · @Model.Ogrenci.Sinif. sınıf</span></dd>
 
         <dt>Staj</dt>
-        <dd>@Model.StajAsamasi.GorunenAd() · @Model.StajTuru.GorunenAd() · @Model.StajDonemiTipi.GorunenAd()</dd>
+        <dd>
+            @Model.StajAsamasi.GorunenAd() · @Model.StajTuru.GorunenAd() · @Model.StajDonemiTipi.GorunenAd()
+            @if (Model.DevamZorunluDersYok)
+            {
+                <div><span class="rozet rozet-mavi"><i class="bi bi-calendar-check"></i> Devam zorunlu dersi kalmadı beyanı · tarihler dönemden bağımsız</span></div>
+            }
+        </dd>
 
         @if (User.Rol() != Rol.IsyeriSorumlusu)
         {

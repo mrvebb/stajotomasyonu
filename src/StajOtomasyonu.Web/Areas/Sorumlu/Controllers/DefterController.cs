@@ -9,8 +9,8 @@ using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Areas.SorumluPaneli.Controllers;
 
-// Sorumlu, staj defteri günlerini e-imza ile onaylar veya düzeltme ister. Her onayda e-postasına
-// gönderilen doğrulama kodunu girer; kod veritabanındaki kayıtla eşleşmezse onay verilmez.
+// Sorumlu, staj defteri günlerini onaylar veya düzeltme ister. Her onayda sorumlu kodunu girer;
+// kod eşleşmezse onay verilmez.
 // Günlük onay, Bölüm Esasları 5-b'deki "Form 3 yetkili kişiye günlük olarak onaylatılmalıdır" kuralının karşılığıdır.
 // Devam durumunu (geldi / gelmedi / izinli / raporlu) öğrenci değil sorumlu belirler.
 [Area("Sorumlu")]
@@ -91,7 +91,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
             $"/Ogrenci/Defter?basvuruId={basvuruId}");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = $"{eksik.OgrenciAdSoyad} – {tarih:dd.MM.yyyy} \"Gelmedi\" olarak e-imza ile kaydedildi.";
+        TempData["Basari"] = $"{eksik.OgrenciAdSoyad} – {tarih:dd.MM.yyyy} \"Gelmedi\" olarak kaydedildi.";
         return GeriDon();
     }
 
@@ -105,7 +105,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         gun.DevamDurumu = devamDurumu; // Sorumlu devam bilgisini düzeltebilir (imzalanan içeriğe dahildir)
         Imzala(gun, onay);
         await db.SaveChangesAsync();
-        TempData["Basari"] = $"{gun.Basvuru.Ogrenci.Kullanici.AdSoyad} – {gun.Tarih:dd.MM.yyyy} e-imza ile onaylandı. İmza kodu: {gun.Imza!.KisaKod}";
+        TempData["Basari"] = $"{gun.Basvuru.Ogrenci.Kullanici.AdSoyad} – {gun.Tarih:dd.MM.yyyy} onaylandı. Onay kodu: {gun.Imza!.KisaKod}";
         return GeriDon();
     }
 
@@ -127,7 +127,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         foreach (var g in gunler)
             Imzala(g, onay);
         await db.SaveChangesAsync();
-        TempData["Basari"] = $"{gunler.Count} gün e-imza ile onaylandı.";
+        TempData["Basari"] = $"{gunler.Count} gün onaylandı.";
         return GeriDon();
     }
 
@@ -166,7 +166,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         gun.OnayTarihi = imza.ImzaTarihi;
     }
 
-    // Girilen kod, sorumluya e-postayla gönderilen son kodla eşleştirilir; eşleşmezse onay verilmez
+    // Girilen kod sorumlu koduyla eşleşmezse onay verilmez
     private async Task<OnayKodu?> KodDogrulaAsync(string? kod)
     {
         var (sonuc, kayit) = await onayKodu.DogrulaAsync(User.KullaniciID(), kod);

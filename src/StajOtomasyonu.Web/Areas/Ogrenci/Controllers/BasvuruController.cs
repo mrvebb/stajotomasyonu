@@ -92,6 +92,7 @@ public class BasvuruController(
         var vm = new BasvuruFormViewModel
         {
             BasvuruID = b.BasvuruID, DonemID = b.DonemID, StajAsamasi = b.StajAsamasi, StajTuru = b.StajTuru, SigortaBeyani = b.SigortaBeyani,
+            DevamZorunluDersYok = b.DevamZorunluDersYok,
             FirmaID = b.FirmaID, SorumluID = b.SorumluID, Departman = b.Departman,
             BaslangicTarihi = b.BaslangicTarihi, BitisTarihi = b.BitisTarihi, CumartesiDahilMi = b.CumartesiDahilMi,
             GonderimSonrasi = Durumlar.GonderimSonrasiDuzenlenebilir.Contains(b.Durum), Durum = b.Durum
@@ -257,7 +258,6 @@ public class BasvuruController(
         b.StajAsamasi = vm.StajAsamasi;
         b.StajTuru = vm.StajTuru;
         b.SigortaBeyani = vm.SigortaBeyani;
-        b.StajDonemiTipi = donem.DonemTipi == DonemTipi.Yaz ? StajDonemiTipi.YazTatili : StajDonemiTipi.DersDonemi;
         b.Firma = firma;
         b.FirmaID = firma.FirmaID;
         b.Sorumlu = sorumlu;
@@ -266,6 +266,9 @@ public class BasvuruController(
         b.BitisTarihi = vm.BitisTarihi!.Value;
         b.CumartesiDahilMi = vm.CumartesiDahilMi;
         b.ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(b.BaslangicTarihi, b.BitisTarihi, b.CumartesiDahilMi, tatiller);
+        // Beyan yalnızca 4. sınıf öğrencisinde geçerlidir
+        b.DevamZorunluDersYok = vm.DevamZorunluDersYok && BasvuruKurallari.SerbestStajHakki(ogrenci);
+        b.StajDonemiTipi = BasvuruKurallari.DonemTipiBelirle(b, donem, BasvuruKurallari.SerbestStaj(ogrenci, b));
         b.GuncellemeTarihi = DateTime.Now;
 
         var hatalar = await kurallar.KontrolEtAsync(b, ogrenci, firma, donem, ayar, gonderim: false);
@@ -341,6 +344,7 @@ public class BasvuruController(
     private static Dictionary<string, string> DuzenlemeOzeti(StajBasvurusu b, string? sorumluAdi) => new()
     {
         ["Staj türü"] = b.StajTuru.GorunenAd(),
+        ["Devam zorunlu ders beyanı"] = b.DevamZorunluDersYok ? "Devam zorunlu dersi kalmadı" : "—",
         ["Sigorta beyanı"] = b.SigortaBeyani?.GorunenAd() ?? "—",
         ["İşyeri sorumlusu"] = sorumluAdi ?? "—",
         ["Departman"] = b.Departman,
@@ -491,8 +495,8 @@ public class BasvuruController(
 
     // ---------------- Hastalık / mazeret izni ----------------
 
-    // Staj sırasında alınan izinli iş günleri stajın sonuna eklenir; komisyona (hocaya), işyeri sorumlusuna
-    // ve sigorta bitiş tarihi değiştiği için KPTO'ya bildirilir.
+    // Öğrenci izin talebini gönderir; talep staj komisyonuna düşer. Komisyon izin sebebini geçerli bulursa
+    // izinli günler stajın sonuna eklenir ve KPTO'ya iletilir (bkz. Komisyon/IzinlerController).
     [HttpPost]
     public async Task<IActionResult> IzinEkle(int id, IzinTuru tur, DateOnly? baslangic, int gun, string? aciklama, IFormFile? belge)
     {
@@ -514,59 +518,28 @@ public class BasvuruController(
             return RedirectToAction(nameof(Detay), new { id });
         }
 
+        // Talep önce komisyona gider: staj, defter ve SGK bitişi ancak komisyon onaylayınca değişir (Komisyon/Izinler)
         var izinBaslangic = baslangic!.Value;
-        var eskiBitis = b.BitisTarihi;
-        var yeniBitis = IzinKurallari.YeniBitisTarihi(b, gun, tatiller);
-        var izinGunleri = IzinKurallari.IzinGunleri(izinBaslangic, gun, b.CumartesiDahilMi, tatiller);
-
-        b.BitisTarihi = yeniBitis;
-        b.IzinGunSayisi += gun;
-        b.GuncellemeTarihi = DateTime.Now;
-        b.Izinler.Add(new StajIzni
+        var izin = new StajIzni
         {
             Tur = tur, BaslangicTarihi = izinBaslangic, GunSayisi = gun, Aciklama = aciklama!.Trim()[..Math.Min(500, aciklama.Trim().Length)],
-            EskiBitisTarihi = eskiBitis, YeniBitisTarihi = yeniBitis, KaydedenKullaniciID = User.KullaniciID()
-        });
+            EskiBitisTarihi = b.BitisTarihi, YeniBitisTarihi = IzinKurallari.YeniBitisTarihi(b, gun, tatiller),
+            KaydedenKullaniciID = User.KullaniciID(), Durum = IzinDurumu.Bekliyor
+        };
+        b.Izinler.Add(izin);
+        b.GuncellemeTarihi = DateTime.Now;
         if (kayit is not null)
             await EvrakEkleAsync(id, await db.EvrakTipleri.FirstAsync(t => t.Kod == EvrakKodlari.Izin), kayit);
 
-        // İzinli günler defterde "raporlu/izinli" olarak işaretlenir (sorumlunun onayına düşer)
-        var tumGunler = IsGunuHesaplayici.IsGunleri(b.BaslangicTarihi, b.BitisTarihi, b.CumartesiDahilMi, tatiller).ToList();
-        var devam = tur == IzinTuru.Hastalik ? DevamDurumu.Raporlu : DevamDurumu.Izinli;
-        foreach (var tarih in izinGunleri)
-        {
-            var g = b.DefterGunleri.FirstOrDefault(x => x.Tarih == tarih);
-            if (g is null)
-                b.DefterGunleri.Add(g = new StajDefteriGunu { Tarih = tarih, GunNo = tumGunler.IndexOf(tarih) + 1, CalismaKonusu = tur.GorunenAd(), Icerik = b.Izinler.Last().Aciklama });
-            else if (g.SorumluOnayi == GunOnayDurumu.Onaylandi && g.DevamDurumu == devam)
-                continue;
-            else
-                g.GuncellemeTarihi = DateTime.Now;
-            g.DevamDurumu = devam;
-            g.SorumluOnayi = GunOnayDurumu.Bekliyor;
-            g.OnayTarihi = null;
-        }
-
-        // Uzayan staj, öğrencinin sonraki stajıyla (ör. arka arkaya Staj 2) çakışabilir: izin engellenmez, uyarı verilir
-        var cakisan = await db.StajBasvurulari
-            .Where(x => x.OgrenciID == OgrenciID && x.BasvuruID != id && !Durumlar.Pasif.Contains(x.Durum)
-                        && x.BaslangicTarihi > eskiBitis && x.BaslangicTarihi <= yeniBitis)
-            .Select(x => new { x.StajAsamasi, x.BaslangicTarihi }).FirstOrDefaultAsync();
-        var cakismaUyarisi = cakisan is null ? "" :
-            $" Uyarı: {cakisan.StajAsamasi.GorunenAd()} {cakisan.BaslangicTarihi:dd.MM.yyyy} tarihinde başlıyor ve uzayan stajla çakışıyor; {cakisan.StajAsamasi.GorunenAd()} başlangıcı ertelenmelidir.";
-
         var ogrenci = await db.Ogrenciler.Where(o => o.OgrenciID == OgrenciID).Select(o => o.OgrenciNo).FirstAsync();
-        var mesaj = $"{User.AdSoyad()} ({ogrenci}) – {b.StajAsamasi.GorunenAd()}, {b.Firma.FirmaAdi}: {tur.GorunenAd()}, "
-                    + $"{izinBaslangic:dd.MM.yyyy} itibarıyla {gun} iş günü. Staj bitişi {eskiBitis:dd.MM.yyyy} → {yeniBitis:dd.MM.yyyy}." + cakismaUyarisi;
-        await bildirim.KomisyonaAsync("Stajyer izin aldı (staj uzatıldı)", mesaj, $"/Komisyon/Basvurular/Detay/{id}");
-        await bildirim.SorumluyaAsync(b.SorumluID, "Stajyeriniz izin aldı", mesaj + " İzinli günleri defterde onaylayınız.", "/Sorumlu/Defter");
-        if (b.SgkGirisTarihi is not null && b.SgkCikisTarihi is null)
-            await bildirim.RoleAsync(Rol.Kpto, "Staj bitişi değişti (izin)", mesaj + " SGK işten ayrılış yeni bitiş tarihine göre yapılmalıdır.", "/Kpto/Panel?sekme=cikis");
+        await bildirim.KomisyonaAsync("Yeni izin talebi",
+            $"{User.AdSoyad()} ({ogrenci}) – {b.StajAsamasi.GorunenAd()}, {b.Firma.FirmaAdi}: {tur.GorunenAd()}, "
+            + $"{izinBaslangic:dd.MM.yyyy} itibarıyla {gun} iş günü. Gerekçe: {izin.Aciklama}",
+            "/Komisyon/Izinler");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = $"{gun} iş günlük izniniz kaydedildi. Stajınız {yeniBitis:dd.MM.yyyy} tarihinde bitecek; komisyon, işyeri sorumlunuz ve KPTO bilgilendirildi.";
-        if (cakisan is not null)
-            TempData["Hata"] = cakismaUyarisi.Trim() + " Lütfen o başvuruyu \"Başvuruyu Düzenle\" ile güncelleyiniz.";
+        TempData["Basari"] = $"{gun} iş günlük izin talebiniz staj komisyonuna iletildi. Komisyon onaylarsa stajınız uzatılır "
+                             + $"(tahmini yeni bitiş: {izin.YeniBitisTarihi:dd.MM.yyyy}); sonuç size bildirilecek.";
         return RedirectToAction(nameof(Detay), new { id });
     }
 
@@ -847,6 +820,8 @@ public class BasvuruController(
             raporSon = d.RaporSonTarihi.ToString("yyyy-MM-dd")
         }));
         vm.MinBasvuruOnceHafta = ayar.MinBasvuruOnceHafta;
+        vm.SerbestStajHakki = BasvuruKurallari.SerbestStajHakki(await db.Ogrenciler.AsNoTracking().FirstAsync(o => o.OgrenciID == OgrenciID));
+        vm.SerbestEnErken = bugun.AddDays(7 * ayar.MinBasvuruOnceHafta).ToString("yyyy-MM-dd");
 
         // Komisyonun uygun bulmadığı firmalar listelenmez
         var firmalar = await db.Firmalar.Where(f => f.OnayDurumu != FirmaOnayDurumu.UygunDegil)

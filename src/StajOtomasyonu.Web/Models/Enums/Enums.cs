@@ -134,6 +134,14 @@ public enum IzinTuru
     [Display(Name = "Resmi Tatil")] ResmiTatil
 }
 
+// Öğrencinin izin talebi önce staj komisyonuna gider; komisyon geçerli bulursa staj uzatılır ve KPTO'ya iletilir
+public enum IzinDurumu
+{
+    [Display(Name = "Komisyon Onayı Bekliyor")] Bekliyor,
+    [Display(Name = "Onaylandı")] Onaylandi,
+    [Display(Name = "Reddedildi")] Reddedildi
+}
+
 public enum GunOnayDurumu
 {
     [Display(Name = "Onay Bekliyor")] Bekliyor,

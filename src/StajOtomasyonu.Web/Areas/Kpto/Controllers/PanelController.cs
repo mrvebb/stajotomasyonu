@@ -54,7 +54,58 @@ public class PanelController(StajDbContext db, AyarServisi ayarServisi, DosyaSer
             GirisBekleyen = giris,
             CikisBekleyen = cikis,
             Tamamlanan = tamamlanan,
+            KomisyonaGonderilmemis = await db.StajBasvurulari.CountAsync(b => b.SgkGirisTarihi != null && b.SgkListesiID == null),
+            GonderilenListeler = await db.SgkListeleri.Include(l => l.GonderenKullanici)
+                .OrderByDescending(l => l.GonderimTarihi).Take(10).AsNoTracking().ToListAsync(),
         });
+    }
+
+    // Sigorta girişi yapılmış ve komisyona henüz gönderilmemiş öğrenciler Excel listesi olarak komisyona gönderilir.
+    // Liste dosya olarak saklanır; gönderilen başvurular işaretlenir ve sonraki listede tekrar yer almaz.
+    [HttpPost]
+    public async Task<IActionResult> KomisyonaGonder()
+    {
+        var basvurular = await db.StajBasvurulari
+            .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
+            .Include(b => b.Firma).Include(b => b.Donem).Include(b => b.SgkGirisYapan)
+            .Where(b => b.SgkGirisTarihi != null && b.SgkListesiID == null)
+            .OrderBy(b => b.SgkGirisTarihi).ThenBy(b => b.Ogrenci.OgrenciNo)
+            .AsSplitQuery()
+            .ToListAsync();
+        if (basvurular.Count == 0)
+        {
+            TempData["Hata"] = "Komisyona gönderilmemiş sigorta girişi yok.";
+            return RedirectToAction(nameof(Index), new { sekme = "cikis" });
+        }
+
+        var simdi = DateTime.Now;
+        var excel = new ExcelTablosu("SGK Girişleri")
+            .Aciklama($"SGK işe giriş bildirimi yapılan stajyerler · KPTO → Staj Komisyonu · {simdi:dd.MM.yyyy HH:mm} · {basvurular.Count} öğrenci")
+            .BosSatir()
+            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Staj", "Dönem", "Firma", "Şehir",
+                "Staj Başlangıç", "Staj Bitiş", "İş Günü", "SGK Giriş Tarihi", "SGK Belge No", "SGK Çıkış Tarihi", "İşlemi Yapan", "İşlem Tarihi");
+        foreach (var b in basvurular)
+            excel.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, (int)b.Ogrenci.Sinif,
+                b.StajAsamasi.GorunenAd(), $"{b.Donem.AkademikYil} {b.Donem.DonemTipi.GorunenAd()}", b.Firma.FirmaAdi, b.Firma.Sehir,
+                b.BaslangicTarihi, b.BitisTarihi, b.ToplamIsGunu, b.SgkGirisTarihi, b.SgkBelgeNo, b.SgkCikisTarihi,
+                b.SgkGirisYapan?.AdSoyad, b.SgkGirisKayitTarihi);
+
+        var dosyaAdi = $"SGK-Giris-Listesi-{simdi:yyyy-MM-dd-HHmm}.xlsx";
+        var kayit = await dosyalar.KaydetAsync(excel.Olustur(), "sgk-listeleri", dosyaAdi);
+        var liste = new SgkListesi
+        {
+            GonderimTarihi = simdi, GonderenKullaniciID = User.KullaniciID(), KayitSayisi = basvurular.Count,
+            DosyaAdi = dosyaAdi, DosyaYolu = kayit.DosyaYolu
+        };
+        foreach (var b in basvurular) b.SgkListesi = liste;
+        db.SgkListeleri.Add(liste);
+        await bildirim.KomisyonaAsync("KPTO sigorta giriş listesi gönderdi",
+            $"KPTO, SGK işe girişi yapılan {basvurular.Count} öğrencinin listesini Excel olarak gönderdi ({dosyaAdi}).",
+            "/Komisyon/SgkListeleri");
+        await db.SaveChangesAsync();
+
+        TempData["Basari"] = $"{basvurular.Count} öğrencinin SGK giriş listesi Excel olarak staj komisyonuna gönderildi.";
+        return RedirectToAction(nameof(Index), new { sekme = "cikis" });
     }
 
     [HttpPost]
@@ -135,6 +186,8 @@ public class PanelController(StajDbContext db, AyarServisi ayarServisi, DosyaSer
         else if (b.SgkCikisTarihi is null)
         {
             b.SgkGirisTarihi = null; b.SgkGirisKayitTarihi = null; b.SgkGirisYapanKullaniciID = null; b.SgkBelgeNo = null;
+            // Düzeltilen giriş yeniden işlendiğinde bir sonraki listeyle komisyona tekrar gönderilir
+            b.SgkListesiID = null;
         }
         await db.SaveChangesAsync();
         TempData["Basari"] = "Kayıt geri alındı. SGK E-Bildirge'deki bildirgeyi de düzeltmeyi unutmayınız.";

@@ -106,4 +106,30 @@ public class IzinKurallariTestleri
         });
         Assert.NotNull(IzinKurallari.Hata(b, new(2026, 10, 14), 1, "x", TatilYok));
     }
+
+    [Fact]
+    public void Onay_bekleyen_talebin_gunleri_icin_ikinci_talep_gonderilemez()
+    {
+        var b = Staj();
+        b.Izinler.Add(new StajIzni { Tur = IzinTuru.Mazeret, BaslangicTarihi = new(2026, 10, 14), GunSayisi = 2, Aciklama = "x", Durum = IzinDurumu.Bekliyor });
+        Assert.NotNull(IzinKurallari.Hata(b, new(2026, 10, 15), 1, "x", TatilYok));
+    }
+
+    [Fact]
+    public void Reddedilen_talebin_gunleri_icin_yeniden_talep_gonderilebilir()
+    {
+        var b = Staj();
+        b.Izinler.Add(new StajIzni { Tur = IzinTuru.Mazeret, BaslangicTarihi = new(2026, 10, 14), GunSayisi = 2, Aciklama = "x", Durum = IzinDurumu.Reddedildi });
+        Assert.Null(IzinKurallari.Hata(b, new(2026, 10, 15), 1, "x", TatilYok));
+    }
+
+    [Fact]
+    public void Komisyon_onaylarken_talep_kendisiyle_cakismaz()
+    {
+        var b = Staj();
+        var talep = new StajIzni { Tur = IzinTuru.Hastalik, BaslangicTarihi = new(2026, 10, 14), GunSayisi = 2, Aciklama = "Grip", Durum = IzinDurumu.Bekliyor };
+        b.Izinler.Add(talep);
+        Assert.NotNull(IzinKurallari.Hata(b, talep.BaslangicTarihi, talep.GunSayisi, talep.Aciklama, TatilYok));
+        Assert.Null(IzinKurallari.Hata(b, talep.BaslangicTarihi, talep.GunSayisi, talep.Aciklama, TatilYok, haric: talep));
+    }
 }

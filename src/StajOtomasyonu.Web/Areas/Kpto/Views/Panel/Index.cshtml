@@ -24,6 +24,48 @@
     <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger">@(Model.CikisBekleyen.Count - yapilabilirCikis)</div><div class="etiket">stajı süren (sigortalı)</div></div></div></div>
 </div>
 
+@* ---------- Sigorta girişi yapılanların Excel listesiyle komisyona gönderilmesi ---------- *@
+<div class="su-kart mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="me-auto">
+            <h2 class="su-kart-baslik kucuk mb-1"><i class="bi bi-file-earmark-excel"></i> Komisyona SGK Giriş Listesi</h2>
+            <div class="small text-secondary">
+                @if (Model.KomisyonaGonderilmemis > 0)
+                {
+                    <span>Sigorta girişi yapılmış ve komisyona henüz gönderilmemiş <strong>@Model.KomisyonaGonderilmemis öğrenci</strong> var. Gönderdiğinizde bu öğrenciler Excel listesi olarak staj komisyonuna iletilir ve sonraki listede tekrar yer almaz.</span>
+                }
+                else
+                {
+                    <span>Sigorta girişi yapılan tüm öğrenciler komisyona gönderildi. Yeni giriş işlediğinizde buradan gönderebilirsiniz.</span>
+                }
+            </div>
+        </div>
+        @if (Model.KomisyonaGonderilmemis > 0)
+        {
+            <form asp-action="KomisyonaGonder" method="post">
+                <button class="btn btn-success" onclick="return confirm('@Model.KomisyonaGonderilmemis öğrencinin SGK giriş listesi Excel olarak staj komisyonuna gönderilecek. Emin misiniz?')">
+                    <i class="bi bi-send me-1"></i> Komisyona Excel Olarak Gönder (@Model.KomisyonaGonderilmemis)
+                </button>
+            </form>
+        }
+    </div>
+    @if (Model.GonderilenListeler.Count > 0)
+    {
+        <details class="small mt-2">
+            <summary class="text-primary">Gönderilen listeler (son @Model.GonderilenListeler.Count)</summary>
+            <ul class="mb-0 ps-3 mt-1">
+                @foreach (var l in Model.GonderilenListeler)
+                {
+                    <li>
+                        <a href="/Dosya/SgkListesi/@l.SgkListesiID"><i class="bi bi-download"></i> @l.DosyaAdi</a>
+                        <span class="text-secondary">· @l.KayitSayisi öğrenci · @l.GonderimTarihi.ToString("dd.MM.yyyy HH:mm") · @l.GonderenKullanici.AdSoyad</span>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+</div>
+
 <div class="su-kart">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <ul class="nav su-sekmeler">

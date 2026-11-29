@@ -3,6 +3,14 @@
     ViewData["Title"] = "Staj Komisyonu Paneli";
 }
 <p class="text-secondary mb-4">Hoş geldiniz, <strong>@User.AdSoyad()</strong>.</p>
+@if (Model.BekleyenIzin > 0)
+{
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+        <i class="bi bi-bandaid"></i>
+        <span class="me-auto"><strong>@Model.BekleyenIzin</strong> öğrenci izin talebi onayınızı bekliyor. Onaylanan izinler staja eklenir ve KPTO'ya iletilir.</span>
+        <a class="btn btn-sm btn-warning" asp-controller="Izinler" asp-action="Index">İzin Taleplerine Git</a>
+    </div>
+}
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">

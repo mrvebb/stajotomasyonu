@@ -23,6 +23,7 @@ public class KomisyonPanelViewModel
     public int OnayBekleyenFirma { get; set; }
     public int DegerlendirmeBekleyen { get; set; }
     public int BekleyenItiraz { get; set; }
+    public int BekleyenIzin { get; set; }
     public List<BasvuruSatiri> BekleyenBasvurular { get; set; } = [];
 }
 
@@ -50,6 +51,10 @@ public class KptoPanelViewModel
     public List<StajBasvurusu> GirisBekleyen { get; set; } = [];
     public List<StajBasvurusu> CikisBekleyen { get; set; } = [];
     public List<StajBasvurusu> Tamamlanan { get; set; } = [];
+
+    // Sigorta girişi yapılmış ama komisyona Excel listesiyle henüz gönderilmemiş öğrenciler
+    public int KomisyonaGonderilmemis { get; set; }
+    public List<SgkListesi> GonderilenListeler { get; set; } = [];
 }
 
 public class KptoDekontViewModel

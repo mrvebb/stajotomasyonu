@@ -80,6 +80,21 @@ public static class Durumlar
 // Yönerge ve bölüm esaslarındaki başvuru kurallarının tek yerden kontrolü
 public class BasvuruKurallari(StajDbContext db)
 {
+    // Devam zorunluluğu olan dersi kalmamış bu sınıftaki öğrenciler stajı istediği zaman yapabilir
+    public const int SerbestStajSinifi = 4;
+
+    public static bool SerbestStajHakki(Ogrenci o) => o.Sinif >= SerbestStajSinifi;
+
+    // Öğrenci 4. sınıfsa ve devam zorunlu dersi kalmadığını beyan ettiyse staj tarihleri dönem aralığına ve
+    // dönemin son başvuru / evrak tarihlerine bağlı değildir (Yönerge 7-h'deki 4 hafta kuralı geçerlidir)
+    public static bool SerbestStaj(Ogrenci o, StajBasvurusu b) => SerbestStajHakki(o) && b.DevamZorunluDersYok;
+
+    // Yaz dönemi aralığındaki staj yaz stajıdır; serbest stajda aralık dışındaki tarihler ders dönemi stajı sayılır
+    public static StajDonemiTipi DonemTipiBelirle(StajBasvurusu b, AkademikDonem donem, bool serbest) =>
+        donem.DonemTipi != DonemTipi.Yaz ? StajDonemiTipi.DersDonemi
+        : serbest && (b.BaslangicTarihi < donem.BaslangicTarihi || b.BitisTarihi > donem.BitisTarihi) ? StajDonemiTipi.DersDonemi
+        : StajDonemiTipi.YazTatili;
+
     // Komisyona göndermek için yüklenmesi gereken evraklar
     public static string[] GonderimEvraklari(StajBasvurusu b) =>
         b.StajDonemiTipi == StajDonemiTipi.DersDonemi
@@ -149,6 +164,7 @@ public class BasvuruKurallari(StajDbContext db)
     {
         var hatalar = new List<string>();
         var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var serbest = SerbestStaj(ogrenci, b);
 
         // Yönerge 5-c
         if (ogrenci.TamamlananYariyil < ayar.MinYariyil)
@@ -157,9 +173,16 @@ public class BasvuruKurallari(StajDbContext db)
         if (b.BitisTarihi < b.BaslangicTarihi)
             hatalar.Add("Bitiş tarihi başlangıç tarihinden önce olamaz.");
 
-        // Rehber 6-a: yaz stajı dekanlığın belirlediği aralıkta yapılır
-        if (b.BaslangicTarihi < donem.BaslangicTarihi || b.BitisTarihi > donem.BitisTarihi)
-            hatalar.Add($"Staj tarihleri seçilen dönemin staj aralığında ({donem.BaslangicTarihi:dd.MM.yyyy} – {donem.BitisTarihi:dd.MM.yyyy}) olmalıdır.");
+        // Ders döneminde (Güz/Bahar) staj, devam zorunluluğu olan dersi kalmamış 4. sınıf öğrencileri içindir
+        if (!serbest && donem.DonemTipi != DonemTipi.Yaz)
+            hatalar.Add(SerbestStajHakki(ogrenci)
+                ? "Ders döneminde staj yapabilmek için devam zorunluluğu olan dersinizin kalmadığını beyan etmeniz gerekir."
+                : $"Ders döneminde staj yalnızca devam zorunluluğu olan dersi kalmamış {SerbestStajSinifi}. sınıf öğrencileri içindir; yaz dönemini seçiniz.");
+
+        // Rehber 6-a: yaz stajı dekanlığın belirlediği aralıkta yapılır. Serbest stajda tarihler dönem aralığına bağlı değildir.
+        if (!serbest && (b.BaslangicTarihi < donem.BaslangicTarihi || b.BitisTarihi > donem.BitisTarihi))
+            hatalar.Add($"Staj tarihleri seçilen dönemin staj aralığında ({donem.BaslangicTarihi:dd.MM.yyyy} – {donem.BitisTarihi:dd.MM.yyyy}) olmalıdır."
+                        + (SerbestStajHakki(ogrenci) ? " Devam zorunluluğu olan dersiniz kalmadıysa bunu beyan ederek istediğiniz tarihlerde staj yapabilirsiniz." : ""));
 
         // Bölüm Esasları 2-c: Staj 1 ve Staj 2 için 20'şer iş günü
         var gereken = ayar.GerekenGun(b.StajAsamasi);
@@ -176,18 +199,22 @@ public class BasvuruKurallari(StajDbContext db)
             if (b.BaslangicTarihi < enErken)
                 hatalar.Add($"Başvuru, staj başlangıcından en az {ayar.MinBasvuruOnceHafta} hafta önce yapılmalıdır (Yönerge Madde 7-h). Bugün gönderilen bir başvuru için en erken başlangıç tarihi {enErken:dd.MM.yyyy}.");
 
-            // Staj, dönemin son başvuru tarihinden sonra başlamalıdır
-            if (b.BaslangicTarihi <= donem.BasvuruSonTarihi)
-                hatalar.Add($"Staj başlangıç tarihi, dönemin son başvuru tarihinden ({donem.BasvuruSonTarihi:dd.MM.yyyy}) sonra olmalıdır.");
-
-            // Komisyonun evrakı eksik bulduğu başvuru, son evrak gönderme tarihine kadar tamamlanabilir
-            if (b.Durum == BasvuruDurumu.EvrakEksik)
+            // Dönemin son başvuru / evrak tarihleri serbest stajda uygulanmaz
+            if (!serbest)
             {
-                if (bugun > donem.EvrakSonTarihi)
-                    hatalar.Add($"Bu dönem için son evrak gönderme tarihi ({donem.EvrakSonTarihi:dd.MM.yyyy}) geçmiştir.");
+                // Staj, dönemin son başvuru tarihinden sonra başlamalıdır
+                if (b.BaslangicTarihi <= donem.BasvuruSonTarihi)
+                    hatalar.Add($"Staj başlangıç tarihi, dönemin son başvuru tarihinden ({donem.BasvuruSonTarihi:dd.MM.yyyy}) sonra olmalıdır.");
+
+                // Komisyonun evrakı eksik bulduğu başvuru, son evrak gönderme tarihine kadar tamamlanabilir
+                if (b.Durum == BasvuruDurumu.EvrakEksik)
+                {
+                    if (bugun > donem.EvrakSonTarihi)
+                        hatalar.Add($"Bu dönem için son evrak gönderme tarihi ({donem.EvrakSonTarihi:dd.MM.yyyy}) geçmiştir.");
+                }
+                else if (bugun > donem.BasvuruSonTarihi)
+                    hatalar.Add($"Bu dönem için başvuru son tarihi ({donem.BasvuruSonTarihi:dd.MM.yyyy}) geçmiştir.");
             }
-            else if (bugun > donem.BasvuruSonTarihi)
-                hatalar.Add($"Bu dönem için başvuru son tarihi ({donem.BasvuruSonTarihi:dd.MM.yyyy}) geçmiştir.");
         }
 
         var digerleri = await db.StajBasvurulari

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Data;
 using StajOtomasyonu.Web.Models.Entities;
 using StajOtomasyonu.Web.Models.Enums;
@@ -63,36 +63,27 @@ public class OnayKoduTestleri
     }
 
     [Fact]
-    public async Task Girilen_kod_veritabanindaki_son_kodla_eslestirilir()
+    public async Task Sorumlu_onayi_sabit_sorumlu_koduyla_verilir()
     {
         using var db = new StajDbContext(new DbContextOptionsBuilder<StajDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var k = new Kullanici { Email = "muhendis@firma.example", SifreHash = "-", Rol = Rol.IsyeriSorumlusu, Ad = "A", Soyad = "B" };
         db.Kullanicilar.Add(k);
         await db.SaveChangesAsync();
 
-        var simdi = DateTime.Now;
-        var (eski, eskiKod) = OnayKoduServisi.KodOlustur(k.KullaniciID, simdi.AddMinutes(-2));
-        string yeniKod;
-        OnayKodu yeni;
-        do { (yeni, yeniKod) = OnayKoduServisi.KodOlustur(k.KullaniciID, simdi.AddMinutes(-1)); } while (yeniKod == eskiKod);
-        db.OnayKodlari.AddRange(eski, yeni);
-        await db.SaveChangesAsync();
+        var config = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(); // ayar yok: varsayılan 1234
+        var servis = new OnayKoduServisi(db, null!, config, null!);
 
-        var servis = new OnayKoduServisi(db, null!, null!, null!);
-
-        // Yeni kod gönderilince eskisi geçersizdir; hatalı deneme veritabanına işlenir
-        var (sonuc, kayit) = await servis.DogrulaAsync(k.KullaniciID, eskiKod);
+        var (sonuc, kayit) = await servis.DogrulaAsync(k.KullaniciID, "1111");
         Assert.Equal(KodSonucu.Hatali, sonuc);
         Assert.Null(kayit);
-        Assert.Equal(1, (await db.OnayKodlari.AsNoTracking().SingleAsync(x => x.OnayKoduID == yeni.OnayKoduID)).DenemeSayisi);
 
-        (sonuc, kayit) = await servis.DogrulaAsync(k.KullaniciID, yeniKod);
-        Assert.Equal(KodSonucu.Basarili, sonuc);
-        Assert.Equal(yeni.OnayKoduID, kayit!.OnayKoduID);
-        Assert.NotNull((await db.OnayKodlari.AsNoTracking().SingleAsync(x => x.OnayKoduID == yeni.OnayKoduID)).KullanimTarihi);
-
-        // Aynı kodla ikinci onay verilemez
-        (sonuc, _) = await servis.DogrulaAsync(k.KullaniciID, yeniKod);
-        Assert.Equal(KodSonucu.KodYok, sonuc);
+        // Kod her onayda tekrar kullanılabilir; her onay ayrı bir kayıt oluşturur
+        for (var i = 0; i < 2; i++)
+        {
+            (sonuc, kayit) = await servis.DogrulaAsync(k.KullaniciID, " 1234 ");
+            Assert.Equal(KodSonucu.Basarili, sonuc);
+            Assert.NotNull(kayit!.KullanimTarihi);
+        }
+        Assert.Equal(2, await db.OnayKodlari.CountAsync());
     }
 }

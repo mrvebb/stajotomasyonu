@@ -20,6 +20,7 @@ public class PanelController(StajDbContext db) : Controller
             OnayBekleyenFirma = await db.Firmalar.CountAsync(f => f.OnayDurumu == FirmaOnayDurumu.Beklemede),
             DegerlendirmeBekleyen = await db.StajBasvurulari.CountAsync(b => SorguUzantilari.DegerlendirmeDurumlari.Contains(b.Durum)),
             BekleyenItiraz = await db.Itirazlar.CountAsync(i => i.Durum == ItirazDurumu.Bekliyor),
+            BekleyenIzin = await db.StajIzinleri.CountAsync(i => i.Durum == IzinDurumu.Bekliyor),
             BekleyenBasvurular = await db.StajBasvurulari
                 .Where(b => b.Durum == BasvuruDurumu.Gonderildi || SorguUzantilari.DegerlendirmeDurumlari.Contains(b.Durum))
                 .OrderBy(b => b.GonderimTarihi)

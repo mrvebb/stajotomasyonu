@@ -157,6 +157,8 @@ public static class DemoVeriYukleyici
             return new StajBasvurusu
             {
                 Ogrenci = o, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu, SigortaBeyani = SigortaBeyani.AiledenGssVar, StajDonemiTipi = dt,
+                // Ders döneminde staj, devam zorunlu dersi kalmamış 4. sınıf öğrencisinin beyanıyla yapılır
+                DevamZorunluDersYok = dt == StajDonemiTipi.DersDonemi,
                 Departman = departman, BaslangicTarihi = baslangic, BitisTarihi = bitis,
                 ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(baslangic, bitis, false, tatiller),
                 Durum = durum, OlusturmaTarihi = baslangic.AddDays(-45).ToDateTime(new TimeOnly(10, 0)),

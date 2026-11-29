@@ -60,7 +60,7 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
             return RedirectToAction(nameof(Form), new { id });
         }
 
-        // Form 4 de e-imza ile gönderilir: e-postaya gönderilen doğrulama kodu eşleştirilir.
+        // Form 4 de sorumlu koduyla onaylanarak gönderilir.
         // Kod, form hatasız olduğunda kullanılır ki hatalı formda boşa harcanmasın.
         OnayKodu? onay = null;
         if (ModelState.IsValid)
@@ -106,7 +106,7 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
         d.Imza = imza;
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = $"Değerlendirme formu e-imza ile kaydedildi (imza kodu: {imza.KisaKod}). Form, öğrenciye gösterilmez; yalnızca staj komisyonu görür.";
+        TempData["Basari"] = $"Değerlendirme formu kaydedildi (onay kodu: {imza.KisaKod}). Form, öğrenciye gösterilmez; yalnızca staj komisyonu görür.";
         return RedirectToAction(nameof(Index));
     }
 

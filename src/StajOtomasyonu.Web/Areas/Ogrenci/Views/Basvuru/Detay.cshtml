@@ -214,11 +214,12 @@
 @if (Model.IzinEklenebilir)
 {
     <div class="su-kart mb-4" id="izin">
-        <h2 class="su-kart-baslik kucuk"><i class="bi bi-bandaid"></i> Hastalık / İzin Bildir</h2>
+        <h2 class="su-kart-baslik kucuk"><i class="bi bi-bandaid"></i> Hastalık / İzin Talebi</h2>
         <p class="small text-secondary">
-            Staj sırasında hastalık veya mazeret nedeniyle gidemediğiniz günleri buradan bildiriniz. İzinli iş günü sayısı kadar stajınız uzar
-            (ör. 3 gün izin alırsanız bitiş tarihiniz 3 iş günü ileri kayar). Komisyon, işyeri sorumlunuz ve KPTO otomatik olarak bilgilendirilir;
-            izinli günler defterinizde raporlu/izinli olarak işaretlenir.
+            Staj sırasında hastalık veya mazeret nedeniyle gidemediğiniz günler için buradan izin talep ediniz. Talebiniz önce
+            <strong>staj komisyonuna</strong> gider. Komisyon izin sebebinizi geçerli bulursa izinli iş günü sayısı kadar stajınız uzar
+            (ör. 3 gün izin onaylanırsa bitiş tarihiniz 3 iş günü ileri kayar), talep KPTO'ya iletilir ve izinli günler defterinizde
+            raporlu/izinli olarak işaretlenir. Sonuç size bildirim olarak gelir.
         </p>
         <form asp-action="IzinEkle" asp-route-id="@b.BasvuruID" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
             <div class="col-md-3">
@@ -242,7 +243,7 @@
                 <input class="form-control" id="izinAciklama" name="aciklama" maxlength="500" required placeholder="ör. Grip nedeniyle 3 gün istirahat raporu" />
             </div>
             <div class="col-md-3 d-grid">
-                <button class="btn btn-su-sari" onclick="return confirm('İzinli günler stajınızın sonuna eklenecek. Onaylıyor musunuz?')"><i class="bi bi-calendar-plus me-1"></i> İzni Kaydet</button>
+                <button class="btn btn-su-sari" onclick="return confirm('İzin talebiniz staj komisyonuna gönderilecek. Onaylıyor musunuz?')"><i class="bi bi-send me-1"></i> Komisyona Gönder</button>
             </div>
             <div class="col-12 small text-secondary">Hastalık izninde sağlık raporu yüklemek zorunludur. Resmi tatiller zaten izinli sayılır (o gün staj yapılmaz); onlar için izin girmeyiniz. Mevcut bitiş tarihi: <strong>@b.BitisTarihi.ToString("dd.MM.yyyy")</strong></div>
         </form>

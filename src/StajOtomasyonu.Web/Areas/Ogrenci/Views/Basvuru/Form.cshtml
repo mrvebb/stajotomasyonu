@@ -2,6 +2,8 @@
 @{
     var yeni = Model.BasvuruID is null;
     var kilitli = Model.GonderimSonrasi;
+    // Serbest stajda en erken başlangıç: yeni başvuruda 4 hafta sonrası, gönderilmiş başvuruda yarın
+    var serbestEnErken = kilitli ? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") : Model.SerbestEnErken;
     ViewData["Title"] = yeni ? "Yeni Staj Başvurusu" : "Başvuruyu Düzenle";
 }
 <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.BasvuruID" novalidate id="basvuruFormu" enctype="multipart/form-data">
@@ -34,9 +36,24 @@
                 </select>
                 <span asp-validation-for="DonemID" class="text-danger small"></span>
                 <div class="form-text" id="dersDonemiUyari" hidden>
-                    <i class="bi bi-info-circle"></i> Ders döneminde staj yalnızca mezuniyet aşamasındaki öğrenciler içindir; transkript yüklemeniz gerekir ve öğrencinin ders/sınav günlerinde staj yapılamaz.
+                    <i class="bi bi-info-circle"></i> Ders döneminde staj yalnızca devam zorunluluğu olan dersi kalmamış @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri içindir; transkript yüklemeniz gerekir.
                 </div>
             </div>
+            @if (Model.SerbestStajHakki)
+            {
+                <div class="col-12">
+                    <div class="form-check p-3 ps-5 rounded-3 border">
+                        <input asp-for="DevamZorunluDersYok" class="form-check-input" />
+                        <label asp-for="DevamZorunluDersYok" class="form-check-label fw-medium"></label>
+                        <div class="form-text">
+                            @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri, devam zorunluluğu olan dersleri kalmadıysa stajı yılın herhangi bir zamanında yapabilir.
+                            Bu durumda staj tarihleri dönemin staj aralığına ve son başvuru tarihine bağlı değildir; başvurunun stajdan en az
+                            @Model.MinBasvuruOnceHafta hafta önce yapılması kuralı geçerlidir. Yaz dönemi dışındaki stajlarda transkript yüklemeniz gerekir;
+                            beyanınız staj komisyonu tarafından transkriptinizden kontrol edilir.
+                        </div>
+                    </div>
+                </div>
+            }
             <div class="col-md-6">
                 <label asp-for="StajAsamasi" class="form-label"></label>
                 <select asp-for="StajAsamasi" asp-items="Html.GetEnumSelectList<StajAsamasi>()" class="form-select" disabled="@kilitli"></select>
@@ -288,6 +305,16 @@
 
             function donemDegisti() {
                 const d = donemler.find(x => String(x.id) === $("DonemID").value);
+                // 4. sınıf ve devam zorunlu dersi kalmadı beyanı: tarihler dönem aralığıyla sınırlanmaz
+                if ($("DevamZorunluDersYok")?.checked) {
+                    ["BaslangicTarihi", "BitisTarihi"].forEach(id => { $(id).min = ""; $(id).max = ""; });
+                    $("BaslangicTarihi").min = "@serbestEnErken";
+                    $("dersDonemiUyari").hidden = true;
+                    $("donemTarihleri").innerHTML = '<i class="bi bi-calendar-check text-success"></i> Devam zorunluluğu olan dersiniz kalmadığını beyan ettiniz: '
+                        + 'staj tarihlerinizi dönem aralığından bağımsız seçebilirsiniz. En erken başlangıç: <strong>' + tarihYaz($("BaslangicTarihi").min) + '</strong>. '
+                        + '<span class="text-secondary">Seçtiğiniz dönem, stajın hangi akademik yıla kaydedileceğini belirler.</span>';
+                    return;
+                }
                 ["BaslangicTarihi", "BitisTarihi"].forEach(id => { $(id).min = d ? d.baslangic : ""; $(id).max = d ? d.bitis : ""; });
                 // Başlangıç tarihi, bugün gönderilen başvuruya göre en erken tarihten önce seçilemez.
                 // Gönderilmiş başvuruda (düzenleme) yalnızca henüz başlamamış bir tarih seçilebilir.
@@ -343,6 +370,7 @@
             document.querySelectorAll("input[name=YeniFirmaMi], input[name=YeniSorumluMu]").forEach(r => r.addEventListener("change", alanlariGuncelle));
             $("FirmaID").addEventListener("change", sorumlulariDoldur);
             $("DonemID").addEventListener("change", donemDegisti);
+            $("DevamZorunluDersYok")?.addEventListener("change", donemDegisti);
             $("BaslangicTarihi").addEventListener("change", () => isGunuHesapla(true));
             $("BitisTarihi").addEventListener("change", () => isGunuHesapla(false));
             $("CumartesiDahilMi").addEventListener("change", () => isGunuHesapla(true));

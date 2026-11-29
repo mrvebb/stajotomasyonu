@@ -18,10 +18,30 @@
                 <li class="border-bottom py-2 small">
                     <div class="d-flex flex-wrap justify-content-between gap-2">
                         <span><span class="rozet rozet-sari"><i class="bi bi-bandaid"></i> @i.Tur.GorunenAd()</span>
-                            @i.BaslangicTarihi.ToString("dd.MM.yyyy") itibarıyla <strong>@i.GunSayisi iş günü</strong></span>
+                            @i.BaslangicTarihi.ToString("dd.MM.yyyy") itibarıyla <strong>@i.GunSayisi iş günü</strong>
+                            @if (i.Tur != IzinTuru.ResmiTatil)
+                            {
+                                <span class="rozet @(i.Durum switch { IzinDurumu.Onaylandi => "rozet-yesil", IzinDurumu.Reddedildi => "rozet-kirmizi", _ => "rozet-mavi" }) ms-1">@i.Durum.GorunenAd()</span>
+                            }
+                        </span>
                         <span class="text-secondary">@i.KayitTarihi.ToString("dd.MM.yyyy HH:mm")</span>
                     </div>
-                    <div>Bitiş: @i.EskiBitisTarihi.ToString("dd.MM.yyyy") → <strong>@i.YeniBitisTarihi.ToString("dd.MM.yyyy")</strong> · @i.Aciklama</div>
+                    @switch (i.Durum)
+                    {
+                        case IzinDurumu.Bekliyor:
+                            <div>Komisyon onayı bekleniyor; onaylanırsa bitiş yaklaşık <strong>@i.YeniBitisTarihi.ToString("dd.MM.yyyy")</strong> olur · @i.Aciklama</div>
+                            break;
+                        case IzinDurumu.Reddedildi:
+                            <div>Staj bitişi değişmedi · @i.Aciklama</div>
+                            break;
+                        default:
+                            <div>Bitiş: @i.EskiBitisTarihi.ToString("dd.MM.yyyy") → <strong>@i.YeniBitisTarihi.ToString("dd.MM.yyyy")</strong> · @i.Aciklama</div>
+                            break;
+                    }
+                    @if (!string.IsNullOrEmpty(i.KararNotu))
+                    {
+                        <div class="text-secondary">Komisyon notu: @i.KararNotu</div>
+                    }
                 </li>
             }
             @foreach (var d in Model.Duzenlemeler.OrderByDescending(x => x.Tarih))

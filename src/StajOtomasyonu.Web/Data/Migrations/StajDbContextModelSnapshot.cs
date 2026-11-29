@@ -1151,6 +1151,40 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.SgkListesi", b =>
+                {
+                    b.Property<int>("SgkListesiID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SgkListesiID"));
+
+                    b.Property<string>("DosyaAdi")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("DosyaYolu")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("GonderenKullaniciID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GonderimTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KayitSayisi")
+                        .HasColumnType("int");
+
+                    b.HasKey("SgkListesiID");
+
+                    b.HasIndex("GonderenKullaniciID");
+
+                    b.ToTable("SgkListeleri", (string)null);
+                });
+
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.SistemAyari", b =>
                 {
                     b.Property<string>("Anahtar")
@@ -1285,6 +1319,9 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("DevamZorunluDersYok")
+                        .HasColumnType("bit");
+
                     b.Property<int>("DonemID")
                         .HasColumnType("int");
 
@@ -1353,6 +1390,9 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int?>("SgkGirisYapanKullaniciID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SgkListesiID")
+                        .HasColumnType("int");
+
                     b.Property<string>("SigortaBeyani")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
@@ -1396,6 +1436,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.HasIndex("SgkCikisYapanKullaniciID");
 
                     b.HasIndex("SgkGirisYapanKullaniciID");
+
+                    b.HasIndex("SgkListesiID");
 
                     b.HasIndex("SorumluID");
 
@@ -1652,10 +1694,25 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int>("BasvuruID")
                         .HasColumnType("int");
 
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<DateOnly>("EskiBitisTarihi")
                         .HasColumnType("date");
 
                     b.Property<int>("GunSayisi")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KararNotu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("KararTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("KararVerenKullaniciID")
                         .HasColumnType("int");
 
                     b.Property<int>("KaydedenKullaniciID")
@@ -1675,6 +1732,10 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.HasKey("IzinID");
 
                     b.HasIndex("BasvuruID");
+
+                    b.HasIndex("Durum");
+
+                    b.HasIndex("KararVerenKullaniciID");
 
                     b.HasIndex("KaydedenKullaniciID");
 
@@ -1895,6 +1956,17 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.SgkListesi", b =>
+                {
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.Kullanici", "GonderenKullanici")
+                        .WithMany()
+                        .HasForeignKey("GonderenKullaniciID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GonderenKullanici");
+                });
+
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.StajBasvurusu", b =>
                 {
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.AkademikDonem", "Donem")
@@ -1930,6 +2002,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .HasForeignKey("SgkGirisYapanKullaniciID")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.SgkListesi", "SgkListesi")
+                        .WithMany("Basvurular")
+                        .HasForeignKey("SgkListesiID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.IsyeriSorumlusu", "Sorumlu")
                         .WithMany("Basvurular")
                         .HasForeignKey("SorumluID")
@@ -1946,6 +2023,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("SgkCikisYapan");
 
                     b.Navigation("SgkGirisYapan");
+
+                    b.Navigation("SgkListesi");
 
                     b.Navigation("Sorumlu");
                 });
@@ -2029,6 +2108,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.Kullanici", "KararVerenKullanici")
+                        .WithMany()
+                        .HasForeignKey("KararVerenKullaniciID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.Kullanici", "KaydedenKullanici")
                         .WithMany()
                         .HasForeignKey("KaydedenKullaniciID")
@@ -2036,6 +2120,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Basvuru");
+
+                    b.Navigation("KararVerenKullanici");
 
                     b.Navigation("KaydedenKullanici");
                 });
@@ -2088,6 +2174,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                 });
 
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.Ogrenci", b =>
+                {
+                    b.Navigation("Basvurular");
+                });
+
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.SgkListesi", b =>
                 {
                     b.Navigation("Basvurular");
                 });

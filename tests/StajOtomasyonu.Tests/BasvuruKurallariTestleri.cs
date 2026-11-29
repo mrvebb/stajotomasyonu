@@ -248,4 +248,77 @@ public class BasvuruKurallariTestleri : IDisposable
         Assert.Contains(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60))), h => h.Contains("son başvuru tarihinden"));
         Assert.DoesNotContain(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(61))), h => h.Contains("son başvuru tarihinden"));
     }
+
+    // ---------------- 4. sınıf: devam zorunlu dersi kalmadıysa istediği zaman staj ----------------
+
+    // Dönem aralığı dar tutulur: staj tarihleri aralığın dışında kalır
+    private void DarDonem(DonemTipi tip = DonemTipi.Yaz)
+    {
+        donem.DonemTipi = tip;
+        donem.BaslangicTarihi = Bugun.AddDays(200);
+        donem.BitisTarihi = Bugun.AddDays(260);
+        donem.BasvuruSonTarihi = Bugun.AddDays(-5);
+        donem.EvrakSonTarihi = Bugun.AddDays(-1);
+    }
+
+    [Fact]
+    public async Task Dorduncu_sinif_beyanla_donem_disinda_ve_son_basvuru_sonrasi_staj_yapabilir()
+    {
+        ogrenci.Sinif = 4;
+        DarDonem();
+        var b = Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40));
+        b.DevamZorunluDersYok = true;
+        Assert.Empty(await Kontrol(b));
+        Assert.Equal(StajDonemiTipi.DersDonemi, BasvuruKurallari.DonemTipiBelirle(b, donem, serbest: true));
+    }
+
+    [Fact]
+    public async Task Beyan_olmadan_dorduncu_sinif_da_donem_araligina_bagli_kalir()
+    {
+        ogrenci.Sinif = 4;
+        DarDonem();
+        var hatalar = await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40)));
+        Assert.Contains(hatalar, h => h.Contains("staj aralığında") && h.Contains("beyan ederek"));
+        Assert.Contains(hatalar, h => h.Contains("başvuru son tarihi"));
+    }
+
+    [Fact]
+    public async Task Ucuncu_sinifin_beyani_gecersizdir()
+    {
+        ogrenci.Sinif = 3;
+        DarDonem();
+        var b = Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40));
+        b.DevamZorunluDersYok = true;
+        Assert.Contains(await Kontrol(b), h => h.Contains("staj aralığında"));
+    }
+
+    [Fact]
+    public async Task Ders_doneminde_staj_yalnizca_beyanli_dorduncu_sinifa_aciktir()
+    {
+        donem.DonemTipi = DonemTipi.Guz;
+        ogrenci.Sinif = 3;
+        Assert.Contains(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40))), h => h.Contains("4. sınıf öğrencileri içindir"));
+
+        ogrenci.Sinif = 4;
+        var b = Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40));
+        Assert.Contains(await Kontrol(b), h => h.Contains("beyan etmeniz gerekir"));
+        b.DevamZorunluDersYok = true;
+        Assert.Empty(await Kontrol(b));
+    }
+
+    [Fact]
+    public async Task Serbest_stajda_da_dort_hafta_kurali_gecerlidir()
+    {
+        ogrenci.Sinif = 4;
+        var b = Basvuru(StajAsamasi.Staj1, Bugun.AddDays(10));
+        b.DevamZorunluDersYok = true;
+        Assert.Contains(await Kontrol(b), h => h.Contains("hafta önce yapılmalıdır"));
+    }
+
+    [Fact]
+    public void Yaz_araligindaki_serbest_staj_yaz_staji_sayilir()
+    {
+        var b = Basvuru(StajAsamasi.Staj1, Bugun.AddDays(40));
+        Assert.Equal(StajDonemiTipi.YazTatili, BasvuruKurallari.DonemTipiBelirle(b, donem, serbest: true));
+    }
 }

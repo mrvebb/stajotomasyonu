@@ -53,18 +53,27 @@ public class OnayKoduServisi(StajDbContext db, EpostaServisi eposta, IConfigurat
         return new(true, $"Doğrulama kodu {kullanici.Email} adresine gönderildi. Kod {(int)Gecerlilik.TotalMinutes} dakika geçerlidir.", demoKod);
     }
 
-    // Girilen kodu kullanıcıya en son gönderilen kodla eşleştirir. Deneme sayısı her durumda kaydedilir.
+    // Sorumlu onaylarında kullanılan sabit sorumlu kodu (appsettings: "SorumluKodu", varsayılan 1234)
+    public string SorumluKodu => config["SorumluKodu"] is { Length: > 0 } k ? k : "1234";
+
+    // Girilen kodu sabit sorumlu koduyla karşılaştırır. Eşleşirse onay kaydı (OnayKodlari) oluşturulur
+    // ve verilen onay bu kayda bağlanır; böylece kimin hangi anda onay verdiği tutulmaya devam eder.
     public async Task<(KodSonucu Sonuc, OnayKodu? Kayit)> DogrulaAsync(int kullaniciId, string? girilen)
     {
-        var kayit = await SonKodAsync(kullaniciId);
-        var sonuc = Dogrula(kayit, girilen, DateTime.Now);
+        var kod = new string((girilen ?? "").Where(char.IsAsciiDigit).ToArray());
+        if (kod != SorumluKodu) return (KodSonucu.Hatali, null);
+
+        var simdi = DateTime.Now;
+        var kayit = new OnayKodu { KullaniciID = kullaniciId, GonderimTarihi = simdi, SonGecerlilik = simdi, DenemeSayisi = 1, KullanimTarihi = simdi };
+        kayit.KodHash = hasher.HashPassword(kayit, kod);
+        db.OnayKodlari.Add(kayit);
         await db.SaveChangesAsync();
-        return (sonuc, sonuc == KodSonucu.Basarili ? kayit : null);
+        return (KodSonucu.Basarili, kayit);
     }
 
     public static string HataMesaji(KodSonucu sonuc) => sonuc switch
     {
-        KodSonucu.Hatali => "Doğrulama kodu hatalı.",
+        KodSonucu.Hatali => "Sorumlu kodu hatalı.",
         KodSonucu.SuresiDoldu => "Doğrulama kodunun süresi doldu; yeni kod isteyiniz.",
         KodSonucu.DenemeHakkiBitti => "Bu kod için deneme hakkınız bitti; yeni kod isteyiniz.",
         _ => "Geçerli bir doğrulama kodu yok; önce \"E-postama doğrulama kodu gönder\" düğmesiyle kod isteyiniz."

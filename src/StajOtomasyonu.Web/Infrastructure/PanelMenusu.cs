@@ -47,6 +47,8 @@ public static class PanelMenusu
             new("Firma Uygunluk", "bi-buildings", "Firmalar"),
             new("Staj Değerlendirme", "bi-clipboard-check", "Degerlendirme"),
             new("İtirazlar", "bi-chat-left-text", "Itirazlar"),
+            new("İzin Talepleri", "bi-bandaid", "Izinler"),
+            new("SGK Giriş Listeleri", "bi-file-earmark-excel", "SgkListeleri"),
             new("Yıllara Göre Takip", "bi-bar-chart", "Takip"),
             Istatistik,
             Mezuniyet,

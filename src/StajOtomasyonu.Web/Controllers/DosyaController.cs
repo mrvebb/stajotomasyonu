@@ -68,6 +68,15 @@ public class DosyaController(StajDbContext db, DosyaServisi dosyalar) : Controll
         return DosyaGonder(b.CvDosyaYolu, "application/pdf", b.CvDosyaAdi ?? "ozgecmis.pdf", indir);
     }
 
+    // KPTO'nun komisyona gönderdiği SGK işe giriş listesi (Excel)
+    public async Task<IActionResult> SgkListesi(int id)
+    {
+        if (User.Rol() is not (Rol.Komisyon or Rol.Kpto or Rol.BolumBaskani)) return Forbid();
+        var l = await db.SgkListeleri.AsNoTracking().FirstOrDefaultAsync(x => x.SgkListesiID == id);
+        if (l is null) return NotFound();
+        return DosyaGonder(l.DosyaYolu, ExcelTablosu.IcerikTipi, l.DosyaAdi, indir: true);
+    }
+
     private IActionResult DosyaGonder(string goreliYol, string icerikTipi, string dosyaAdi, bool indir)
     {
         if (!dosyalar.VarMi(goreliYol))

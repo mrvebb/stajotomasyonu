@@ -27,6 +27,13 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "Staj Türü")]
     public StajTuru StajTuru { get; set; } = StajTuru.Zorunlu;
 
+    [Display(Name = "Devam zorunluluğu olan dersim kalmadı; stajımı dönem aralığından bağımsız, istediğim tarihlerde yapmak istiyorum.")]
+    public bool DevamZorunluDersYok { get; set; }
+
+    // Öğrenci 4. sınıfsa beyan kutusu gösterilir; işaretlenirse tarih seçimi dönem aralığıyla sınırlanmaz
+    public bool SerbestStajHakki { get; set; }
+    public string SerbestEnErken { get; set; } = "";
+
     // ---- Firma: listeden seçilir ya da yeni firma bilgisi girilir ----
     public bool YeniFirmaMi { get; set; }
 
