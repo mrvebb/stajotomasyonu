@@ -1,0 +1,34 @@
+@model TakipViewModel
+@{
+    ViewData["Title"] = "Başvurular";
+    var f = Model.Filtre;
+}
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">Tüm Staj Başvuruları (@Model.Basvurular.Count)</h2>
+        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
+    </div>
+    <div class="mb-3"><partial name="_TakipFiltresi" model="Model" /></div>
+    <div class="table-responsive">
+        <table class="table su-tablo">
+            <thead><tr><th>Öğrenci</th><th>Firma</th><th>Aşama</th><th>Tarihler</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var b in Model.Basvurular)
+                {
+                    <tr>
+                        <td><div class="fw-medium">@b.OgrenciAdSoyad</div><small class="text-secondary">@b.OgrenciNo</small></td>
+                        <td>@b.FirmaAdi<div><small class="text-secondary">@b.Donem</small></div></td>
+                        <td>@b.StajAsamasi.GorunenAd()</td>
+                        <td class="small text-nowrap">@b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                        <td><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-su" asp-action="Detay" asp-route-id="@b.BasvuruID">Aç</a></td>
+                    </tr>
+                }
+                @if (Model.Basvurular.Count == 0)
+                {
+                    <tr><td colspan="6" class="bos-durum">Filtreye uyan başvuru yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

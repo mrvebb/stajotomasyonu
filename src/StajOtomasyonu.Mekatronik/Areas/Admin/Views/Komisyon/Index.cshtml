@@ -1,0 +1,31 @@
+@model List<KomisyonUyesi>
+@{
+    ViewData["Title"] = "Komisyon Üyeleri";
+}
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">Bölüm Staj Komisyonu</h2>
+        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-person-plus me-1"></i> Yeni Üye</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table su-tablo">
+            <thead><tr><th>Üye</th><th>Görev</th><th>Verdiği Karar</th><th>Son Giriş</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td><div class="fw-medium">@u.Unvan @u.Kullanici.AdSoyad</div><small class="text-secondary">@u.Kullanici.Email</small></td>
+                        <td><span class="rozet @(u.Gorev == KomisyonGorevi.Baskan ? "rozet-mavi" : "rozet-gri")">@u.Gorev.GorunenAd()</span></td>
+                        <td>@u.Kararlar.Count</td>
+                        <td class="small">@(u.Kullanici.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td><span class="rozet @(u.Kullanici.AktifMi ? "rozet-yesil" : "rozet-gri")">@(u.Kullanici.AktifMi ? "Aktif" : "Pasif")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@u.UyeID" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <partial name="_HesapIslemleri" model="u.Kullanici" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

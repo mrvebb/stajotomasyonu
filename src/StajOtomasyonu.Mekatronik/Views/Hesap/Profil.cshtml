@@ -1,0 +1,72 @@
+@model ProfilViewModel
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Profilim";
+    var k = Model.Kullanici;
+}
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Hesap Bilgileri</h2>
+            <dl class="su-bilgi">
+                <dt>Ad Soyad</dt><dd>@k.AdSoyad</dd>
+                <dt>E-posta</dt><dd>@k.Email</dd>
+                <dt>Rol</dt><dd>@k.Rol.GorunenAd()</dd>
+                @if (k.Ogrenci is { } o)
+                {
+                    <dt>Öğrenci No</dt><dd>@o.OgrenciNo</dd>
+                    <dt>T.C. Kimlik No</dt><dd>@o.TCKN[..3]*****@o.TCKN[^3..]</dd>
+                    <dt>Sınıf</dt><dd>@o.Sinif. sınıf · @o.TamamlananYariyil yarıyıl tamamlandı</dd>
+                }
+                @if (k.KomisyonUyesi is { } u)
+                {
+                    <dt>Unvan</dt><dd>@u.Unvan</dd>
+                    <dt>Komisyon Görevi</dt><dd>@u.Gorev.GorunenAd()</dd>
+                }
+                @if (k.IsyeriSorumlusu is { } s)
+                {
+                    <dt>Firma</dt><dd>@s.Firma.FirmaAdi</dd>
+                    <dt>Unvan</dt><dd>@s.Unvan</dd>
+                    <dt>Mezuniyet</dt><dd>@s.MezuniyetBolumu.GorunenAd()</dd>
+                    <dt>Üniversite</dt><dd>@s.UniversiteOzeti</dd>
+                }
+                <dt>Son Giriş</dt><dd>@k.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm")</dd>
+            </dl>
+            <p class="small text-secondary mt-3 mb-0">Ad, e-posta veya öğrenci bilgilerinizde hata varsa staj komisyonu ile iletişime geçiniz.</p>
+
+            <hr />
+            <form asp-action="TelefonGuncelle" method="post" class="row g-2 align-items-end">
+                <div class="col-sm-8">
+                    <label class="form-label" for="telefon">Telefon</label>
+                    <input class="form-control" id="telefon" name="telefon" value="@Model.Telefon" maxlength="20" />
+                </div>
+                <div class="col-sm-4 d-grid"><button class="btn btn-su">Kaydet</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Şifre Değiştir</h2>
+            <form asp-action="SifreDegistir" method="post">
+                <div class="mb-3">
+                    <label asp-for="Sifre.MevcutSifre" class="form-label"></label>
+                    <input asp-for="Sifre.MevcutSifre" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Sifre.MevcutSifre" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Sifre.YeniSifre" class="form-label"></label>
+                    <input asp-for="Sifre.YeniSifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre.YeniSifre" class="text-danger small"></span>
+                    <div class="form-text">En az 8 karakter; en az bir harf ve bir rakam içermelidir.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Sifre.YeniSifreTekrar" class="form-label"></label>
+                    <input asp-for="Sifre.YeniSifreTekrar" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre.YeniSifreTekrar" class="text-danger small"></span>
+                </div>
+                <button class="btn btn-su-sari w-100">Şifreyi Değiştir</button>
+            </form>
+        </div>
+    </div>
+</div>

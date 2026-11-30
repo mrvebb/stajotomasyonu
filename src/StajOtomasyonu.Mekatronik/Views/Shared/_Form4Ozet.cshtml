@@ -1,0 +1,38 @@
+@model IsyeriDegerlendirmesi?
+@if (Model is null)
+{
+    <div class="bos-durum"><i class="bi bi-clipboard-data"></i>İşyeri sorumlusu henüz değerlendirme formunu (Form 4) doldurmadı.</div>
+}
+else
+{
+    var puanlar = new (string Ad, byte Puan)[]
+    {
+        ("Alan bilgisi ve motivasyonu", Model.IseIlgiVeIstek), ("Bilgilerini uygulama becerisi", Model.MeslekiBilgi),
+        ("İşi zamanında ve tam yapması", Model.CalismaHizi), ("Yeni teknolojilere uyum", Model.Sorumluluk),
+        ("Yapılan işi anlatabilme", Model.IletisimVeUyum), ("Kurum personeli ile uyumu", Model.DevamDuzeni),
+        ("Kurum kurallarına uygun davranışı", Model.KurumKurallarinaUyum)
+    };
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="rozet @(Model.GenelSonuc == IsyeriSonucu.Basarili ? "rozet-yesil" : "rozet-kirmizi")">Genel: @Model.GenelSonuc.GorunenAd()</span>
+        <span class="rozet @(Model.DevamYeterliMi ? "rozet-yesil" : "rozet-kirmizi")">Devam @(Model.DevamYeterliMi ? "yeterli" : "yetersiz")</span>
+        <span class="rozet rozet-mavi">Ortalama: @(puanlar.Average(p => p.Puan).ToString("0.0")) / 5</span>
+    </div>
+    <div class="row g-2 small">
+        @foreach (var p in puanlar)
+        {
+            <div class="col-sm-6 d-flex justify-content-between border-bottom py-1">
+                <span>@p.Ad</span>
+                <span class="text-warning">@for (var i = 1; i <= 5; i++) { <i class="bi @(i <= p.Puan ? "bi-star-fill" : "bi-star")"></i> }</span>
+            </div>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Gorus))
+    {
+        <p class="small mt-3 mb-0"><strong>Görüş:</strong> @Model.Gorus</p>
+    }
+    <div class="small text-secondary mt-2">@Model.DegerlendirmeTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+    @if (Model.Imza is { } imza)
+    {
+        <a class="small text-success d-inline-block mt-1" href="/EImza/Dogrula?kod=@imza.KisaKod" target="_blank"><i class="bi bi-patch-check-fill"></i> e-İmzalı · <code>@imza.KisaKod</code></a>
+    }
+}

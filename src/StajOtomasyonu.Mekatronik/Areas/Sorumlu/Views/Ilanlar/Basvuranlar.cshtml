@@ -1,0 +1,97 @@
+@using System.Text.Encodings.Web
+@model IlanBasvuranlarViewModel
+@{
+    ViewData["Title"] = "İlana Başvuranlar";
+    var ilan = Model.Ilan;
+}
+<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Index"><i class="bi bi-arrow-left"></i> İlanlarıma dön</a>
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">@ilan.Baslik</h2>
+    <div class="small text-secondary">
+        @ilan.Departman · Son başvuru @ilan.SonBasvuruTarihi.ToString("dd.MM.yyyy") ·
+        Kabul edilen <strong class="text-body">@Model.KabulSayisi / @ilan.Kontenjan</strong>
+        @if (Model.KontenjanDolu) { <span class="rozet rozet-mavi ms-1">Kontenjan doldu</span> }
+    </div>
+    <div class="alert alert-info small mt-3 mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Kabul ettiğiniz öğrenci, staj başvurusunu firmanız ve sizinle hazırlayıp staj komisyonuna gönderir.
+        Komisyon onayından sonra öğrenci <strong>Stajyerlerim</strong> listenize düşer.
+        @if (Model.KontenjanDolu) { <span>Kontenjan dolduğu için yeni kabul verilemez; daha fazla öğrenci almak için ilanı düzenleyip kontenjanı artırabilirsiniz.</span> }
+    </div>
+</div>
+
+<div class="su-kart">
+    <h2 class="su-kart-baslik kucuk">Başvuranlar (@Model.Basvurular.Count)</h2>
+    @if (Model.Basvurular.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-person-lines-fill"></i>Bu ilana henüz başvuru yapılmadı.</div>
+    }
+    else
+    {
+        <div class="d-grid gap-3">
+            @foreach (var b in Model.Basvurular)
+            {
+                var k = b.Ogrenci.Kullanici;
+                var rozet = b.Durum switch
+                {
+                    IlanBasvuruDurumu.KabulEdildi => "rozet-yesil",
+                    IlanBasvuruDurumu.Reddedildi => "rozet-kirmizi",
+                    _ => "rozet-sari"
+                };
+                <div class="su-ilan">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <h3 class="h6 fw-semibold mb-1">@k.AdSoyad</h3>
+                            <div class="small text-secondary">
+                                @b.Ogrenci.OgrenciNo · @b.Ogrenci.Sinif. sınıf · Başvuru: @b.BasvuruTarihi.ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                            <div class="small mt-1">
+                                <i class="bi bi-envelope"></i> <a href="mailto:@k.Email">@k.Email</a>
+                                @if (!string.IsNullOrEmpty(k.Telefon)) { <span class="ms-2"><i class="bi bi-telephone"></i> <a href="tel:@k.Telefon">@k.Telefon</a></span> }
+                            </div>
+                        </div>
+                        <span class="rozet @rozet text-nowrap">@b.Durum.GorunenAd()</span>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(b.Not))
+                    {
+                        <div class="su-ilan-metin small mt-2 p-2 bg-light rounded">@b.Not</div>
+                    }
+                    @if (b.CvDosyaYolu is not null)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary mt-2" asp-area="" asp-controller="Dosya" asp-action="IlanCv" asp-route-id="@b.IlanBasvuruID" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i> Özgeçmiş (CV)
+                        </a>
+                    }
+
+                    @if (b.Durum == IlanBasvuruDurumu.Bekliyor)
+                    {
+                        <div class="d-flex flex-wrap gap-2 align-items-start mt-3">
+                            <form asp-action="Kabul" asp-route-id="@b.IlanBasvuruID" method="post"
+                                  onsubmit="return confirm('@JavaScriptEncoder.Default.Encode(k.AdSoyad) kabul edilsin mi? Öğrenciye bildirim gönderilecek.')">
+                                <button class="btn btn-sm btn-success" disabled="@Model.KontenjanDolu"><i class="bi bi-check-lg"></i> Kabul et</button>
+                            </form>
+                            <form asp-action="Reddet" asp-route-id="@b.IlanBasvuruID" method="post" class="d-flex flex-wrap gap-2 flex-grow-1"
+                                  onsubmit="return confirm('@JavaScriptEncoder.Default.Encode(k.AdSoyad) başvurusu reddedilsin mi?')">
+                                <input name="neden" class="form-control form-control-sm" style="max-width: 360px" maxlength="500" placeholder="Ret nedeni (isteğe bağlı, öğrenciye iletilir)" />
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reddet</button>
+                            </form>
+                        </div>
+                    }
+                    else if (b.CevapTarihi is DateTime cevap)
+                    {
+                        <div class="small text-secondary mt-2">
+                            Karar: @cevap.ToString("dd.MM.yyyy HH:mm")@(b.CevaplayanSorumlu is null ? "" : $" · {b.CevaplayanSorumlu.Kullanici.AdSoyad}")
+                            @if (!string.IsNullOrEmpty(b.CevapNotu)) { <span>· Açıklama: @b.CevapNotu</span> }
+                        </div>
+                        @if (b.Durum == IlanBasvuruDurumu.KabulEdildi)
+                        {
+                            <partial name="_IlanStajDurumu" model="b" />
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

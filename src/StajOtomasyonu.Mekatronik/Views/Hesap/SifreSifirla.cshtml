@@ -1,0 +1,57 @@
+@model SifreSifirlaViewModel
+@{
+    ViewData["Title"] = "Şifre Sıfırlama";
+    ViewData["BaslikGizle"] = true;
+}
+<div class="su-giris">
+    <div class="su-kart">
+        <div class="su-ikon-kutu mx-auto mb-3"><i class="bi bi-shield-lock"></i></div>
+        <h1 class="h4 text-center fw-semibold mb-1">Yeni şifre belirleyin</h1>
+        <p class="text-center text-secondary small mb-4">
+            <strong class="text-body">@Model.Email</strong> adresine gelen kodu ve yeni şifrenizi giriniz.
+            Kod @((int)EpostaDogrulama.Gecerlilik.TotalMinutes) dakika geçerlidir.
+        </p>
+
+        @if (TempData["DemoKod"] is string demoKod)
+        {
+            <div class="alert alert-warning small">
+                <i class="bi bi-cone-striped me-1"></i> <strong>Demo modu:</strong> e-posta sunucusu tanımlı olmadığı için kod burada gösteriliyor:
+                <code class="fs-6 ms-1">@demoKod</code>
+                <div class="mt-1 text-secondary">E-postanın kendisi <code>App_Data/postakutusu</code> klasörüne .eml dosyası olarak kaydedildi.</div>
+            </div>
+        }
+
+        <form asp-action="SifreSifirla" method="post" novalidate>
+            <input type="hidden" asp-for="Email" />
+            <div class="mb-3">
+                <label asp-for="Kod" class="form-label"></label>
+                <input asp-for="Kod" class="form-control su-kod-girisi" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••" autofocus />
+                <span asp-validation-for="Kod" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniSifre" class="form-label"></label>
+                <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+                <div class="form-text">En az 8 karakter; en az bir harf ve bir rakam içermelidir.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                <input asp-for="YeniSifreTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="YeniSifreTekrar" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-su-sari w-100">Şifremi Değiştir</button>
+        </form>
+
+        <hr class="my-4" />
+        <form asp-action="SifremiUnuttum" method="post" class="text-center">
+            <input type="hidden" name="Email" value="@Model.Email" />
+            <p class="small text-secondary mb-2">Kod gelmedi mi? Gereksiz (spam) klasörünü de kontrol ediniz.</p>
+            <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i> Kodu tekrar gönder</button>
+        </form>
+        <p class="text-center small mt-3 mb-0"><a asp-action="Giris"><i class="bi bi-arrow-left me-1"></i>Giriş sayfasına dön</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

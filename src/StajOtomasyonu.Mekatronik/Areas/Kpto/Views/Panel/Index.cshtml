@@ -1,0 +1,208 @@
+@model KptoPanelViewModel
+@{
+    ViewData["Title"] = "Sigorta (SGK) İşlemleri";
+    var bugun = Model.Bugun;
+    string Rozet(SgkAciliyet a) => a switch { SgkAciliyet.Gecikti => "rozet-kirmizi", SgkAciliyet.Yaklasiyor => "rozet-sari", _ => "rozet-mavi" };
+    string Kalan(DateOnly son)
+    {
+        var g = son.DayNumber - bugun.DayNumber;
+        return g < 0 ? $"{-g} gün gecikti" : g == 0 ? "Son gün bugün" : $"{g} gün kaldı";
+    }
+    var gecikenGiris = Model.GirisBekleyen.Count(b => SgkKurallari.GirisSonGunu(b) < bugun);
+    var yapilabilirCikis = Model.CikisBekleyen.Count(b => SgkKurallari.CikisYapilabilirMi(b, bugun));
+}
+<div class="alert alert-info small">
+    <i class="bi bi-info-circle me-1"></i>
+    Staj komisyonunun onayladığı başvurular sigorta girişi için KPTO'ya gönderilir. Zorunlu stajda öğrencinin iş kazası ve meslek hastalığı sigortası üniversite tarafından yapılır. Bildirgeyi <strong>SGK E-Bildirge</strong> sisteminden
+    verdikten sonra tarihini ve (varsa) bildirge PDF'ini buraya işleyiniz; öğrenciye bildirim gider ve öğrencinin ayrıca belge yüklemesi gerekmez.
+    Öğrencinin gönderimden sonra yaptığı düzenlemeler ve hastalık/izin nedeniyle uzayan bitiş tarihleri satırlarda <strong>Düzenlendi</strong> / <strong>İzin</strong> etiketiyle gösterilir. Yurt dışı stajlar listelenmez.
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-4"><div class="su-istatistik py-2 @(gecikenGiris > 0 ? "vurgu" : null)"><div><div class="deger @(gecikenGiris > 0 ? "text-danger" : null)">@Model.GirisBekleyen.Count</div><div class="etiket">giriş bekleyen@(gecikenGiris > 0 ? $" ({gecikenGiris} gecikmiş)" : "")</div></div></div></div>
+    <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger">@yapilabilirCikis</div><div class="etiket">çıkışı yapılacak</div></div></div></div>
+    <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger">@(Model.CikisBekleyen.Count - yapilabilirCikis)</div><div class="etiket">stajı süren (sigortalı)</div></div></div></div>
+</div>
+
+@* ---------- Sigorta girişi yapılanların Excel listesiyle komisyona gönderilmesi ---------- *@
+<div class="su-kart mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="me-auto">
+            <h2 class="su-kart-baslik kucuk mb-1"><i class="bi bi-file-earmark-excel"></i> Komisyona SGK Giriş Listesi</h2>
+            <div class="small text-secondary">
+                @if (Model.KomisyonaGonderilmemis > 0)
+                {
+                    <span>Sigorta girişi yapılmış ve komisyona henüz gönderilmemiş <strong>@Model.KomisyonaGonderilmemis öğrenci</strong> var. Gönderdiğinizde bu öğrenciler Excel listesi olarak staj komisyonuna iletilir ve sonraki listede tekrar yer almaz.</span>
+                }
+                else
+                {
+                    <span>Sigorta girişi yapılan tüm öğrenciler komisyona gönderildi. Yeni giriş işlediğinizde buradan gönderebilirsiniz.</span>
+                }
+            </div>
+        </div>
+        @if (Model.KomisyonaGonderilmemis > 0)
+        {
+            <form asp-action="KomisyonaGonder" method="post">
+                <button class="btn btn-success" onclick="return confirm('@Model.KomisyonaGonderilmemis öğrencinin SGK giriş listesi Excel olarak staj komisyonuna gönderilecek. Emin misiniz?')">
+                    <i class="bi bi-send me-1"></i> Komisyona Excel Olarak Gönder (@Model.KomisyonaGonderilmemis)
+                </button>
+            </form>
+        }
+    </div>
+    @if (Model.GonderilenListeler.Count > 0)
+    {
+        <details class="small mt-2">
+            <summary class="text-primary">Gönderilen listeler (son @Model.GonderilenListeler.Count)</summary>
+            <ul class="mb-0 ps-3 mt-1">
+                @foreach (var l in Model.GonderilenListeler)
+                {
+                    <li>
+                        <a href="/Dosya/SgkListesi/@l.SgkListesiID"><i class="bi bi-download"></i> @l.DosyaAdi</a>
+                        <span class="text-secondary">· @l.KayitSayisi öğrenci · @l.GonderimTarihi.ToString("dd.MM.yyyy HH:mm") · @l.GonderenKullanici.AdSoyad</span>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+</div>
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav su-sekmeler">
+            <li class="nav-item"><a class="nav-link @(Model.Sekme == "giris" ? "active" : null)" asp-route-sekme="giris" asp-route-arama="@Model.Arama">İşe giriş yapılacak <span class="sayi">@Model.GirisBekleyen.Count</span></a></li>
+            <li class="nav-item"><a class="nav-link @(Model.Sekme == "cikis" ? "active" : null)" asp-route-sekme="cikis" asp-route-arama="@Model.Arama">Sigortalı / çıkış <span class="sayi">@Model.CikisBekleyen.Count</span></a></li>
+            <li class="nav-item"><a class="nav-link @(Model.Sekme == "tamamlanan" ? "active" : null)" asp-route-sekme="tamamlanan" asp-route-arama="@Model.Arama">Tamamlanan</a></li>
+        </ul>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="sekme" value="@Model.Sekme" />
+            <input class="form-control form-control-sm" name="arama" value="@Model.Arama" placeholder="Ad, numara veya T.C." />
+            <button class="btn btn-sm btn-su"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+
+    @if (Model.Sekme == "giris")
+    {
+        <p class="small text-secondary">Bildirge, öğrenci staja başlamadan önce verilmelidir. Başlangıcına @Model.HatirlatmaGun gün veya daha az kalanlar sarı, geçenler kırmızı gösterilir.</p>
+        <div class="table-responsive">
+            <table class="table su-tablo su-mobil-kart">
+                <thead><tr><th>Öğrenci</th><th>Staj</th><th>Başlangıç</th><th style="min-width:420px">SGK işe giriş</th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.GirisBekleyen)
+                    {
+                        var son = SgkKurallari.GirisSonGunu(b);
+                        <tr>
+                            <td data-etiket="Öğrenci">
+                                <div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div>
+                                <div class="small text-secondary">No: @b.Ogrenci.OgrenciNo · T.C.: <span class="font-monospace">@b.Ogrenci.TCKN</span></div>
+                                <div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div>
+                                <partial name="_Notlar" model="b" />
+                            </td>
+                            <td data-etiket="Staj"><div>@b.Firma.FirmaAdi</div><div class="small text-secondary">@b.StajAsamasi.GorunenAd() · @b.Firma.Sehir · @b.Durum.GorunenAd()</div></td>
+                            <td data-etiket="Başlangıç" class="text-nowrap">
+                                @b.BaslangicTarihi.ToString("dd.MM.yyyy")<div class="small text-secondary">bitiş @b.BitisTarihi.ToString("dd.MM.yyyy")</div>
+                                <span class="rozet @Rozet(SgkKurallari.Aciliyet(son, bugun, Model.HatirlatmaGun)) mt-1">@Kalan(son)</span>
+                            </td>
+                            <td data-etiket="SGK işe giriş" class="mobil-eylem">
+                                <form asp-action="Giris" asp-route-id="@b.BasvuruID" method="post" enctype="multipart/form-data" class="row g-2">
+                                    <div class="col-sm-5"><label class="form-label small mb-0" for="t-@b.BasvuruID">Sigorta başlangıcı</label><input id="t-@b.BasvuruID" type="date" name="tarih" class="form-control form-control-sm" value="@b.BaslangicTarihi.ToString("yyyy-MM-dd")" required /></div>
+                                    <div class="col-sm-7"><label class="form-label small mb-0" for="n-@b.BasvuruID">Belge no / barkod (isteğe bağlı)</label><input id="n-@b.BasvuruID" name="belgeNo" class="form-control form-control-sm" maxlength="50" /></div>
+                                    <div class="col-sm-8"><input type="file" name="dosya" class="form-control form-control-sm" accept=".pdf,application/pdf" aria-label="Bildirge PDF (isteğe bağlı)" /></div>
+                                    <div class="col-sm-4 d-grid"><button class="btn btn-sm btn-su-sari"><i class="bi bi-check2"></i> Giriş yapıldı</button></div>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.GirisBekleyen.Count == 0)
+                    {
+                        <tr><td colspan="4" class="bos-durum"><i class="bi bi-check2-circle"></i>SGK girişi bekleyen stajyer yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (Model.Sekme == "cikis")
+    {
+        <p class="small text-secondary">Staj bittiğinde veya iptal edildiğinde işten ayrılış bildirgesi verilir (süre: ayrılıştan sonra @Model.CikisSuresiGun gün). Stajı süren öğrencilerin çıkışı, bitiş günü gelince yapılabilir.</p>
+        <div class="table-responsive">
+            <table class="table su-tablo su-mobil-kart">
+                <thead><tr><th>Öğrenci</th><th>Staj</th><th>Sigorta</th><th style="min-width:300px">SGK işten ayrılış</th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.CikisBekleyen)
+                    {
+                        var ayrilis = SgkKurallari.OnerilenCikisTarihi(b);
+                        var yapilabilir = SgkKurallari.CikisYapilabilirMi(b, bugun);
+                        <tr class="@(yapilabilir ? null : "text-secondary")">
+                            <td data-etiket="Öğrenci">
+                                <div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div>
+                                <div class="small text-secondary">No: @b.Ogrenci.OgrenciNo · T.C.: <span class="font-monospace">@b.Ogrenci.TCKN</span></div>
+                                <div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div>
+                                <partial name="_Notlar" model="b" />
+                            </td>
+                            <td data-etiket="Staj"><div>@b.Firma.FirmaAdi</div><div class="small"><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></div></td>
+                            <td data-etiket="Sigorta" class="text-nowrap small">
+                                Başlangıç @b.SgkGirisTarihi?.ToString("dd.MM.yyyy")
+                                <div>Ayrılış @ayrilis.ToString("dd.MM.yyyy")@(b.Durum == BasvuruDurumu.IptalEdildi ? " (iptal)" : "")</div>
+                                @if (yapilabilir)
+                                {
+                                    var son = SgkKurallari.CikisSonGunu(b, Model.CikisSuresiGun);
+                                    <span class="rozet @Rozet(SgkKurallari.Aciliyet(son, bugun, 3)) mt-1">@Kalan(son)</span>
+                                }
+                            </td>
+                            <td data-etiket="SGK işten ayrılış" class="mobil-eylem">
+                                @if (yapilabilir)
+                                {
+                                    <form asp-action="Cikis" asp-route-id="@b.BasvuruID" method="post" class="row g-2 align-items-end">
+                                        <div class="col-sm-7"><label class="form-label small mb-0" for="c-@b.BasvuruID">Ayrılış tarihi</label><input id="c-@b.BasvuruID" type="date" name="tarih" class="form-control form-control-sm" value="@ayrilis.ToString("yyyy-MM-dd")" required /></div>
+                                        <div class="col-sm-5 d-grid"><button class="btn btn-sm btn-su-sari"><i class="bi bi-check2"></i> Çıkış yapıldı</button></div>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small">Staj sürüyor · @Kalan(ayrilis).Replace("kaldı", "sonra bitiyor")</span>
+                                }
+                                <form asp-action="GeriAl" asp-route-id="@b.BasvuruID" method="post" class="mt-1" onsubmit="return confirm('SGK giriş kaydı geri alınsın mı?')">
+                                    <input type="hidden" name="islem" value="giris" />
+                                    <button class="btn btn-link btn-sm p-0 text-secondary">Giriş kaydını geri al</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.CikisBekleyen.Count == 0)
+                    {
+                        <tr><td colspan="4" class="bos-durum"><i class="bi bi-check2-circle"></i>Sigortalı stajyer yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo su-mobil-kart">
+                <thead><tr><th>Öğrenci</th><th>Staj</th><th>Sigorta başlangıç</th><th>Ayrılış</th><th>Belge no</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.Tamamlanan)
+                    {
+                        <tr>
+                            <td data-etiket="Öğrenci"><div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div><div class="small text-secondary">@b.Ogrenci.OgrenciNo</div><div class="mt-1"><partial name="_SigortaBeyani" model="b.SigortaBeyani" /></div></td>
+                            <td data-etiket="Staj">@b.Firma.FirmaAdi<div class="small text-secondary">@b.StajAsamasi.GorunenAd() · @b.Donem.AkademikYil</div></td>
+                            <td data-etiket="Başlangıç" class="mobil-satir">@b.SgkGirisTarihi?.ToString("dd.MM.yyyy")</td>
+                            <td data-etiket="Ayrılış" class="mobil-satir">@b.SgkCikisTarihi?.ToString("dd.MM.yyyy")</td>
+                            <td data-etiket="Belge no" class="mobil-satir mobil-gizle-bos">@b.SgkBelgeNo</td>
+                            <td class="text-end">
+                                <form asp-action="GeriAl" asp-route-id="@b.BasvuruID" method="post" onsubmit="return confirm('Çıkış kaydı geri alınsın mı?')">
+                                    <input type="hidden" name="islem" value="cikis" />
+                                    <button class="btn btn-link btn-sm p-0 text-secondary">Çıkışı geri al</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Tamamlanan.Count == 0)
+                    {
+                        <tr><td colspan="6" class="bos-durum">Henüz tamamlanan kayıt yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,8 @@
+@model int
+<a class="su-zil" asp-area="" asp-controller="Hesap" asp-action="Bildirimler" title="Bildirimler" aria-label="Bildirimler">
+    <i class="bi bi-bell"></i>
+    @if (Model > 0)
+    {
+        <span class="rozet-sayi">@(Model > 99 ? "99+" : Model)</span>
+    }
+</a>

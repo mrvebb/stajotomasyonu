@@ -1,0 +1,50 @@
+@model List<StajOtomasyonu.Web.Areas.KomisyonPaneli.Controllers.FirmaSatiri>
+@{
+    ViewData["Title"] = "Firma Uygunluk";
+    var secili = (FirmaOnayDurumu?)ViewBag.Durum;
+    var sayilar = (Dictionary<FirmaOnayDurumu, int>)ViewBag.Sayilar;
+}
+<ul class="nav su-sekmeler mb-3">
+    @foreach (var d in Enum.GetValues<FirmaOnayDurumu>())
+    {
+        <li class="nav-item"><a class="nav-link @(secili == d ? "active" : null)" asp-route-durum="@d">@d.GorunenAd() <span class="sayi">@sayilar.GetValueOrDefault(d)</span></a></li>
+    }
+    <li class="nav-item"><a class="nav-link @(secili is null ? "active" : null)" asp-route-durum="tumu">Tümü</a></li>
+</ul>
+
+<div class="su-kart">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+        <h2 class="su-kart-baslik kucuk">Staj Yerleri</h2>
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="durum" value="@(secili?.ToString() ?? "tumu")" />
+            <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Firma veya şehir ara" />
+            <button class="btn btn-sm btn-su"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-buildings"></i>Bu listede firma yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Firma</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td class="fw-medium">@f.FirmaAdi</td>
+                            <td>@f.FaaliyetAlani.GorunenAd()</td>
+                            <td>@f.Sehir</td>
+                            <td>@f.SorumluSayisi</td>
+                            <td>@f.StajSayisi</td>
+                            <td><span class="rozet @(f.OnayDurumu == FirmaOnayDurumu.Uygun ? "rozet-yesil" : f.OnayDurumu == FirmaOnayDurumu.UygunDegil ? "rozet-kirmizi" : "rozet-sari")">@f.OnayDurumu.GorunenAd()</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-su" asp-action="Detay" asp-route-id="@f.FirmaID">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -18,7 +18,7 @@ public class FakulteController(IConfiguration config) : Controller
         new(BilgisayarKodu, "Bilgisayar Mühendisliği", "bi-pc-display", "Staj başvurusu, staj defteri, değerlendirme ve sonuç işlemleri."),
         new("elektrik-elektronik", "Elektrik-Elektronik Mühendisliği", "bi-lightning-charge", "Staj başvurusu, staj defteri, değerlendirme ve sonuç işlemleri.", "http://localhost:5027/"),
         new("makine", "Makine Mühendisliği", "bi-gear-wide-connected", "Üretim ve organizasyon stajı başvurusu, staj defteri, değerlendirme ve sonuç işlemleri.", "http://localhost:5028/"),
-        new("mekatronik", "Mekatronik Mühendisliği", "bi-robot", "Bölüm staj işlemleri."),
+        new("mekatronik", "Mekatronik Mühendisliği", "bi-robot", "Staj başvurusu, staj defteri, değerlendirme ve sonuç işlemleri.", "http://localhost:5029/"),
     ];
 
     // Bölüm bağlantısının adresi (sol menü ve kartlarda kullanılır)

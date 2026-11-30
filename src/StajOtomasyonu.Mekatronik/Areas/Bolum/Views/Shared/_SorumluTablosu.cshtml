@@ -1,0 +1,35 @@
+@model List<SorumluRaporSatiri>
+@* İşyeri sorumluları raporu ve firma detayında ortak tablo *@
+@{
+    string Sayi(double? d) => d is double x ? x.ToString("0.0") : "—";
+}
+<div class="table-responsive">
+    <table class="table su-tablo su-mobil-kart">
+        <thead><tr><th>Sorumlu</th><th>Firma</th><th class="text-center">Stajyer</th><th>Defter Onayları</th><th class="text-center">Ort. Onay Süresi</th><th class="text-center">Form 4</th><th style="min-width:200px">Stajyerlerin Başarısı</th></tr></thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td data-etiket="Sorumlu">
+                        <div class="fw-medium">@s.AdSoyad @if (!s.Aktif) { <span class="rozet rozet-gri">Pasif</span> }</div>
+                        <small class="text-secondary">@(s.Unvan ?? "—") · @s.Bolum.GorunenAd() · @s.Universite</small>
+                    </td>
+                    <td data-etiket="Firma" class="mobil-satir"><a asp-controller="Firmalar" asp-action="Detay" asp-route-id="@s.FirmaID">@s.FirmaAdi</a></td>
+                    <td data-etiket="Stajyer" class="mobil-satir text-md-center fw-semibold">@s.StajyerSayisi</td>
+                    <td data-etiket="Defter" class="mobil-satir small">
+                        <span class="text-success">@s.OnaylananGun onaylı</span>
+                        @if (s.BekleyenGun > 0) { <span> · <span class="text-primary">@s.BekleyenGun bekliyor</span></span> }
+                        @if (s.DuzeltmeGun > 0) { <span> · <span class="text-warning">@s.DuzeltmeGun düzeltme</span></span> }
+                    </td>
+                    <td data-etiket="Onay süresi" class="mobil-satir text-md-center small">@(s.OrtalamaOnayGun is double g ? $"{g:0.0} gün" : "—")</td>
+                    <td data-etiket="Form 4" class="mobil-satir text-md-center small">@s.Form4Sayisi form · @Sayi(s.OrtalamaPuan)</td>
+                    <td data-etiket="Başarı"><partial name="_BasariCubugu" model="s.Basari" /></td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="bos-durum">İşyeri sorumlusu yok.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

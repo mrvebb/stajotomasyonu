@@ -1,0 +1,37 @@
+@model BasvuruDurumu
+@{
+    // Staj Akış Diyagramı'nın sistemdeki adımları
+    var adimlar = new[] { "Taslak", "Komisyon İncelemesi", "KPTO'ya Gönderildi", "Staj", "Rapor Teslimi", "Değerlendirme", "Sonuç" };
+    var (aktif, uyari, hata) = Model switch
+    {
+        BasvuruDurumu.Taslak => (0, false, false),
+        BasvuruDurumu.Gonderildi => (1, false, false),
+        BasvuruDurumu.EvrakEksik => (1, true, false),
+        BasvuruDurumu.Reddedildi => (1, false, true),
+        BasvuruDurumu.KomisyonOnayladi => (2, false, false),
+        BasvuruDurumu.DevamEdiyor => (3, false, false),
+        BasvuruDurumu.RaporTeslimEdildi => (4, false, false),
+        BasvuruDurumu.DuzeltmeIstendi => (4, true, false),
+        BasvuruDurumu.Degerlendirmede => (5, false, false),
+        BasvuruDurumu.Basarili => (7, false, false),
+        BasvuruDurumu.Basarisiz => (6, false, true),
+        _ => (-1, false, false)
+    };
+}
+@if (Model == BasvuruDurumu.IptalEdildi)
+{
+    <div class="alert alert-secondary mb-0"><i class="bi bi-x-circle me-1"></i> Bu staj başvurusu iptal edilmiştir.</div>
+}
+else
+{
+    <ol class="su-akis">
+        @for (var i = 0; i < adimlar.Length; i++)
+        {
+            var sinif = i < aktif ? "tamam" : i == aktif ? (hata ? "hata" : uyari ? "uyari" : "simdi") : "";
+            <li class="@sinif">
+                <span class="nokta">@if (i < aktif) { <i class="bi bi-check-lg"></i> } else { @(i + 1) }</span>
+                <span class="etiket">@adimlar[i]</span>
+            </li>
+        }
+    </ol>
+}

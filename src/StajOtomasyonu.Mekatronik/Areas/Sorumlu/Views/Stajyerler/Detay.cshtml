@@ -1,0 +1,37 @@
+@model StajBasvurusu
+@{
+    ViewData["Title"] = $"Stajyer · {Model.Ogrenci.Kullanici.AdSoyad}";
+    var bekleyen = Model.DefterGunleri.Count(g => g.SorumluOnayi == GunOnayDurumu.Bekliyor);
+}
+<div class="su-kart mb-4"><partial name="_DurumAkisi" model="Model.Durum" /></div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><partial name="_BasvuruOzet" model="Model" /></div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">İşlemler</h2>
+            <div class="d-grid gap-2">
+                <a class="btn @(bekleyen > 0 ? "btn-su-sari" : "btn-outline-primary")" asp-controller="Defter" asp-action="Index" asp-route-basvuruId="@Model.BasvuruID">
+                    <i class="bi bi-journal-check me-1"></i> Defter Onayları @(bekleyen > 0 ? $"({bekleyen} bekliyor)" : "")
+                </a>
+                <a class="btn btn-outline-primary" asp-controller="Degerlendirme" asp-action="Form" asp-route-id="@Model.BasvuruID">
+                    <i class="bi bi-clipboard-data me-1"></i> Değerlendirme Formu (Form 4) @(Model.IsyeriDegerlendirmesi is null ? "" : "✓")
+                </a>
+                <a class="btn btn-outline-secondary" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@Model.BasvuruID" target="_blank">
+                    <i class="bi bi-printer me-1"></i> Rapor Çıktısı (imza/kaşe)
+                </a>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">Defter günlerini onaylamanız, Form 3 (Staj Devam Formu) yerine geçer. Yazdırılan rapor sayfalarının ıslak imza ve kaşe ile onaylanması gerekir.</p>
+        </div>
+    </div>
+</div>
+
+<div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk">Staj Defteri</h2>
+    <partial name="_DefterGunleri" model="new DefterListesiModel(Model)" />
+</div>
+
+<div class="su-kart">
+    <h2 class="su-kart-baslik kucuk">Evraklar</h2>
+    <partial name="_EvrakListesi" model="new EvrakListesiModel(Model)" />
+</div>

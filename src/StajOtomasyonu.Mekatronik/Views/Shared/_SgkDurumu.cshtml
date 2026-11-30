@@ -1,0 +1,45 @@
+@model StajBasvurusu
+@* SGK işe giriş / işten ayrılış durumu (salt okunur). İşlemi KPTO yapar. *@
+@{
+    var gerekli = SgkKurallari.SgkGerekliMi(Model);
+    var bekleniyor = SgkKurallari.GirisBekliyorMu(Model);
+}
+@if (gerekli && (Model.SgkGirisTarihi is not null || bekleniyor))
+{
+    <div class="su-kart mb-4">
+        <h2 class="su-kart-baslik kucuk"><i class="bi bi-shield-check"></i> SGK (Sigorta)</h2>
+        <dl class="su-bilgi">
+            <dt>İşe giriş</dt>
+            <dd>
+                @if (Model.SgkGirisTarihi is DateOnly giris)
+                {
+                    <span class="rozet rozet-yesil"><i class="bi bi-check-lg"></i> @giris.ToString("dd.MM.yyyy")</span>
+                    <span class="small text-secondary ms-1">işlendi: @Model.SgkGirisKayitTarihi?.ToString("dd.MM.yyyy HH:mm")</span>
+                }
+                else
+                {
+                    <span class="rozet rozet-sari">KPTO'ya gönderildi, giriş bekleniyor</span>
+                    <span class="small text-secondary ms-1">staj başlangıcı @Model.BaslangicTarihi.ToString("dd.MM.yyyy")</span>
+                }
+            </dd>
+            @if (!string.IsNullOrEmpty(Model.SgkBelgeNo))
+            {
+                <dt>Belge no</dt><dd><code>@Model.SgkBelgeNo</code> · <a href="https://www.turkiye.gov.tr/belge-dogrulama" target="_blank" rel="noopener">e-Devlet'te doğrula</a></dd>
+            }
+            @if (Model.SgkGirisTarihi is not null)
+            {
+                <dt>İşten ayrılış</dt>
+                <dd>
+                    @if (Model.SgkCikisTarihi is DateOnly cikis)
+                    {
+                        <span class="rozet rozet-yesil"><i class="bi bi-check-lg"></i> @cikis.ToString("dd.MM.yyyy")</span>
+                    }
+                    else
+                    {
+                        <span class="rozet rozet-mavi">Sigortalı · ayrılış @SgkKurallari.OnerilenCikisTarihi(Model).ToString("dd.MM.yyyy")</span>
+                    }
+                </dd>
+            }
+        </dl>
+    </div>
+}

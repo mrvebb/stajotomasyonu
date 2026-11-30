@@ -1,0 +1,280 @@
+@model BasvuruDetayViewModel
+@{
+    var b = Model.Basvuru;
+    ViewData["Title"] = $"{b.StajAsamasi.GorunenAd()} Başvurusu";
+    var duzenlenebilir = Durumlar.Duzenlenebilir.Contains(b.Durum);
+    var sonKarar = b.Kararlar.OrderByDescending(k => k.KararTarihi).FirstOrDefault();
+}
+
+<div class="su-kart mb-4">
+    <partial name="_DurumAkisi" model="b.Durum" />
+</div>
+
+@* ---------- Duruma göre bilgilendirme ve yapılacaklar ---------- *@
+@if (b.Durum == BasvuruDurumu.EvrakEksik && sonKarar is not null)
+{
+    <div class="alert alert-warning"><strong>Komisyon eksik evrak bildirdi:</strong> @sonKarar.Gerekce<br />Eksikleri tamamlayıp başvuruyu yeniden gönderiniz.</div>
+}
+@if (b.Durum == BasvuruDurumu.Reddedildi && sonKarar is not null)
+{
+    <div class="alert alert-danger"><strong>Başvurunuz reddedildi:</strong> @sonKarar.Gerekce</div>
+}
+@if (b.Durum == BasvuruDurumu.DuzeltmeIstendi && sonKarar is not null)
+{
+    <div class="alert alert-warning"><strong>Komisyon raporunuzda düzeltme istedi:</strong> @sonKarar.Gerekce
+        @if (sonKarar.DuzeltmeSonTarihi is DateOnly son) { <br /><strong>Son tarih: @son.ToString("dd.MM.yyyy")</strong> }
+    </div>
+}
+@if (b.Durum == BasvuruDurumu.Degerlendirmede && b.MulakatTarihi is DateTime mulakat)
+{
+    <div class="alert alert-info"><i class="bi bi-calendar-event me-1"></i> <strong>Mülakat:</strong> @mulakat.ToString("dd MMMM yyyy dddd, HH:mm") · @b.MulakatYeri</div>
+}
+
+<partial name="_SgkDurumu" model="b" />
+<partial name="_BasvuruGecmisi" model="b" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <partial name="_BasvuruOzet" model="b" />
+    </div>
+    <div class="col-lg-5">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Yapılacaklar</h2>
+
+            @if (duzenlenebilir)
+            {
+                <ul class="su-kontrol mb-3">
+                    @if (Model.GonderimEksikleri.Count == 0)
+                    {
+                        <li><i class="bi bi-check-circle-fill text-success"></i> Başvurunuz komisyona gönderilmeye hazır.</li>
+                    }
+                    @foreach (var e in Model.GonderimEksikleri)
+                    {
+                        <li><i class="bi bi-exclamation-circle text-danger"></i> @e</li>
+                    }
+                </ul>
+                <div class="d-grid gap-2">
+                    <form asp-action="Gonder" asp-route-id="@b.BasvuruID" method="post" class="d-grid">
+                        <button class="btn btn-su-sari" @(Model.GonderimEksikleri.Count > 0 ? "disabled" : null)><i class="bi bi-send me-1"></i> Komisyona Gönder</button>
+                    </form>
+                    <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@b.BasvuruID"><i class="bi bi-pencil me-1"></i> Bilgileri Düzenle</a>
+                    @if (b.Durum == BasvuruDurumu.Taslak)
+                    {
+                        <form asp-action="Sil" asp-route-id="@b.BasvuruID" method="post" class="d-grid" onsubmit="return confirm('Taslak başvuru ve yüklenen evraklar silinsin mi?')">
+                            <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Taslağı Sil</button>
+                        </form>
+                    }
+                </div>
+                <p class="small text-secondary mt-3 mb-0">Form 2'nin ıslak imzalı 2 asıl nüshasını ayrıca staj komisyonuna teslim etmeniz gerekir.</p>
+            }
+            else if (b.Durum == BasvuruDurumu.Gonderildi)
+            {
+                <p><i class="bi bi-hourglass-split text-primary me-1"></i> Başvurunuz staj komisyonu tarafından inceleniyor. Karar verildiğinde bildirim alacaksınız.</p>
+                <a class="btn btn-outline-primary w-100" asp-action="Duzenle" asp-route-id="@b.BasvuruID"><i class="bi bi-pencil me-1"></i> Başvuruyu Düzenle</a>
+                <p class="small text-secondary mt-2 mb-0">Tarih, departman, sorumlu gibi bilgileri değiştirebilirsiniz; her değişiklik kaydedilir ve komisyona bildirilir.</p>
+            }
+            else if (b.Durum == BasvuruDurumu.KomisyonOnayladi)
+            {
+                <p>Staj yeriniz komisyon tarafından onaylandı ve başvurunuz sigorta girişi için <strong>KPTO'ya gönderildi</strong>. Staja başladığınız ilk gün:</p>
+                <ul class="su-kontrol mb-3">
+                    <li><i class="bi bi-1-circle text-primary"></i> Form 3, Form 4 ve onaylı Form 2'yi işyerine teslim edin.</li>
+                    <li><i class="bi bi-2-circle text-primary"></i> @(b.Firma.YurtDisiMi ? "Yurt dışı stajda SGK girişi yapılmaz." : b.SgkGirisTarihi is DateOnly sgk ? $"SGK işe girişiniz KPTO tarafından {sgk:dd.MM.yyyy} tarihiyle yapıldı." : "Başvurunuz KPTO'ya gönderildi; SGK işe girişinizi KPTO yapar, yapıldığında bildirim alırsınız.")</li>
+                    <li><i class="bi bi-3-circle text-primary"></i> "Stajı Başlat" ile staj defterinizi açın.</li>
+                </ul>
+                @if (Model.BaslatmaEngeli is not null)
+                {
+                    <div class="alert alert-light small border">@Model.BaslatmaEngeli</div>
+                }
+                <form asp-action="Baslat" asp-route-id="@b.BasvuruID" method="post" class="d-grid">
+                    <button class="btn btn-su-sari" @(Model.StajBaslatilabilir ? null : "disabled")><i class="bi bi-play-circle me-1"></i> Stajı Başlat</button>
+                </form>
+                <a class="btn btn-outline-primary w-100 mt-2" asp-action="Duzenle" asp-route-id="@b.BasvuruID"><i class="bi bi-pencil me-1"></i> Başvuruyu Düzenle</a>
+                <p class="small text-secondary mt-2 mb-0">Staj başlamadan önce bilgilerinizi değiştirebilirsiniz; değişiklikler komisyona ve KPTO'ya "düzenlendi" olarak gösterilir.</p>
+            }
+            else if (b.Durum is BasvuruDurumu.DevamEdiyor or BasvuruDurumu.DuzeltmeIstendi)
+            {
+                @if (b.Durum == BasvuruDurumu.DevamEdiyor)
+                {
+                    <div class="d-flex justify-content-between small mb-1"><span>Staj defteri</span><span>@Model.DoldurulanGun / @b.DefterGunSayisi gün · @Model.OnaylananGun onaylı</span></div>
+                    <div class="su-ilerleme mb-3"><div style="width:@(Math.Min(100, Model.DoldurulanGun * 100 / Math.Max(1, b.DefterGunSayisi)))%"></div></div>
+                    <a class="btn btn-su w-100 mb-3" asp-controller="Defter" asp-action="Index" asp-route-basvuruId="@b.BasvuruID"><i class="bi bi-journal-text me-1"></i> Staj Defterini Aç</a>
+                }
+                <div class="fw-semibold small mb-1">Rapor teslimi için:</div>
+                <ul class="su-kontrol mb-3">
+                    @if (Model.RaporEksikleri.Count == 0)
+                    {
+                        <li><i class="bi bi-check-circle-fill text-success"></i> Raporunuz teslime hazır.</li>
+                    }
+                    @foreach (var e in Model.RaporEksikleri)
+                    {
+                        <li><i class="bi bi-exclamation-circle text-danger"></i> @e</li>
+                    }
+                </ul>
+                <a class="btn btn-outline-primary w-100 mb-2" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank"><i class="bi bi-printer me-1"></i> Rapor Çıktısı Al (imza/kaşe için)</a>
+                <form asp-action="RaporTeslim" asp-route-id="@b.BasvuruID" method="post" class="d-grid">
+                    <button class="btn btn-su-sari" @(Model.RaporEksikleri.Count > 0 ? "disabled" : null)><i class="bi bi-send-check me-1"></i> Raporu Teslim Et</button>
+                </form>
+            }
+            else if (b.Durum is BasvuruDurumu.RaporTeslimEdildi or BasvuruDurumu.Degerlendirmede)
+            {
+                <p class="mb-0"><i class="bi bi-clipboard-check text-primary me-1"></i> Raporunuz komisyon tarafından değerlendiriliyor.
+                    @if (b.MulakatTarihi is null) { <span>Mülakat tarihi belirlendiğinde bildirim alacaksınız.</span> }</p>
+            }
+            else if (Durumlar.Sonuclanmis.Contains(b.Durum))
+            {
+                <p>Stajınız <strong>@b.Durum.GorunenAd()</strong> olarak değerlendirildi. Kabul edilen gün: <strong>@(b.KabulEdilenGunSayisi ?? 0)</strong></p>
+                <a class="btn btn-su w-100" asp-controller="Sonuclar" asp-action="Index">Sonuçlarım</a>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">Bu başvuru için yapılacak işlem yok.</p>
+            }
+
+            @if (Durumlar.DefterliDurumlar.Contains(b.Durum) && b.Durum != BasvuruDurumu.DevamEdiyor)
+            {
+                <a class="btn btn-outline-secondary w-100 mt-2" asp-controller="Defter" asp-action="Index" asp-route-basvuruId="@b.BasvuruID"><i class="bi bi-journal me-1"></i> Staj Defterini Görüntüle</a>
+            }
+        </div>
+    </div>
+</div>
+
+@* ---------- Evraklar ---------- *@
+<div class="su-kart mb-4" id="evraklar">
+    <h2 class="su-kart-baslik kucuk">Evraklar</h2>
+    @if (Model.YuklenebilirTipler.Count > 0)
+    {
+        <form asp-action="EvrakYukle" asp-route-id="@b.BasvuruID" method="post" enctype="multipart/form-data" class="row g-2 align-items-end mb-4 p-3 rounded-3" style="background:var(--su-zemin)">
+            <div class="col-md-5">
+                <label class="form-label small" for="evrakTipiId">Evrak türü</label>
+                <select class="form-select" name="evrakTipiId" id="evrakTipiId" required>
+                    @foreach (var t in Model.YuklenebilirTipler)
+                    {
+                        var zorunlu = BasvuruKurallari.GonderimEvraklari(b).Contains(t.Kod) || (t.Kod == EvrakKodlari.Sgk && !b.Firma.YurtDisiMi) || t.Kod == EvrakKodlari.Rapor;
+                        <option value="@t.EvrakTipiID" title="@t.Aciklama">@t.Ad @(zorunlu ? "*" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small" for="dosya">Dosya (@string.Join(", ", Model.Ayar.Uzantilar), en fazla @Model.Ayar.MaxDosyaMB MB)</label>
+                <input type="file" class="form-control" name="dosya" id="dosya" accept="@string.Join(",", Model.Ayar.Uzantilar)" required />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-su"><i class="bi bi-upload me-1"></i> Yükle</button>
+            </div>
+            <div class="col-12 small text-secondary">* işaretli evraklar zorunludur. Aynı türden yeni dosya yüklerseniz eskisinin yerine geçer.
+                @if (Model.YuklenebilirTipler.Any(t => t.Kod == EvrakKodlari.Dekont))
+                {
+                    <span>Staj ücreti aldığınızı belirttiğiniz için her ödemenin <strong>banka dekontunu</strong> "Staj Ücreti Dekontu" olarak ayrı ayrı yükleyiniz; dekontlar KPTO'ya iletilir.</span>
+                }
+            </div>
+        </form>
+    }
+    <partial name="_EvrakListesi" model="new EvrakListesiModel(b, OgrenciSilebilir: true, SilinebilirTipIdleri: Model.YuklenebilirTipler.Select(t => t.EvrakTipiID).ToList())" />
+</div>
+
+@* ---------- Staj ücreti: ücret alan öğrenci dekont yükler, KPTO'ya bildirilir ---------- *@
+@if (Durumlar.UcretBeyanEdilebilir.Contains(b.Durum) || b.UcretAliyorMu is not null)
+{
+    var dekontlar = b.Evraklar.Where(e => e.EvrakTipi.Kod == EvrakKodlari.Dekont).ToList();
+    var degistirilebilir = Durumlar.UcretBeyanEdilebilir.Contains(b.Durum);
+    <div class="su-kart mb-4" id="ucret">
+        <h2 class="su-kart-baslik kucuk"><i class="bi bi-cash-coin"></i> Staj Ücreti</h2>
+        @if (b.UcretAliyorMu is null)
+        {
+            <p class="small">İşyerinden staj ücreti (stajyer ödemesi) alıyor musunuz? Ücret alıyorsanız her ödemenin banka dekontunu yüklemeniz ve bunun KPTO'ya bildirilmesi gerekir. Rapor teslimi için bu soruyu yanıtlamanız zorunludur.</p>
+        }
+        else if (b.UcretAliyorMu == true)
+        {
+            <p class="small mb-2">
+                <span class="rozet rozet-mavi"><i class="bi bi-check-lg"></i> Staj ücreti alıyorum</span>
+                <span class="text-secondary ms-1">@b.UcretBeyanTarihi?.ToString("dd.MM.yyyy") · KPTO'ya bildirildi</span>
+            </p>
+            <p class="small">
+                Her ödemenin banka dekontunu yukarıdaki <strong>Evraklar</strong> bölümünden "Staj Ücreti Dekontu" olarak yükleyiniz@(b.Durum == BasvuruDurumu.KomisyonOnayladi ? " (staj başladıktan sonra)" : "").
+                Yüklenen her dekont KPTO'ya iletilir.
+                @if (dekontlar.Count == 0) { <strong class="text-danger">Henüz dekont yüklemediniz.</strong> }
+                else { <span>Yüklenen dekont: <strong>@dekontlar.Count</strong> (@dekontlar.Count(e => e.Durum == EvrakDurumu.Onaylandi) KPTO onaylı@(dekontlar.Any(e => e.Durum == EvrakDurumu.Reddedildi) ? $", {dekontlar.Count(e => e.Durum == EvrakDurumu.Reddedildi)} reddedildi" : "")).</span> }
+            </p>
+        }
+        else
+        {
+            <p class="small"><span class="rozet rozet-gri">Staj ücreti almıyorum</span> <span class="text-secondary ms-1">@b.UcretBeyanTarihi?.ToString("dd.MM.yyyy") · dekont gerekmez</span></p>
+        }
+        @if (degistirilebilir)
+        {
+            <form asp-action="UcretBeyani" asp-route-id="@b.BasvuruID" method="post" class="d-flex flex-wrap gap-2">
+                <button name="aliyor" value="true" class="btn btn-sm @(b.UcretAliyorMu == true ? "btn-su" : "btn-outline-primary")"><i class="bi bi-cash-coin me-1"></i> Staj ücreti alıyorum</button>
+                <button name="aliyor" value="false" class="btn btn-sm @(b.UcretAliyorMu == false ? "btn-secondary" : "btn-outline-secondary")">Staj ücreti almıyorum</button>
+            </form>
+        }
+    </div>
+}
+
+@* ---------- Hastalık / mazeret izni: izinli günler stajın sonuna eklenir ---------- *@
+@if (Model.IzinEklenebilir)
+{
+    <div class="su-kart mb-4" id="izin">
+        <h2 class="su-kart-baslik kucuk"><i class="bi bi-bandaid"></i> Hastalık / İzin Talebi</h2>
+        <p class="small text-secondary">
+            Staj sırasında hastalık veya mazeret nedeniyle gidemediğiniz günler için buradan izin talep ediniz. Talebiniz önce
+            <strong>staj komisyonuna</strong> gider. Komisyon izin sebebinizi geçerli bulursa izinli iş günü sayısı kadar stajınız uzar
+            (ör. 3 gün izin onaylanırsa bitiş tarihiniz 3 iş günü ileri kayar), talep KPTO'ya iletilir ve izinli günler defterinizde
+            raporlu/izinli olarak işaretlenir. Sonuç size bildirim olarak gelir.
+        </p>
+        <form asp-action="IzinEkle" asp-route-id="@b.BasvuruID" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small" for="izinTur">İzin türü</label>
+                <select class="form-select" id="izinTur" name="tur" asp-items="Html.GetEnumSelectList<IzinTuru>()"></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" for="izinBaslangic">İlk izinli gün</label>
+                <input type="date" class="form-control" id="izinBaslangic" name="baslangic" min="@b.BaslangicTarihi.ToString("yyyy-MM-dd")" max="@b.BitisTarihi.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="izinGun">İş günü</label>
+                <input type="number" class="form-control" id="izinGun" name="gun" min="1" max="@IzinKurallari.EnFazlaGun" value="1" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small" for="izinBelge">Sağlık raporu / izin belgesi</label>
+                <input type="file" class="form-control" id="izinBelge" name="belge" accept="@string.Join(",", Model.Ayar.Uzantilar)" />
+            </div>
+            <div class="col-md-9">
+                <label class="form-label small" for="izinAciklama">Açıklama</label>
+                <input class="form-control" id="izinAciklama" name="aciklama" maxlength="500" required placeholder="ör. Grip nedeniyle 3 gün istirahat raporu" />
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-su-sari" onclick="return confirm('İzin talebiniz staj komisyonuna gönderilecek. Onaylıyor musunuz?')"><i class="bi bi-send me-1"></i> Komisyona Gönder</button>
+            </div>
+            <div class="col-12 small text-secondary">Hastalık izninde sağlık raporu yüklemek zorunludur. Resmi tatiller zaten izinli sayılır (o gün staj yapılmaz); onlar için izin girmeyiniz. Mevcut bitiş tarihi: <strong>@b.BitisTarihi.ToString("dd.MM.yyyy")</strong></div>
+        </form>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="su-kart h-100">
+            <h2 class="su-kart-baslik kucuk">Komisyon Kararları</h2>
+            <partial name="_KararGecmisi" model="b.Kararlar" />
+        </div>
+    </div>
+    <div class="col-lg-5">
+        @if (Model.IptalEdilebilir)
+        {
+            <div class="su-kart h-100 border-danger-subtle">
+                <h2 class="su-kart-baslik kucuk">Stajı İptal Et</h2>
+                <p class="small text-secondary">
+                    Stajdan vazgeçerseniz durumu aynı gün bölüme bildirmeniz ve en geç @Model.Ayar.IptalSuresiGun gün içinde
+                    Form 7 - Staj İptal Formu'nu teslim etmeniz gerekir. Bu, sigorta işlemlerinin güncellenmesi için zorunludur.
+                </p>
+                @if (Model.Form7Gerekli && !b.Evraklar.Any(e => e.EvrakTipi.Kod == EvrakKodlari.Form7))
+                {
+                    <div class="alert alert-warning small">Önce yukarıdan <strong>Form 7</strong> yükleyiniz.</div>
+                }
+                <form asp-action="Iptal" asp-route-id="@b.BasvuruID" method="post" onsubmit="return confirm('Staj iptal edilecek. Bu işlem geri alınamaz. Emin misiniz?')">
+                    <textarea class="form-control mb-2" name="neden" rows="2" maxlength="1000" required placeholder="İptal nedeni"></textarea>
+                    <button class="btn btn-outline-danger w-100"><i class="bi bi-x-circle me-1"></i> Stajı İptal Et</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>

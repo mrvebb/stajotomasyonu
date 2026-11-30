@@ -1,0 +1,44 @@
+@model StajBasvurusu
+@* KPTO listelerinde: başvurunun KPTO'ya gönderildiği gün, sonradan yapılan düzenlemeler ve izin uzatmaları *@
+@{
+    var gonderim = Model.Kararlar.Where(k => k.KararAsamasi == KararAsamasi.BasvuruOnayi && k.Sonuc == KararSonucu.Onaylandi)
+        .Max(k => (DateTime?)k.KararTarihi);
+    // Komisyon onayından (KPTO'ya gönderimden) sonra yapılan düzenlemeler KPTO'yu ilgilendirir
+    var duzenlemeler = Model.Duzenlemeler.Where(d => gonderim is null || d.Tarih >= gonderim).OrderByDescending(d => d.Tarih).ToList();
+    // KPTO yalnızca komisyonun onayladığı izinleri görür (bekleyen/reddedilen talep staj bitişini değiştirmez)
+    var izinler = Model.Izinler.Where(i => i.Durum == IzinDurumu.Onaylandi).OrderByDescending(i => i.KayitTarihi).ToList();
+}
+<div class="small mt-1 d-flex flex-wrap gap-1">
+    @if (gonderim is DateTime g)
+    {
+        <span class="rozet rozet-mavi" title="Komisyon onayı"><i class="bi bi-send-check"></i> KPTO'ya gönderildi @g.ToString("dd.MM.yyyy")</span>
+    }
+    @if (duzenlemeler.Count > 0)
+    {
+        <span class="rozet rozet-sari"><i class="bi bi-pencil"></i> Düzenlendi (@duzenlemeler.Count)</span>
+    }
+    @if (Model.UcretAliyorMu == true)
+    {
+        <span class="rozet rozet-yesil"><i class="bi bi-cash-coin"></i> Ücretli staj (dekont)</span>
+    }
+    @if (Model.IzinGunSayisi > 0)
+    {
+        <span class="rozet rozet-sari"><i class="bi bi-bandaid"></i> İzin: bitiş @Model.IzinGunSayisi iş günü uzadı</span>
+    }
+</div>
+@if (duzenlemeler.Count > 0 || izinler.Count > 0)
+{
+    <details class="small mt-1">
+        <summary class="text-primary">Değişiklikleri göster</summary>
+        <ul class="mb-0 ps-3">
+            @foreach (var d in duzenlemeler)
+            {
+                <li><span class="text-secondary">@d.Tarih.ToString("dd.MM.yyyy HH:mm"):</span> @foreach (var satir in d.Degisiklikler.Split('\n')) { <div>@satir</div> }</li>
+            }
+            @foreach (var i in izinler)
+            {
+                <li><span class="text-secondary">@i.KayitTarihi.ToString("dd.MM.yyyy HH:mm"):</span> @i.Tur.GorunenAd(), @i.BaslangicTarihi.ToString("dd.MM.yyyy") itibarıyla @i.GunSayisi iş günü. Bitiş @i.EskiBitisTarihi.ToString("dd.MM.yyyy") → <strong>@i.YeniBitisTarihi.ToString("dd.MM.yyyy")</strong></li>
+            }
+        </ul>
+    </details>
+}

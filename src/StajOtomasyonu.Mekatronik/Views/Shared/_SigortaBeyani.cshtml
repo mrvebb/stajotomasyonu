@@ -1,0 +1,12 @@
+@model SigortaBeyani?
+@* Öğrenci Beyan ve Taahhütnamesi'ndeki sigorta (GSS) durumu. Kişisel sağlık bilgisidir; işyeri sorumlusuna gösterilmez. *@
+@if (Model is SigortaBeyani beyan)
+{
+    <span class="rozet @(beyan == SigortaBeyani.AiledenGssYok ? "rozet-sari" : "rozet-mavi")" title="Öğrenci Beyan ve Taahhütnamesi">
+        <i class="bi bi-heart-pulse"></i> @beyan.GorunenAd()
+    </span>
+}
+else
+{
+    <span class="rozet rozet-gri" title="Öğrenci Beyan ve Taahhütnamesi">Sigorta beyanı yok</span>
+}

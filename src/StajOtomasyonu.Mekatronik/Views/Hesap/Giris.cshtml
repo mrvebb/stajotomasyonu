@@ -1,0 +1,91 @@
+@model GirisViewModel
+@inject IConfiguration Config
+@inject SsoAyarlari Sso
+@{
+    ViewData["Title"] = "Sisteme Giriş";
+    ViewData["BaslikGizle"] = true;
+    var demoModu = Config.GetValue<bool>("DemoModu");
+    var demoHesaplar = new (string Rol, string Ad, string Email)[]
+    {
+        ("Tüm sistem ve başarı raporları (salt okunur)", "Bölüm Başkanı", "mekatronik.bolumbaskani@selcuk.edu.tr"),
+        ("Komisyon Başkanı · yönetim işlemleri de", "Staj Komisyonu Başkanı", "komisyon.baskani@mekatronik.example"),
+        ("KPTO · sigorta (SGK) ve staj ücreti dekontları", "KPTO", "kpto@selcuk.edu.tr"),
+        ("Komisyon Üyesi", "Staj Komisyonu Üyesi", "komisyon.uye1@mekatronik.example"),
+        ("İşyeri Sorumlusu · Konya Robotik (ilan başvurusu)", "Emre Tunç", "muhendis@konyarobotik.example"),
+        ("İşyeri Sorumlusu · Anadolu Savunma (onay bekleyen günler)", "Gizem Karaca", "muhendis@anadolusavunma.example"),
+        ("Öğrenci · Staj 1 başarılı, Staj 2'ye başvurabilir", "Deniz Yalçın", "233304047@ogr.selcuk.edu.tr"),
+        ("Öğrenci · Staj 1 sürüyor, Staj 2 arka arkaya onaylı, izin talebi var", "Kerem Aslan", "233314015@ogr.selcuk.edu.tr"),
+        ("Öğrenci · 2027 yaz başvurusu komisyon incelemesinde", "Sude Erdem", "233304033@ogr.selcuk.edu.tr"),
+    };
+}
+<div class="su-giris">
+    <div class="su-kart">
+        <img class="su-giris-logo" src="~/img/selcuk-amblem.png" alt="Selçuk Üniversitesi" />
+        <h1 class="h4 text-center fw-semibold mb-1">Staj Otomasyon Sistemi</h1>
+        <p class="text-center text-secondary small mb-4">Selçuk Üniversitesi · Mekatronik Mühendisliği</p>
+
+        <form asp-action="Giris" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" autofocus placeholder="ornek@selcuk.edu.tr" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check mb-0">
+                    <input asp-for="BeniHatirla" class="form-check-input" />
+                    <label asp-for="BeniHatirla" class="form-check-label small"></label>
+                </div>
+                <a class="small" asp-action="SifremiUnuttum">Şifremi unuttum</a>
+            </div>
+            <button type="submit" class="btn btn-su-sari w-100">Giriş Yap</button>
+        </form>
+
+        @if (Sso.EtkinMi)
+        {
+            <div class="su-ayrac"><span>veya</span></div>
+            <a class="btn btn-outline-primary w-100" asp-action="SsoGiris" asp-route-returnUrl="@Model.ReturnUrl">
+                <i class="bi bi-building-lock me-1"></i> @Sso.Ad ile giriş
+            </a>
+        }
+
+        <div class="su-kayit-cagri">
+            <span>Öğrenci misiniz, hesabınız yok mu?</span>
+            <a class="btn btn-sm btn-su" asp-action="Kayit"><i class="bi bi-person-plus me-1"></i> Öğrenci Kaydı</a>
+        </div>
+    </div>
+
+    @if (demoModu)
+    {
+        <div class="su-kart mt-4">
+            <h2 class="su-kart-baslik kucuk">Demo Hesaplar</h2>
+            <p class="small text-secondary">Sunum için: bir hesaba tıklayın, bilgiler forma yazılır. Şifre: <code>@StajOtomasyonu.Web.Data.DemoVeriYukleyici.DemoSifre</code></p>
+            <div class="d-grid gap-2">
+                @foreach (var h in demoHesaplar)
+                {
+                    <button type="button" class="demo-hesap" data-email="@h.Email">
+                        <span>@h.Ad</span><small>@h.Rol</small>
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll(".demo-hesap").forEach(b => b.addEventListener("click", () => {
+            document.getElementById("Email").value = b.dataset.email;
+            document.getElementById("Sifre").value = "@StajOtomasyonu.Web.Data.DemoVeriYukleyici.DemoSifre";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+    </script>
+}
