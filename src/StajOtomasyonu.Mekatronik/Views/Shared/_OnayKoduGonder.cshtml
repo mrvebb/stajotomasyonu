@@ -1,8 +1,0 @@
-@* İşyeri sorumlusunun onay ekranlarındaki "doğrulama kodu gönder" düğmesi (site.js sayfayı yenilemeden çağırır).
-   İstek, sayfadaki POST formlarının antiforgery token'ıyla gönderilir; bu yüzden yalnızca onay formu olan sayfalarda kullanılır. *@
-<div class="d-flex flex-wrap align-items-center gap-2" data-onay-kodu data-adres="@Url.Action("Gonder", "OnayKodu", new { area = "Sorumlu" })">
-    <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-onay-kodu-gonder>
-        <i class="bi bi-envelope-arrow-up me-1"></i> E-postama doğrulama kodu gönder
-    </button>
-    <span class="small" data-onay-kodu-mesaj role="status"></span>
-</div>

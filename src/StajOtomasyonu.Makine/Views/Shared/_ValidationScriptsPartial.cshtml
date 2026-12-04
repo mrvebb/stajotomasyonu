@@ -1,7 +1,0 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
-<script>
-    // [Isaretlenmeli] kuralı: onay kutusu işaretli olmalı
-    $.validator.addMethod("isaretli", (deger, eleman) => eleman.checked);
-    $.validator.unobtrusive.adapters.addBool("isaretli");
-</script>
