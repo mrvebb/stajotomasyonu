@@ -126,6 +126,7 @@ builder.Services.AddControllersWithViews(o =>
 {
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     o.Filters.Add<SifreDegistirmeFiltresi>();
+    o.Filters.Add<MezunFiltresi>();
 });
 
 var app = builder.Build();

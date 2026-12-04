@@ -10,7 +10,7 @@
                 <dt>Ad Soyad</dt><dd>@Model.Kullanici.AdSoyad</dd>
                 <dt>Öğrenci No</dt><dd>@Model.OgrenciNo</dd>
                 <dt>T.C. Kimlik No</dt><dd>@Model.TCKN</dd>
-                <dt>Sınıf</dt><dd>@Model.Sinif · @Model.TamamlananYariyil yarıyıl</dd>
+                <dt>Sınıf</dt><dd>@if (Model.MezunMu) { <span class="rozet rozet-mavi"><i class="bi bi-mortarboard"></i> Mezun</span> <span>· mezuniyet @Model.MezuniyetTarihi?.ToString("dd.MM.yyyy")</span> } else { @($"{Model.Sinif} · {Model.TamamlananYariyil} yarıyıl") }</dd>
                 <dt>E-posta</dt><dd>@Model.Kullanici.Email</dd>
                 <dt>Telefon</dt><dd>@Model.Kullanici.Telefon</dd>
                 <dt>Hesap</dt><dd>@(Model.Kullanici.AktifMi ? "Aktif" : "Pasif") · son giriş @Model.Kullanici.SonGirisTarihi?.ToString("dd.MM.yyyy HH:mm")</dd>

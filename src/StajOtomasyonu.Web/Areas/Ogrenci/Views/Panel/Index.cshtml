@@ -8,7 +8,7 @@
         <div class="col-md-7">
             <h2 class="h5 fw-semibold mb-1">@Model.Ogrenci.Kullanici.AdSoyad</h2>
             <div class="text-secondary small">
-                No: @Model.Ogrenci.OgrenciNo · @Model.Ogrenci.Sinif. sınıf · @Model.Ogrenci.TamamlananYariyil yarıyıl tamamlandı
+                No: @Model.Ogrenci.OgrenciNo · @(Model.Ogrenci.MezunMu ? "Mezun" + (Model.Ogrenci.MezuniyetTarihi is DateOnly my ? $" ({my.Year})" : "") : $"{Model.Ogrenci.Sinif}. sınıf · {Model.Ogrenci.TamamlananYariyil} yarıyıl tamamlandı")
             </div>
         </div>
         <div class="col-md-5">
@@ -21,7 +21,15 @@
     </div>
 </div>
 
-@if (!Model.BasvuruHakkiVar)
+@if (Model.Ogrenci.MezunMu)
+{
+    <div class="alert alert-info">
+        <i class="bi bi-mortarboard me-1"></i>
+        <strong>Mezunsunuz</strong>@(Model.Ogrenci.MezuniyetTarihi is DateOnly mt ? $" (mezuniyet tarihi: {mt:dd.MM.yyyy})" : "").
+        Hesabınız yalnızca görüntüleme içindir: geçmiş başvurularınıza, staj defterinize, rapor çıktınıza ve sonuçlarınıza erişebilirsiniz.
+    </div>
+}
+else if (!Model.BasvuruHakkiVar)
 {
     <div class="alert alert-warning">
         <i class="bi bi-info-circle me-1"></i>
@@ -33,7 +41,7 @@
 <div class="su-kart mb-4">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
         <h2 class="su-kart-baslik kucuk">Stajlarım</h2>
-        @if (Model.BasvuruHakkiVar)
+        @if (Model.BasvuruHakkiVar && !Model.Ogrenci.MezunMu)
         {
             <a class="btn btn-su-sari btn-sm" asp-controller="Basvuru" asp-action="Yeni"><i class="bi bi-plus-circle me-1"></i> Yeni Başvuru</a>
         }

@@ -31,6 +31,9 @@ public static class OzelClaimler
 
     // Geçici şifreyle giren kullanıcı şifresini değiştirene kadar diğer sayfalara erişemez
     public const string SifreDegistirmeli = "SifreDegistirmeli";
+
+    // Mezun öğrenci: menüde yalnızca görüntüleme sayfaları gösterilir (asıl engel MezunFiltresi'ndedir)
+    public const string Mezun = "Mezun";
 }
 
 public static class ClaimsPrincipalUzantilari

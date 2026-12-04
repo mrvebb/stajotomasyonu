@@ -35,6 +35,12 @@ public class OgrenciFormViewModel : HesapFormu
 
     [Range(0, 14, ErrorMessage = "Yarıyıl 0-14 arasında olmalıdır."), Display(Name = "Tamamlanan Yarıyıl")]
     public byte TamamlananYariyil { get; set; }
+
+    [Display(Name = "Mezun")]
+    public bool MezunMu { get; set; }
+
+    [Display(Name = "Mezuniyet Tarihi")]
+    public DateOnly? MezuniyetTarihi { get; set; }
 }
 
 public class SorumluFormViewModel : HesapFormu

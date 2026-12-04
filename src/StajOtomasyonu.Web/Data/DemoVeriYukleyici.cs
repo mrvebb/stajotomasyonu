@@ -55,6 +55,7 @@ public static class DemoVeriYukleyici
             // Sigorta işlemleri KPTO'ya geçmeden önce oluşan demo bildirimleri
             await db.Bildirimler.Where(b => b.Mesaj.Contains("fakülte sekreterliği tarafından"))
                 .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mesaj, b => b.Mesaj.Replace("fakülte sekreterliği tarafından", "KPTO tarafından")));
+            await MezunOgrenciEkleAsync(db, dosyalar, eImza);
             return;
         }
 
@@ -297,6 +298,131 @@ public static class DemoVeriYukleyici
             g.OnayTarihi = g.Imza.ImzaTarihi;
         }
         foreach (var d in await db.IsyeriDegerlendirmeleri.Include(x => x.Sorumlu).ToListAsync())
+            d.Imza = eImza.Imzala(ImzaBelgeTuru.IsyeriDegerlendirmesi, d.DegerlendirmeID, d.SorumluID, d.Sorumlu.KullaniciID, EImzaServisi.Form4Ozeti(d), "127.0.0.1", "Demo verisi", d.DegerlendirmeTarihi);
+        await db.SaveChangesAsync();
+
+        await MezunOgrenciEkleAsync(db, dosyalar, eImza);
+    }
+
+    // Mezun öğrenci örneği (sunum: mezun erişimi ve geçmiş yılların staj arşivi).
+    // Zeynep Arslan (223301058): Staj 1'i 2024 yazında Konya'da, Staj 2'yi 2025 yazında Ankara'da tamamladı, ikisi de BAŞARILI;
+    // 2025'te mezun oldu. Hesabı salt okunurdur. Daha önce kurulmuş demo veritabanlarına da bir kez eklenir.
+    private const string MezunOgrenciNo = "223301058";
+
+    private static async Task MezunOgrenciEkleAsync(StajDbContext db, DosyaServisi dosyalar, EImzaServisi eImza)
+    {
+        if (await db.Ogrenciler.AnyAsync(o => o.OgrenciNo == MezunOgrenciNo)) return;
+        var email = Dogrulama.OgrenciEpostasi(MezunOgrenciNo);
+        var tckn = Dogrulama.TcknTamamla("100000058");
+        if (await db.Kullanicilar.AnyAsync(k => k.Email == email) || await db.Ogrenciler.AnyAsync(o => o.TCKN == tckn)) return;
+
+        // Yalnızca demo veritabanında: demo firmaları, sorumluları, komisyon ve KPTO hesapları bulunmalı
+        var konya = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == "Konya Yazılım Teknolojileri A.Ş.");
+        var baskent = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == "Başkent Bilişim Teknolojileri A.Ş.");
+        var muh1 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == "muhendis@konyayazilim.example");
+        var muh2 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == "muhendis@baskentbilisim.example");
+        var baskan = await db.KomisyonUyeleri.FirstOrDefaultAsync(u => u.Kullanici.Email == "onur.inan@selcuk.edu.tr");
+        var uye = await db.KomisyonUyeleri.FirstOrDefaultAsync(u => u.Kullanici.Email == "yusuf.eryesil@selcuk.edu.tr");
+        var kpto = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == KptoEmail);
+        if (konya is null || baskent is null || muh1 is null || muh2 is null || baskan is null || uye is null || kpto is null) return;
+
+        var tatiller = (await db.ResmiTatiller.Select(t => t.Tarih).ToListAsync()).ToHashSet();
+        var tipler = await db.EvrakTipleri.ToDictionaryAsync(t => t.Kod);
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+        async Task<AkademikDonem> DonemAsync(string yil, int takvimYili) =>
+            await db.AkademikDonemler.FirstOrDefaultAsync(d => d.AkademikYil == yil && d.DonemTipi == DonemTipi.Yaz)
+            ?? new AkademikDonem
+            {
+                AkademikYil = yil, DonemTipi = DonemTipi.Yaz,
+                BaslangicTarihi = new(takvimYili, 6, 15), BitisTarihi = new(takvimYili, 9, 19),
+                BasvuruSonTarihi = new(takvimYili, 5, 24), EvrakSonTarihi = new(takvimYili, 6, 7), RaporSonTarihi = new(takvimYili, 9, 30), AktifMi = false
+            };
+        var yaz2024 = await DonemAsync("2023-2024", 2024);
+        var yaz2025 = await DonemAsync("2024-2025", 2025);
+
+        var kullanici = new Kullanici { Email = email, Rol = Rol.Ogrenci, Ad = "Zeynep", Soyad = "Arslan", Telefon = "0555 000 00 58",
+            OlusturmaTarihi = new DateTime(2023, 10, 2, 10, 0, 0) };
+        kullanici.SifreHash = new PasswordHasher<Kullanici>().HashPassword(kullanici, DemoSifre);
+        var zeynep = new Ogrenci
+        {
+            Kullanici = kullanici, OgrenciNo = MezunOgrenciNo, TCKN = tckn, Sinif = 4, TamamlananYariyil = 8,
+            MezunMu = true, MezuniyetTarihi = new DateOnly(2025, 9, 12)
+        };
+        db.Ogrenciler.Add(zeynep);
+
+        StajBasvurusu Staj(Firma f, IsyeriSorumlusu s, AkademikDonem d, StajAsamasi a, string departman, DateOnly baslangic)
+        {
+            var bitis = IsGunuHesaplayici.BitisTarihiHesapla(baslangic, 20, false, tatiller);
+            return new StajBasvurusu
+            {
+                Ogrenci = zeynep, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu,
+                SigortaBeyani = SigortaBeyani.AiledenGssVar, StajDonemiTipi = StajDonemiTipi.YazTatili,
+                Departman = departman, BaslangicTarihi = baslangic, BitisTarihi = bitis,
+                ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(baslangic, bitis, false, tatiller),
+                Durum = BasvuruDurumu.Basarili, KabulEdilenGunSayisi = 20,
+                OlusturmaTarihi = baslangic.AddDays(-45).ToDateTime(new TimeOnly(10, 0)),
+                GonderimTarihi = baslangic.AddDays(-40).ToDateTime(new TimeOnly(10, 0)),
+                SgkGirisTarihi = baslangic, SgkGirisKayitTarihi = baslangic.AddDays(-3).ToDateTime(new TimeOnly(11, 0)), SgkGirisYapan = kpto,
+                SgkCikisTarihi = bitis, SgkCikisKayitTarihi = bitis.AddDays(2).ToDateTime(new TimeOnly(11, 0)), SgkCikisYapan = kpto
+            };
+        }
+
+        var staj1 = Staj(konya, muh1, yaz2024, StajAsamasi.Staj1, "Yazılım Geliştirme", new(2024, 7, 16));
+        var staj2 = Staj(baskent, muh2, yaz2025, StajAsamasi.Staj2, "Siber Güvenlik", new(2025, 6, 16));
+        var sonuclar = new[]
+        {
+            (Staj: staj1, Sorumlu: muh1, Mulakat: new DateTime(2024, 9, 25, 14, 0, 0), Sonuc: new DateTime(2024, 9, 27, 15, 0, 0),
+                Gorus: "Verilen görevleri zamanında ve özenle tamamladı; ekip çalışmasına yatkın."),
+            (Staj: staj2, Sorumlu: muh2, Mulakat: new DateTime(2025, 8, 27, 14, 0, 0), Sonuc: new DateTime(2025, 8, 29, 15, 0, 0),
+                Gorus: "Güvenlik testlerinde analitik düşünme becerisini gösterdi; raporlarını düzenli hazırladı."),
+        };
+        foreach (var (b, s, mulakat, sonuc, gorus) in sonuclar)
+        {
+            b.MulakatTarihi = mulakat;
+            b.MulakatYeri = "Bilgisayar Mühendisliği Toplantı Salonu";
+            b.SonucIlanTarihi = sonuc;
+            await DefterDoldurAsync(dosyalar, b, tatiller, bugun, onayli: true);
+            b.IsyeriDegerlendirmesi = new IsyeriDegerlendirmesi
+            {
+                Sorumlu = s, IseIlgiVeIstek = 5, Sorumluluk = 5, MeslekiBilgi = 4, CalismaHizi = 5, IletisimVeUyum = 5, DevamDuzeni = 5,
+                DevamYeterliMi = true, GenelSonuc = IsyeriSonucu.Basarili, Gorus = gorus,
+                DegerlendirmeTarihi = b.BitisTarihi.ToDateTime(new TimeOnly(16, 0))
+            };
+            b.Kararlar.Add(new KomisyonKarari { Uye = uye, KararAsamasi = KararAsamasi.BasvuruOnayi, Sonuc = KararSonucu.Onaylandi,
+                Gerekce = "Staj yeri ve evraklar uygun.", KararTarihi = b.BaslangicTarihi.AddDays(-25).ToDateTime(new TimeOnly(11, 0)) });
+            b.Kararlar.Add(new KomisyonKarari { Uye = baskan, KararAsamasi = KararAsamasi.FinalDegerlendirme, Sonuc = KararSonucu.Basarili,
+                KabulEdilenGun = 20, MulakatTarihi = mulakat, Gerekce = "Rapor ve mülakat başarılı.", KararTarihi = sonuc });
+
+            foreach (var kod in new[] { EvrakKodlari.Form1, EvrakKodlari.Form2, EvrakKodlari.Spas, EvrakKodlari.Sgk, EvrakKodlari.Rapor })
+            {
+                var tip = tipler[kod];
+                var icerik = DemoPdf.Olustur(tip.Ad, "Selcuk Universitesi Bilgisayar Muhendisligi", $"Ogrenci: Zeynep Arslan ({MezunOgrenciNo})",
+                    $"Firma: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
+                var dosya = await dosyalar.KaydetAsync(icerik, "basvurular/demo", $"{kod.ToLowerInvariant()}-{MezunOgrenciNo}-{b.StajAsamasi.ToString().ToLowerInvariant()}.pdf");
+                var tarih = b.GonderimTarihi!.Value.AddDays(-1);
+                var asil = kod is EvrakKodlari.Form2 or EvrakKodlari.Rapor;
+                b.Evraklar.Add(new StajEvraki
+                {
+                    EvrakTipi = tip, DosyaAdi = dosya.DosyaAdi, DosyaYolu = dosya.DosyaYolu, DosyaBoyutu = dosya.Boyut, IcerikTipi = dosya.IcerikTipi,
+                    YukleyenKullanici = kullanici, YuklenmeTarihi = tarih, Durum = EvrakDurumu.Onaylandi, IncelemeTarihi = tarih.AddDays(3),
+                    AsilTeslimAlindiMi = asil, AsilTeslimTarihi = asil ? tarih.AddDays(2) : null
+                });
+            }
+        }
+        db.StajBasvurulari.AddRange(staj1, staj2);
+        await db.SaveChangesAsync();
+
+        // Onaylı defter günleri ve Form 4'ler, sorumlunun onay tarihiyle e-imzalanır (kodu sorumlu kodudur)
+        int[] idler = [staj1.BasvuruID, staj2.BasvuruID];
+        foreach (var g in await db.StajDefteriGunleri.Include(g => g.Basvuru).ThenInclude(b => b.Sorumlu)
+                     .Where(g => idler.Contains(g.BasvuruID) && g.SorumluOnayi == GunOnayDurumu.Onaylandi).ToListAsync())
+        {
+            var s = g.Basvuru.Sorumlu!;
+            g.Imza = eImza.Imzala(ImzaBelgeTuru.DefterGunu, g.GunID, s.SorumluID, s.KullaniciID, eImza.DefterGunuOzeti(g), "127.0.0.1", "Demo verisi", g.OnayTarihi);
+            g.OnayTarihi = g.Imza.ImzaTarihi;
+        }
+        foreach (var d in await db.IsyeriDegerlendirmeleri.Include(x => x.Sorumlu).Where(x => idler.Contains(x.BasvuruID)).ToListAsync())
             d.Imza = eImza.Imzala(ImzaBelgeTuru.IsyeriDegerlendirmesi, d.DegerlendirmeID, d.SorumluID, d.Sorumlu.KullaniciID, EImzaServisi.Form4Ozeti(d), "127.0.0.1", "Demo verisi", d.DegerlendirmeTarihi);
         await db.SaveChangesAsync();
     }

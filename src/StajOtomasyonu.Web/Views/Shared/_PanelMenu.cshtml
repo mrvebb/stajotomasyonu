@@ -4,15 +4,17 @@
     var aktifArea = ViewContext.RouteData.Values["area"] as string ?? "";
     var aktifController = ViewContext.RouteData.Values["controller"] as string;
     var aktifAction = ViewContext.RouteData.Values["action"] as string;
+    var mezun = User.HasClaim(OzelClaimler.Mezun, "true");
+    var ogeler = PanelMenusu.Ogeler(rol, mezun);
 }
-<div class="su-menu-baslik">@PanelMenusu.PanelAdi(rol)</div>
+<div class="su-menu-baslik">@PanelMenusu.PanelAdi(rol)@if (mezun) { <span class="rozet rozet-mavi ms-1"><i class="bi bi-mortarboard"></i> Mezun</span> }</div>
 <ul class="su-menu">
-    @foreach (var oge in PanelMenusu.Ogeler(rol))
+    @foreach (var oge in ogeler)
     {
         var area = oge.Area ?? rolAlani;
         // "Yeni Başvuru" ile "Başvurularım" aynı controller'da: action da karşılaştırılır
         var aktif = area == aktifArea && oge.Controller == aktifController
-                    && (oge.Action == aktifAction || (oge.Action == "Index" && !PanelMenusu.Ogeler(rol).Any(o => (o.Area ?? rolAlani) == aktifArea && o.Controller == aktifController && o.Action == aktifAction)));
+                    && (oge.Action == aktifAction || (oge.Action == "Index" && !ogeler.Any(o => (o.Area ?? rolAlani) == aktifArea && o.Controller == aktifController && o.Action == aktifAction)));
         if (oge.Grup is not null)
         {
             <li class="su-menu-grup">@oge.Grup</li>

@@ -26,7 +26,7 @@
                     <tr class="@(o.Kullanici.AktifMi ? null : "text-secondary")">
                         <td><div class="fw-medium">@o.Kullanici.AdSoyad</div><small class="text-secondary">@o.Kullanici.Email</small></td>
                         <td>@o.OgrenciNo</td>
-                        <td>@o.Sinif / @o.TamamlananYariyil</td>
+                        <td>@if (o.MezunMu) { <span class="rozet rozet-mavi"><i class="bi bi-mortarboard"></i> Mezun @o.MezuniyetTarihi?.Year</span> } else { @($"{o.Sinif} / {o.TamamlananYariyil}") }</td>
                         <td>@o.Basvurular.Count(b => b.Durum != BasvuruDurumu.Taslak)</td>
                         <td>@o.Basvurular.Sum(b => b.KabulEdilenGunSayisi ?? 0)</td>
                         <td><span class="rozet @(o.Kullanici.AktifMi ? "rozet-yesil" : "rozet-gri")">@(o.Kullanici.AktifMi ? "Aktif" : "Pasif")</span>

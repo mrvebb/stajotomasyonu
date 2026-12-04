@@ -926,6 +926,12 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int>("KullaniciID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("MezunMu")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly?>("MezuniyetTarihi")
+                        .HasColumnType("date");
+
                     b.Property<string>("OgrenciNo")
                         .IsRequired()
                         .HasMaxLength(20)

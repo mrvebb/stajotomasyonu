@@ -26,6 +26,12 @@ public static class PanelMenusu
     // Komisyonun yönetim sayfaları (eskiden bölüm sekreterinin yaptığı işler) "Admin" area'sındadır
     private const string Yonetim = "Admin";
 
+    // Mezun öğrenci yalnızca geçmiş staj bilgilerini görüntüler (yeni başvuru ve ilan sayfaları gösterilmez)
+    private static readonly HashSet<string> MezunMenusu = ["Panel", "Başvurularım", "Staj Defterim", "Sonuçlarım", "Bildirimler", "Profilim"];
+
+    public static IReadOnlyList<MenuOgesi> Ogeler(Rol rol, bool mezun) =>
+        mezun && rol == Rol.Ogrenci ? Ogeler(rol).Where(o => MezunMenusu.Contains(o.Baslik)).ToList() : Ogeler(rol);
+
     public static IReadOnlyList<MenuOgesi> Ogeler(Rol rol) => rol switch
     {
         Rol.Ogrenci =>

@@ -41,7 +41,8 @@ public class OgrencilerController(StajDbContext db, IPasswordHasher<Kullanici> h
         var (kullanici, sifre) = KullanicilarController.HesapOlustur(vm, Rol.Ogrenci, hasher);
         db.Ogrenciler.Add(new Ogrenci
         {
-            Kullanici = kullanici, OgrenciNo = vm.OgrenciNo.Trim(), TCKN = vm.TCKN.Trim(), Sinif = vm.Sinif, TamamlananYariyil = vm.TamamlananYariyil
+            Kullanici = kullanici, OgrenciNo = vm.OgrenciNo.Trim(), TCKN = vm.TCKN.Trim(), Sinif = vm.Sinif, TamamlananYariyil = vm.TamamlananYariyil,
+            MezunMu = vm.MezunMu, MezuniyetTarihi = vm.MezunMu ? vm.MezuniyetTarihi : null
         });
         await db.SaveChangesAsync();
         TempData["Basari"] = $"Öğrenci eklendi. Geçici şifre: {sifre} (ilk girişte değiştirilecek).";
@@ -55,7 +56,8 @@ public class OgrencilerController(StajDbContext db, IPasswordHasher<Kullanici> h
         return View("Form", new OgrenciFormViewModel
         {
             OgrenciID = id, Ad = o.Kullanici.Ad, Soyad = o.Kullanici.Soyad, Email = o.Kullanici.Email, Telefon = o.Kullanici.Telefon,
-            OgrenciNo = o.OgrenciNo, TCKN = o.TCKN, Sinif = o.Sinif, TamamlananYariyil = o.TamamlananYariyil
+            OgrenciNo = o.OgrenciNo, TCKN = o.TCKN, Sinif = o.Sinif, TamamlananYariyil = o.TamamlananYariyil,
+            MezunMu = o.MezunMu, MezuniyetTarihi = o.MezuniyetTarihi
         });
     }
 
@@ -73,6 +75,8 @@ public class OgrencilerController(StajDbContext db, IPasswordHasher<Kullanici> h
         o.TCKN = vm.TCKN.Trim();
         o.Sinif = vm.Sinif;
         o.TamamlananYariyil = vm.TamamlananYariyil;
+        o.MezunMu = vm.MezunMu;
+        o.MezuniyetTarihi = vm.MezunMu ? vm.MezuniyetTarihi : null;
         await db.SaveChangesAsync();
         TempData["Basari"] = "Öğrenci bilgileri güncellendi.";
         return RedirectToAction(nameof(Index));
@@ -106,5 +110,7 @@ public class OgrencilerController(StajDbContext db, IPasswordHasher<Kullanici> h
             ModelState.AddModelError(nameof(vm.OgrenciNo), "Bu öğrenci numarası zaten kayıtlı.");
         if (!string.IsNullOrWhiteSpace(vm.TCKN) && await db.Ogrenciler.AnyAsync(o => o.TCKN == vm.TCKN.Trim() && o.OgrenciID != vm.OgrenciID))
             ModelState.AddModelError(nameof(vm.TCKN), "Bu T.C. Kimlik No zaten kayıtlı.");
+        if (vm.MezunMu && vm.MezuniyetTarihi is null)
+            ModelState.AddModelError(nameof(vm.MezuniyetTarihi), "Mezun öğrencinin mezuniyet tarihini giriniz.");
     }
 }

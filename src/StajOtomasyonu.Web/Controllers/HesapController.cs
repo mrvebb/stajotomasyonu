@@ -554,6 +554,8 @@ public class HesapController(
             claims.Add(new(OzelClaimler.ProfilID, profilId.Value.ToString()));
         if (kullanici.SifreDegistirmeliMi)
             claims.Add(new(OzelClaimler.SifreDegistirmeli, "true"));
+        if (kullanici.Ogrenci?.MezunMu == true)
+            claims.Add(new(OzelClaimler.Mezun, "true"));
 
         var kimlik = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(kimlik),
