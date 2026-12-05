@@ -59,7 +59,7 @@ public static class ArsivSorgusu
         var arsiv = db.StajBasvurulari.Arsiv();
         vm.TumYillar = await arsiv.Select(b => b.Donem.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync();
         var firmalar = await arsiv.Select(b => new { b.FirmaID, b.Firma.FirmaAdi, b.Firma.Sehir }).Distinct().ToListAsync();
-        vm.Sehirler = firmalar.Select(x => x.Sehir).Distinct().Order(tr).ToList();
+        vm.Sehirler = Iller.FiltreListesi(firmalar.Select(x => x.Sehir));
         vm.Firmalar = firmalar.OrderBy(x => x.FirmaAdi, tr)
             .Select(x => new SelectListItem(x.FirmaAdi, x.FirmaID.ToString(), x.FirmaID == f.FirmaID)).ToList();
         return vm;

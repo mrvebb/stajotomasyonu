@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Data;
 using StajOtomasyonu.Web.Models.Entities;
@@ -30,8 +30,16 @@ public static class TakipSorgusu
         return q;
     }
 
+    // Seçilen dönem seçilen akademik yıla ait değilse (ör. 2023-2024 + 2026-2027 Yaz) dönem seçimi bırakılır
+    public static async Task DonemiYilaUydurAsync(StajDbContext db, TakipFiltre f)
+    {
+        if (f.DonemID is not int donem || string.IsNullOrWhiteSpace(f.Yil)) return;
+        if (!await db.AkademikDonemler.AnyAsync(d => d.DonemID == donem && d.AkademikYil == f.Yil)) f.DonemID = null;
+    }
+
     public static async Task<TakipViewModel> HazirlaAsync(StajDbContext db, TakipFiltre f, int gerekenToplamGun)
     {
+        await DonemiYilaUydurAsync(db, f);
         var vm = new TakipViewModel { Filtre = f, GerekenToplamGun = gerekenToplamGun };
 
         vm.Basvurular = await db.StajBasvurulari.Filtrele(f)
@@ -39,15 +47,17 @@ public static class TakipSorgusu
             .SatiraDonustur()
             .ToListAsync();
 
-        vm.Yillar = await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync();
+        vm.Yillar = AkademikYillar.Tamamla(await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().ToListAsync());
         var donemler = await db.AkademikDonemler.OrderByDescending(d => d.BaslangicTarihi).AsNoTracking().ToListAsync();
-        vm.Donemler = donemler.Select(d => new SelectListItem($"{d.AkademikYil} {d.DonemTipi.GorunenAd()}", d.DonemID.ToString(), d.DonemID == f.DonemID)).ToList();
+        // Dönemler akademik yıla göre gruplanır; seçilen yıla ait olmayanları sayfadaki betik gizler
+        var gruplar = donemler.Select(d => d.AkademikYil).Distinct().ToDictionary(y => y, y => new SelectListGroup { Name = y });
+        vm.Donemler = donemler.Select(d => new SelectListItem($"{d.AkademikYil} {d.DonemTipi.GorunenAd()}", d.DonemID.ToString(), d.DonemID == f.DonemID) { Group = gruplar[d.AkademikYil] }).ToList();
 
         // Şehir ve kurum filtreleri: yalnızca başvurusu olan firmalar listelenir
         var tr = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: false);
         var stajFirmalari = await db.Firmalar.Where(x => x.Basvurular.Any(b => b.Durum != BasvuruDurumu.Taslak))
             .Select(x => new { x.FirmaID, x.FirmaAdi, x.Sehir }).ToListAsync();
-        vm.Sehirler = stajFirmalari.Select(x => x.Sehir).Distinct().Order(tr).ToList();
+        vm.Sehirler = Iller.FiltreListesi(stajFirmalari.Select(x => x.Sehir));
         vm.Firmalar = stajFirmalari.OrderBy(x => x.FirmaAdi, tr)
             .Select(x => new SelectListItem(x.FirmaAdi, x.FirmaID.ToString(), x.FirmaID == f.FirmaID)).ToList();
 
@@ -96,13 +106,16 @@ public static class TakipSorgusu
     }
 
     // Komisyonun başarılı bulduğu stajlar (yıl/dönem/aşama/arama filtresine göre). Durum filtresi yok sayılır.
-    public static Task<List<StajBasvurusu>> BasarililarAsync(StajDbContext db, TakipFiltre f) =>
-        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Sehir = f.Sehir, FirmaID = f.FirmaID, KurumTuru = f.KurumTuru, Durum = BasvuruDurumu.Basarili })
+    public static async Task<List<StajBasvurusu>> BasarililarAsync(StajDbContext db, TakipFiltre f)
+    {
+        await DonemiYilaUydurAsync(db, f);
+        return await db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Sehir = f.Sehir, FirmaID = f.FirmaID, KurumTuru = f.KurumTuru, Durum = BasvuruDurumu.Basarili })
             .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
             .Include(b => b.Firma).Include(b => b.Donem)
             .Include(b => b.Sorumlu).ThenInclude(s => s!.Kullanici)
             .OrderBy(b => b.Donem.AkademikYil).ThenBy(b => b.Ogrenci.OgrenciNo).ThenBy(b => b.StajAsamasi)
             .AsNoTracking().ToListAsync();
+    }
 
     // Başarılı stajlar listesi: öğrenci işleri / mezuniyet ve bölüm arşivi için
     public static byte[] BasariliExcel(IEnumerable<StajBasvurusu> stajlar)

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Data;
 
@@ -29,6 +29,10 @@ public static class Iller
     private static string Anahtar(string ad) => ad.Trim().ToLower(Tr);
 
     // Yazılan ili listedeki doğru yazımına çevirir ("konya", "KONYA " → "Konya"); listede yoksa null
+    // Şehir filtreleri: 81 il her zaman listelenir; kayıtlarda il dışı bir şehir (yurt dışı) varsa sona eklenir
+    public static List<string> FiltreListesi(IEnumerable<string> kayitliSehirler) =>
+        Liste.Concat(kayitliSehirler.Where(s => !string.IsNullOrWhiteSpace(s) && Bul(s) is null).Distinct().Order(StringComparer.Create(Tr, false))).ToList();
+
     public static string? Bul(string? ad) =>
         string.IsNullOrWhiteSpace(ad) ? null : Anahtarlar.GetValueOrDefault(Anahtar(ad));
 

@@ -94,3 +94,32 @@ public class ArsivTestleri : IDisposable
         Assert.Equal(3, (await Ara(new ArsivFiltre { FirmaID = konyaId })).Count);
     }
 }
+
+public class AkademikYillarTestleri
+{
+    [Fact]
+    public void Kayitli_yillar_arasindaki_bosluklar_ve_su_anki_yil_doldurulur()
+    {
+        var yillar = StajOtomasyonu.Web.Infrastructure.AkademikYillar.Tamamla(["2015-2016", "2016-2017", "2023-2024", "2025-2026"], new DateTime(2026, 12, 5));
+        Assert.Equal(12, yillar.Count);
+        Assert.Equal("2026-2027", yillar[0]);
+        Assert.Equal("2015-2016", yillar[^1]);
+        Assert.Contains("2019-2020", yillar);
+    }
+
+    [Fact]
+    public void Kayit_yoksa_yalnizca_su_anki_akademik_yil_gelir() =>
+        Assert.Equal(["2025-2026"], StajOtomasyonu.Web.Infrastructure.AkademikYillar.Tamamla([], new DateTime(2026, 6, 1)));
+}
+
+public class SehirFiltresiTestleri
+{
+    [Fact]
+    public void Filtrede_81_il_ve_kayitlardaki_yurt_disi_sehirler_listelenir()
+    {
+        var liste = StajOtomasyonu.Web.Infrastructure.Iller.FiltreListesi(["Konya", "Berlin", "İzmir", "Berlin"]);
+        Assert.Equal(82, liste.Count);
+        Assert.Equal("Berlin", liste[^1]);
+        Assert.Contains("Zonguldak", liste);
+    }
+}

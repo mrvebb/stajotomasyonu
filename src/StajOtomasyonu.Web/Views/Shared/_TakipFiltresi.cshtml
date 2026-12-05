@@ -1,4 +1,4 @@
-@model TakipViewModel
+﻿@model TakipViewModel
 @* Komisyon takip ekranı ve tüm başvurular listesinde ortak filtre formu *@
 <form method="get" class="row g-2 align-items-end">
     <div class="col-md-2">
@@ -67,3 +67,26 @@
         </div>
     </div>
 </form>
+<script>
+    // Akademik yıl seçilince yalnızca o yılın dönemleri listelenir; dönem seçilince yıl da ona göre ayarlanır
+    (() => {
+        const yil = document.getElementById("Yil"), donem = document.getElementById("DonemID");
+        if (!yil || !donem) return;
+        const uygula = () => {
+            donem.querySelectorAll("optgroup").forEach(g => {
+                const gizle = yil.value !== "" && g.label !== yil.value;
+                g.hidden = gizle;
+                g.querySelectorAll("option").forEach(o => o.hidden = gizle);
+            });
+            const secili = donem.selectedOptions[0];
+            if (secili && secili.hidden) donem.value = "";
+        };
+        yil.addEventListener("change", uygula);
+        donem.addEventListener("change", () => {
+            const g = donem.selectedOptions[0]?.parentElement;
+            if (g && g.tagName === "OPTGROUP") yil.value = g.label;
+            uygula();
+        });
+        uygula();
+    })();
+</script>

@@ -43,7 +43,7 @@ public class IstatistikServisi(StajDbContext db, AyarServisi ayarServisi)
         return new IstatistikViewModel
         {
             Yil = yil,
-            Yillar = await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync(),
+            Yillar = Infrastructure.AkademikYillar.Tamamla(await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().ToListAsync()),
             Genel = Ozet("Genel", kayitlar.Select(k => k.Durum)),
             StajyerSayisi = stajlar.Select(s => s.OgrenciID).Distinct().Count(),
             FirmaSayisi = stajlar.Select(s => s.FirmaID).Distinct().Count(),

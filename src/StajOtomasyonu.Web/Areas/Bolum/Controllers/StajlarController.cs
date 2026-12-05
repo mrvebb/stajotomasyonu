@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Data;
@@ -22,6 +22,7 @@ public class StajlarController(StajDbContext db, AyarServisi ayarServisi) : Cont
 
     public async Task<IActionResult> Excel(TakipFiltre filtre)
     {
+        await TakipSorgusu.DonemiYilaUydurAsync(db, filtre);
         var satirlar = await db.StajBasvurulari.Filtrele(filtre).OrderByDescending(b => b.BaslangicTarihi).SatiraDonustur().ToListAsync();
         return File(TakipSorgusu.Excel(satirlar), ExcelTablosu.IcerikTipi, $"tum-stajlar-{DateTime.Now:yyyyMMdd-HHmm}.xlsx");
     }

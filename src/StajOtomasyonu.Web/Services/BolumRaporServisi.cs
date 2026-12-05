@@ -18,8 +18,8 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     private const int DegerlendirmeUyariGun = 14;
     private const int DefterOnayUyariGun = 7;
 
-    public Task<List<string>> YillarAsync() =>
-        db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync();
+    public async Task<List<string>> YillarAsync() =>
+        Infrastructure.AkademikYillar.Tamamla(await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().ToListAsync());
 
     private IQueryable<StajBasvurusu> Basvurular(string? yil)
     {

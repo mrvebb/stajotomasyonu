@@ -33,7 +33,7 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
         var vm = new FirmaHavuzuViewModel
         {
             Arama = arama, Sehir = sehir, Alan = alan,
-            Sehirler = await db.Firmalar.Where(f => f.OnayDurumu == FirmaOnayDurumu.Uygun).Select(f => f.Sehir).Distinct().OrderBy(s => s).ToListAsync(),
+            Sehirler = Iller.FiltreListesi(await db.Firmalar.Where(f => f.OnayDurumu == FirmaOnayDurumu.Uygun).Select(f => f.Sehir).Distinct().ToListAsync()),
             Firmalar = (await q
                 .Select(f => new HavuzFirmasi(f.FirmaID, f.FirmaAdi, f.FaaliyetAlani, f.Sektor, f.Sehir, f.YurtDisiMi,
                     f.Basvurular.Count(b => IstatistikServisi.StajaBaslamis.Contains(b.Durum)),
