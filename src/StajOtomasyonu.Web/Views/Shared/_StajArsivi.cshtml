@@ -1,0 +1,119 @@
+@model ArsivViewModel
+@* Staj arşivi (Komisyon ve Bölüm Başkanı ortak). İşlemi tamamlanan stajlar akademik yıllara göre gruplanır. *@
+@{
+    var f = Model.Filtre;
+    string DetayKontrolcusu(ArsivSatiri s) =>
+        Model.Alan == "Bolum" ? "Stajlar" : Durumlar.DefterliDurumlar.Contains(s.Durum) ? "Degerlendirme" : "Basvurular";
+}
+<div class="su-kart mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h2 class="su-kart-baslik kucuk mb-1">Staj Arşivi</h2>
+            <p class="small text-secondary mb-0">
+                Komisyon sonucu ilan ettiğinde (Başarılı / Başarısız) veya staj iptal edildiğinde staj dosyası kendiliğinden arşive geçer.
+                Kayıtlar silinmez; geçmiş yılların belgeleri, defter günleri, Form 4 ve komisyon kararları staj dosyasından açılabilir.
+            </p>
+        </div>
+        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-Ogrenci="@f.Ogrenci" asp-route-Sehir="@f.Sehir"
+           asp-route-FirmaID="@f.FirmaID" asp-route-KurumTuru="@f.KurumTuru" asp-route-Sonuc="@f.Sonuc"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
+    </div>
+
+    @if (Model.TumYillar.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-1 mt-3" aria-label="Akademik yıllar">
+            <a class="btn btn-sm @(string.IsNullOrEmpty(f.Yil) ? "btn-su" : "btn-outline-secondary")" asp-action="Index">Tüm yıllar</a>
+            @foreach (var y in Model.TumYillar)
+            {
+                <a class="btn btn-sm @(y == f.Yil ? "btn-su" : "btn-outline-secondary")" asp-action="Index" asp-route-Yil="@y">@y</a>
+            }
+        </div>
+    }
+
+    <form method="get" class="row g-2 align-items-end mt-2">
+        <input type="hidden" name="Yil" value="@f.Yil" />
+        <div class="col-md-3">
+            <label class="form-label small" for="Ogrenci">Öğrenci (ad / numara)</label>
+            <input class="form-control form-control-sm" id="Ogrenci" name="Ogrenci" value="@f.Ogrenci" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="Sehir">Şehir</label>
+            <select class="form-select form-select-sm" id="Sehir" name="Sehir">
+                <option value="">Tümü</option>
+                @foreach (var s in Model.Sehirler)
+                {
+                    <option value="@s" selected="@(s == f.Sehir)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="FirmaID">Kurum</label>
+            <select class="form-select form-select-sm" id="FirmaID" name="FirmaID" asp-items="Model.Firmalar"><option value="">Tümü</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="KurumTuru">Kurum türü</label>
+            <select class="form-select form-select-sm" id="KurumTuru" name="KurumTuru">
+                <option value="">Tümü</option>
+                @foreach (var t in Enum.GetValues<KurumTuru>())
+                {
+                    <option value="@t" selected="@(t == f.KurumTuru)">@t.GorunenAd()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="Sonuc">Sonuç</label>
+            <div class="input-group input-group-sm">
+                <select class="form-select form-select-sm" id="Sonuc" name="Sonuc">
+                    <option value="">Tümü</option>
+                    @foreach (var d in StajOtomasyonu.Web.Infrastructure.ArsivSorgusu.ArsivDurumlari)
+                    {
+                        <option value="@d" selected="@(d == f.Sonuc)">@d.GorunenAd()</option>
+                    }
+                </select>
+                <button class="btn btn-su" aria-label="Filtrele"><i class="bi bi-funnel"></i></button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (Model.Yillar.Count == 0)
+{
+    <div class="su-kart"><div class="bos-durum"><i class="bi bi-archive"></i>Filtreye uyan arşiv kaydı yok.</div></div>
+}
+@foreach (var y in Model.Yillar)
+{
+    <div class="su-kart mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 class="su-kart-baslik kucuk mb-0"><i class="bi bi-archive me-1"></i>@y.AkademikYil · @y.Stajlar.Count staj</h3>
+            <div class="small">
+                <span class="rozet rozet-yesil">@y.Basarili başarılı</span>
+                @if (y.Basarisiz > 0) { <span class="rozet rozet-kirmizi ms-1">@y.Basarisiz başarısız</span> }
+                @if (y.Iptal > 0) { <span class="rozet ms-1">@y.Iptal iptal</span> }
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Öğrenci</th><th>Kurum</th><th>Aşama</th><th>Tarihler</th><th>Sonuç</th><th>Arşive alınma</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in y.Stajlar)
+                    {
+                        <tr>
+                            <td data-etiket="Öğrenci">
+                                <div class="fw-medium">@s.OgrenciAdSoyad @if (s.MezunMu) { <span class="rozet ms-1">Mezun</span> }</div>
+                                <small class="text-secondary">@s.OgrenciNo</small>
+                            </td>
+                            <td data-etiket="Kurum">@s.FirmaAdi<div><small class="text-secondary">@s.Sehir · @s.KurumTuru.GorunenAd()</small></div></td>
+                            <td data-etiket="Aşama">@s.StajAsamasi.GorunenAd()<div><small class="text-secondary">@s.Donem</small></div></td>
+                            <td data-etiket="Tarihler" class="small text-nowrap">@s.BaslangicTarihi.ToString("dd.MM.yyyy") – @s.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td data-etiket="Sonuç">
+                                <span class="rozet @s.Durum.RozetSinifi()">@s.Durum.GorunenAd()</span>
+                                @if (s.KabulEdilenGun is int gun && s.Durum == BasvuruDurumu.Basarili) { <div><small class="text-secondary">@gun gün</small></div> }
+                            </td>
+                            <td data-etiket="Arşive alınma" class="small">@(s.ArsivTarihi?.ToString("dd.MM.yyyy") ?? "—")<div><small class="text-secondary">@s.EvrakSayisi belge</small></div></td>
+                            <td class="text-end"><a class="btn btn-sm btn-su" asp-area="@Model.Alan" asp-controller="@DetayKontrolcusu(s)" asp-action="Detay" asp-route-id="@s.BasvuruID">Staj dosyası</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

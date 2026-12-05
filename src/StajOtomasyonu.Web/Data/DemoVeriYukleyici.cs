@@ -55,7 +55,7 @@ public static class DemoVeriYukleyici
             // Sigorta işlemleri KPTO'ya geçmeden önce oluşan demo bildirimleri
             await db.Bildirimler.Where(b => b.Mesaj.Contains("fakülte sekreterliği tarafından"))
                 .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mesaj, b => b.Mesaj.Replace("fakülte sekreterliği tarafından", "KPTO tarafından")));
-            await MezunOgrenciEkleAsync(db, dosyalar, eImza);
+            await MezunOgrencileriEkleAsync(db, dosyalar, eImza);
             return;
         }
 
@@ -301,30 +301,108 @@ public static class DemoVeriYukleyici
             d.Imza = eImza.Imzala(ImzaBelgeTuru.IsyeriDegerlendirmesi, d.DegerlendirmeID, d.SorumluID, d.Sorumlu.KullaniciID, EImzaServisi.Form4Ozeti(d), "127.0.0.1", "Demo verisi", d.DegerlendirmeTarihi);
         await db.SaveChangesAsync();
 
-        await MezunOgrenciEkleAsync(db, dosyalar, eImza);
+        await MezunOgrencileriEkleAsync(db, dosyalar, eImza);
     }
 
-    // Mezun öğrenci örneği (sunum: mezun erişimi ve geçmiş yılların staj arşivi).
-    // Zeynep Arslan (223301058): Staj 1'i 2024 yazında Konya'da, Staj 2'yi 2025 yazında Ankara'da tamamladı, ikisi de BAŞARILI;
-    // 2025'te mezun oldu. Hesabı salt okunurdur. Daha önce kurulmuş demo veritabanlarına da bir kez eklenir.
-    private const string MezunOgrenciNo = "223301058";
+    // Mezun öğrenci örnekleri (sunum: mezun erişimi ve geçmiş yılların staj arşivi). İki stajı da BAŞARILI; hesapları salt okunurdur.
+    // Daha önce kurulmuş demo veritabanlarına da bir kez eklenir.
+    private record MezunStaji(string FirmaAdi, string SorumluEposta, string AkademikYil, string Departman, DateOnly Baslangic, DateTime Mulakat, DateTime Sonuc, string Gorus);
+    private record MezunOrnegi(string No, string TcknIlk9, string Ad, string Soyad, string Telefon, DateTime HesapTarihi, DateOnly MezuniyetTarihi,
+        MezunStaji Staj1, MezunStaji Staj2);
 
-    private static async Task MezunOgrenciEkleAsync(StajDbContext db, DosyaServisi dosyalar, EImzaServisi eImza)
+    private static readonly MezunOrnegi[] MezunOrnekleri =
+    [
+        // Zeynep Arslan: Staj 1 2024 yazında Konya'da, Staj 2 2025 yazında Ankara'da; 2025'te mezun
+        new("223301058", "100000058", "Zeynep", "Arslan", "0555 000 00 58", new DateTime(2023, 10, 2, 10, 0, 0), new DateOnly(2025, 9, 12),
+            new("Konya Yazılım Teknolojileri A.Ş.", "muhendis@konyayazilim.example", "2023-2024", "Yazılım Geliştirme", new(2024, 7, 16), new DateTime(2024, 9, 25, 14, 0, 0), new DateTime(2024, 9, 27, 15, 0, 0),
+                "Verilen görevleri zamanında ve özenle tamamladı; ekip çalışmasına yatkın."),
+            new("Başkent Bilişim Teknolojileri A.Ş.", "muhendis@baskentbilisim.example", "2024-2025", "Siber Güvenlik", new(2025, 6, 16), new DateTime(2025, 8, 27, 14, 0, 0), new DateTime(2025, 8, 29, 15, 0, 0),
+                "Güvenlik testlerinde analitik düşünme becerisini gösterdi; raporlarını düzenli hazırladı.")),
+        // Ahmet Kaya: 10 yıl önceki kayıt (arşiv örneği). Staj 1 2016 yazında Konya'da, Staj 2 2017 yazında İzmir'de; 2018'de mezun
+        new("123301015", "100000015", "Ahmet", "Kaya", "0555 000 00 15", new DateTime(2012, 10, 1, 10, 0, 0), new DateOnly(2018, 6, 29),
+            new("Konya Yazılım Teknolojileri A.Ş.", "muhendis@konyayazilim.example", "2015-2016", "Yazılım Geliştirme", new(2016, 7, 11), new DateTime(2016, 9, 21, 14, 0, 0), new DateTime(2016, 9, 23, 15, 0, 0),
+                "Masaüstü uygulama geliştirmede istekliydi; verilen işleri titizlikle tamamladı."),
+            new(EgeAg, EgeSorumluEposta, "2016-2017", "Ağ ve Sistem Yönetimi", new(2017, 8, 7), new DateTime(2017, 9, 20, 14, 0, 0), new DateTime(2017, 9, 22, 15, 0, 0),
+                "Sunucu ve ağ altyapısı işlerinde sorumluluk aldı; dokümantasyonu düzenliydi.")),
+    ];
+
+    // Ahmet Kaya'nın Staj 2'si Ege Ağ ve Siber Güvenlik'te (İzmir), bu kurumun sorumlusu Mehmet Demir ile yapılmıştır
+    private const string EgeAg = "Ege Ağ ve Siber Güvenlik Ltd. Şti.";
+    private const string EgeSorumluEposta = "muhendis@egeag.example";
+
+    private static async Task MezunOgrencileriEkleAsync(StajDbContext db, DosyaServisi dosyalar, EImzaServisi eImza)
     {
+        await EgeSorumlusuEkleAsync(db);
+        await AhmetinEskiStaj2KaydiniKaldirAsync(db);
+        foreach (var m in MezunOrnekleri)
+            await MezunOgrenciEkleAsync(db, dosyalar, eImza, m);
+    }
+
+    // Ege Ağ ve Siber Güvenlik'e iş yeri sorumlusu (demo veritabanında, bir kez)
+    private static async Task EgeSorumlusuEkleAsync(StajDbContext db)
+    {
+        var ege = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == EgeAg);
+        if (ege is null || await db.Kullanicilar.AnyAsync(k => k.Email == EgeSorumluEposta)) return;
+        var k = new Kullanici { Email = EgeSorumluEposta, Rol = Rol.IsyeriSorumlusu, Ad = "Mehmet", Soyad = "Demir", Telefon = "0532 000 00 03" };
+        k.SifreHash = new PasswordHasher<Kullanici>().HashPassword(k, DemoSifre);
+        db.IsyeriSorumlulari.Add(new IsyeriSorumlusu
+        {
+            Kullanici = k, Firma = ege, Unvan = "Ağ ve Sistem Yöneticisi", MezuniyetBolumu = MezuniyetBolumu.BilgisayarMuhendisligi,
+            MezunUniversite = "Ege Üniversitesi", MezuniyetYili = 2010
+        });
+        await db.SaveChangesAsync();
+    }
+
+    // Ahmet Kaya ilk sürümde Staj 2'yi Başkent Bilişim'de yapmış olarak eklenmişti. Bu demo kayıt bir kez kaldırılır ve
+    // öğrenci Staj 2'si Ege Ağ'da olacak şekilde yeniden eklenir. Yalnızca o eski demo kaydı varsa çalışır.
+    private static async Task AhmetinEskiStaj2KaydiniKaldirAsync(StajDbContext db)
+    {
+        var ahmet = await db.Ogrenciler.Include(o => o.Kullanici)
+            .Include(o => o.Basvurular).ThenInclude(b => b.DefterGunleri)
+            .Include(o => o.Basvurular).ThenInclude(b => b.IsyeriDegerlendirmesi)
+            .FirstOrDefaultAsync(o => o.OgrenciNo == "123301015" && o.MezunMu
+                && o.Basvurular.Any(b => b.StajAsamasi == StajAsamasi.Staj2 && b.Firma.FirmaAdi == "Başkent Bilişim Teknolojileri A.Ş."));
+        if (ahmet is null) return;
+
+        var imzalar = ahmet.Basvurular.SelectMany(b => b.DefterGunleri.Select(g => g.ImzaID))
+            .Concat(ahmet.Basvurular.Select(b => b.IsyeriDegerlendirmesi?.ImzaID))
+            .OfType<int>().ToList();
+        try
+        {
+            // Başvuruya bağlı evrak, defter, karar ve Form 4 kayıtları başvuruyla birlikte silinir (cascade).
+            // SaveChanges tek işlemdir: biri başarısız olursa hiçbiri silinmez.
+            db.StajBasvurulari.RemoveRange(ahmet.Basvurular);
+            db.Ogrenciler.Remove(ahmet);
+            db.Kullanicilar.Remove(ahmet.Kullanici);
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Demo kaydına başka veri bağlanmışsa olduğu gibi bırakılır
+            db.ChangeTracker.Clear();
+            return;
+        }
+        // Silinen günlerin ve Form 4'ün e-imza kayıtları
+        await db.ElektronikImzalar.Where(i => imzalar.Contains(i.ImzaID)).ExecuteDeleteAsync();
+    }
+
+    private static async Task MezunOgrenciEkleAsync(StajDbContext db, DosyaServisi dosyalar, EImzaServisi eImza, MezunOrnegi m)
+    {
+        var MezunOgrenciNo = m.No;
         if (await db.Ogrenciler.AnyAsync(o => o.OgrenciNo == MezunOgrenciNo)) return;
         var email = Dogrulama.OgrenciEpostasi(MezunOgrenciNo);
-        var tckn = Dogrulama.TcknTamamla("100000058");
+        var tckn = Dogrulama.TcknTamamla(m.TcknIlk9);
         if (await db.Kullanicilar.AnyAsync(k => k.Email == email) || await db.Ogrenciler.AnyAsync(o => o.TCKN == tckn)) return;
 
         // Yalnızca demo veritabanında: demo firmaları, sorumluları, komisyon ve KPTO hesapları bulunmalı
-        var konya = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == "Konya Yazılım Teknolojileri A.Ş.");
-        var baskent = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == "Başkent Bilişim Teknolojileri A.Ş.");
-        var muh1 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == "muhendis@konyayazilim.example");
-        var muh2 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == "muhendis@baskentbilisim.example");
+        var firma1 = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == m.Staj1.FirmaAdi);
+        var firma2 = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == m.Staj2.FirmaAdi);
+        var sorumlu1 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == m.Staj1.SorumluEposta);
+        var sorumlu2 = await db.IsyeriSorumlulari.Include(s => s.Kullanici).FirstOrDefaultAsync(s => s.Kullanici.Email == m.Staj2.SorumluEposta);
         var baskan = await db.KomisyonUyeleri.FirstOrDefaultAsync(u => u.Kullanici.Email == "onur.inan@selcuk.edu.tr");
         var uye = await db.KomisyonUyeleri.FirstOrDefaultAsync(u => u.Kullanici.Email == "yusuf.eryesil@selcuk.edu.tr");
         var kpto = await db.Kullanicilar.FirstOrDefaultAsync(k => k.Email == KptoEmail);
-        if (konya is null || baskent is null || muh1 is null || muh2 is null || baskan is null || uye is null || kpto is null) return;
+        if (firma1 is null || firma2 is null || sorumlu1 is null || sorumlu2 is null || baskan is null || uye is null || kpto is null) return;
 
         var tatiller = (await db.ResmiTatiller.Select(t => t.Tarih).ToListAsync()).ToHashSet();
         var tipler = await db.EvrakTipleri.ToDictionaryAsync(t => t.Kod);
@@ -338,25 +416,25 @@ public static class DemoVeriYukleyici
                 BaslangicTarihi = new(takvimYili, 6, 15), BitisTarihi = new(takvimYili, 9, 19),
                 BasvuruSonTarihi = new(takvimYili, 5, 24), EvrakSonTarihi = new(takvimYili, 6, 7), RaporSonTarihi = new(takvimYili, 9, 30), AktifMi = false
             };
-        var yaz2024 = await DonemAsync("2023-2024", 2024);
-        var yaz2025 = await DonemAsync("2024-2025", 2025);
+        var donem1 = await DonemAsync(m.Staj1.AkademikYil, m.Staj1.Baslangic.Year);
+        var donem2 = await DonemAsync(m.Staj2.AkademikYil, m.Staj2.Baslangic.Year);
 
-        var kullanici = new Kullanici { Email = email, Rol = Rol.Ogrenci, Ad = "Zeynep", Soyad = "Arslan", Telefon = "0555 000 00 58",
-            OlusturmaTarihi = new DateTime(2023, 10, 2, 10, 0, 0) };
+        var kullanici = new Kullanici { Email = email, Rol = Rol.Ogrenci, Ad = m.Ad, Soyad = m.Soyad, Telefon = m.Telefon,
+            OlusturmaTarihi = m.HesapTarihi };
         kullanici.SifreHash = new PasswordHasher<Kullanici>().HashPassword(kullanici, DemoSifre);
-        var zeynep = new Ogrenci
+        var mezun = new Ogrenci
         {
             Kullanici = kullanici, OgrenciNo = MezunOgrenciNo, TCKN = tckn, Sinif = 4, TamamlananYariyil = 8,
-            MezunMu = true, MezuniyetTarihi = new DateOnly(2025, 9, 12)
+            MezunMu = true, MezuniyetTarihi = m.MezuniyetTarihi
         };
-        db.Ogrenciler.Add(zeynep);
+        db.Ogrenciler.Add(mezun);
 
         StajBasvurusu Staj(Firma f, IsyeriSorumlusu s, AkademikDonem d, StajAsamasi a, string departman, DateOnly baslangic)
         {
             var bitis = IsGunuHesaplayici.BitisTarihiHesapla(baslangic, 20, false, tatiller);
             return new StajBasvurusu
             {
-                Ogrenci = zeynep, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu,
+                Ogrenci = mezun, Firma = f, Sorumlu = s, Donem = d, StajAsamasi = a, StajTuru = StajTuru.Zorunlu,
                 SigortaBeyani = SigortaBeyani.AiledenGssVar, StajDonemiTipi = StajDonemiTipi.YazTatili,
                 Departman = departman, BaslangicTarihi = baslangic, BitisTarihi = bitis,
                 ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(baslangic, bitis, false, tatiller),
@@ -368,14 +446,12 @@ public static class DemoVeriYukleyici
             };
         }
 
-        var staj1 = Staj(konya, muh1, yaz2024, StajAsamasi.Staj1, "Yazılım Geliştirme", new(2024, 7, 16));
-        var staj2 = Staj(baskent, muh2, yaz2025, StajAsamasi.Staj2, "Siber Güvenlik", new(2025, 6, 16));
+        var staj1 = Staj(firma1, sorumlu1, donem1, StajAsamasi.Staj1, m.Staj1.Departman, m.Staj1.Baslangic);
+        var staj2 = Staj(firma2, sorumlu2, donem2, StajAsamasi.Staj2, m.Staj2.Departman, m.Staj2.Baslangic);
         var sonuclar = new[]
         {
-            (Staj: staj1, Sorumlu: muh1, Mulakat: new DateTime(2024, 9, 25, 14, 0, 0), Sonuc: new DateTime(2024, 9, 27, 15, 0, 0),
-                Gorus: "Verilen görevleri zamanında ve özenle tamamladı; ekip çalışmasına yatkın."),
-            (Staj: staj2, Sorumlu: muh2, Mulakat: new DateTime(2025, 8, 27, 14, 0, 0), Sonuc: new DateTime(2025, 8, 29, 15, 0, 0),
-                Gorus: "Güvenlik testlerinde analitik düşünme becerisini gösterdi; raporlarını düzenli hazırladı."),
+            (Staj: staj1, Sorumlu: staj1.Sorumlu!, m.Staj1.Mulakat, m.Staj1.Sonuc, m.Staj1.Gorus),
+            (Staj: staj2, Sorumlu: staj2.Sorumlu!, m.Staj2.Mulakat, m.Staj2.Sonuc, m.Staj2.Gorus),
         };
         foreach (var (b, s, mulakat, sonuc, gorus) in sonuclar)
         {
@@ -397,7 +473,7 @@ public static class DemoVeriYukleyici
             foreach (var kod in new[] { EvrakKodlari.Form1, EvrakKodlari.Form2, EvrakKodlari.Spas, EvrakKodlari.Sgk, EvrakKodlari.Rapor })
             {
                 var tip = tipler[kod];
-                var icerik = DemoPdf.Olustur(tip.Ad, "Selcuk Universitesi Bilgisayar Muhendisligi", $"Ogrenci: Zeynep Arslan ({MezunOgrenciNo})",
+                var icerik = DemoPdf.Olustur(tip.Ad, "Selcuk Universitesi Bilgisayar Muhendisligi", $"Ogrenci: {m.Ad} {m.Soyad} ({MezunOgrenciNo})",
                     $"Kurum: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
                 var dosya = await dosyalar.KaydetAsync(icerik, "basvurular/demo", $"{kod.ToLowerInvariant()}-{MezunOgrenciNo}-{b.StajAsamasi.ToString().ToLowerInvariant()}.pdf");
                 var tarih = b.GonderimTarihi!.Value.AddDays(-1);

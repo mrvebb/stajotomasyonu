@@ -56,6 +56,7 @@ public static class PanelMenusu
             new("İzin Talepleri", "bi-bandaid", "Izinler"),
             new("SGK Giriş Listeleri", "bi-file-earmark-excel", "SgkListeleri"),
             new("Yıllara Göre Takip", "bi-bar-chart", "Takip"),
+            new("Staj Arşivi", "bi-archive", "Arsiv"),
             Istatistik,
             Mezuniyet,
             new("Tüm Başvurular", "bi-folder2-open", "Basvurular", Area: Yonetim, Grup: "Yönetim"),
@@ -95,6 +96,7 @@ public static class PanelMenusu
         [
             new("Genel Bakış", "bi-speedometer2", "Panel"),
             new("Tüm Stajlar", "bi-folder2-open", "Stajlar", Grup: "Stajlar"),
+            new("Staj Arşivi", "bi-archive", "Arsiv"),
             new("Öğrenciler ve Mezuniyet", "bi-mortarboard", "Raporlar", "Mezuniyet", ""),
             new("SGK Takibi", "bi-shield-check", "Sgk"),
             new("Staj Kurumları", "bi-buildings", "Firmalar", Grup: "Başarı Raporları"),
