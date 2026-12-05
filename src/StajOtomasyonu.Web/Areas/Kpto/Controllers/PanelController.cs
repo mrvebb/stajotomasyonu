@@ -82,7 +82,7 @@ public class PanelController(StajDbContext db, AyarServisi ayarServisi, DosyaSer
         var excel = new ExcelTablosu("SGK Girişleri")
             .Aciklama($"SGK işe giriş bildirimi yapılan stajyerler · KPTO → Staj Komisyonu · {simdi:dd.MM.yyyy HH:mm} · {basvurular.Count} öğrenci")
             .BosSatir()
-            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Staj", "Dönem", "Firma", "Şehir",
+            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Staj", "Dönem", "Kurum", "Şehir",
                 "Staj Başlangıç", "Staj Bitiş", "İş Günü", "SGK Giriş Tarihi", "SGK Belge No", "SGK Çıkış Tarihi", "İşlemi Yapan", "İşlem Tarihi");
         foreach (var b in basvurular)
             excel.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, (int)b.Ogrenci.Sinif,

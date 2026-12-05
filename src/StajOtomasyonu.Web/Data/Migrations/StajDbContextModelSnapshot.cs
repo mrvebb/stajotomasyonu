@@ -366,7 +366,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         new
                         {
                             EvrakTipiID = 1,
-                            Aciklama = "İşyerine başvuru için kullanılır (opsiyonel).",
+                            Aciklama = "İş yerine başvuru için kullanılır (opsiyonel).",
                             Ad = "Form 1 - Staj Başvuru Formu",
                             Kod = "FORM1",
                             Sira = 1,
@@ -376,7 +376,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         new
                         {
                             EvrakTipiID = 2,
-                            Aciklama = "Öğrenci ve işyeri tarafından ıslak imzalı doldurulur. Asıl nüshalar staj komisyonuna teslim edilir.",
+                            Aciklama = "Öğrenci ve iş yeri tarafından ıslak imzalı doldurulur. Asıl nüshalar staj komisyonuna teslim edilir.",
                             Ad = "Form 2 - Staj Kabul Formu",
                             Kod = "FORM2",
                             Sira = 2,
@@ -436,7 +436,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         new
                         {
                             EvrakTipiID = 8,
-                            Aciklama = "GİZLİ. İşyeri sorumlusu sistem üzerinden doldurur; taranmış nüsha da yüklenebilir.",
+                            Aciklama = "GİZLİ. İş yeri sorumlusu sistem üzerinden doldurur; taranmış nüsha da yüklenebilir.",
                             Ad = "Form 4 - Staj Değerlendirme Formu",
                             Kod = "FORM4",
                             Sira = 8,
@@ -466,7 +466,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         new
                         {
                             EvrakTipiID = 11,
-                            Aciklama = "İşyerinin stajyere ödediği staj ücretinin banka dekontu. Her ödeme için ayrı yüklenir; KPTO tarafından kontrol edilir.",
+                            Aciklama = "İş yerinin stajyere ödediği staj ücretinin banka dekontu. Her ödeme için ayrı yüklenir; KPTO tarafından kontrol edilir.",
                             Ad = "Staj Ücreti Dekontu",
                             Kod = "DEKONT",
                             Sira = 11,

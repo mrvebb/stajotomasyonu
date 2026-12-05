@@ -1,6 +1,6 @@
 @model List<StajOtomasyonu.Web.Areas.KomisyonPaneli.Controllers.FirmaSatiri>
 @{
-    ViewData["Title"] = "Firma Uygunluk";
+    ViewData["Title"] = "Kurum Uygunluk";
     var secili = (FirmaOnayDurumu?)ViewBag.Durum;
     var sayilar = (Dictionary<FirmaOnayDurumu, int>)ViewBag.Sayilar;
 }
@@ -17,19 +17,19 @@
         <h2 class="su-kart-baslik kucuk">Staj Yerleri</h2>
         <form method="get" class="d-flex gap-2">
             <input type="hidden" name="durum" value="@(secili?.ToString() ?? "tumu")" />
-            <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Firma veya şehir ara" />
+            <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Kurum veya şehir ara" />
             <button class="btn btn-sm btn-su"><i class="bi bi-search"></i></button>
         </form>
     </div>
     @if (Model.Count == 0)
     {
-        <div class="bos-durum"><i class="bi bi-buildings"></i>Bu listede firma yok.</div>
+        <div class="bos-durum"><i class="bi bi-buildings"></i>Bu listede kurum yok.</div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table su-tablo">
-                <thead><tr><th>Firma</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Durum</th><th></th></tr></thead>
+                <thead><tr><th>Kurum</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Durum</th><th></th></tr></thead>
                 <tbody>
                     @foreach (var f in Model)
                     {

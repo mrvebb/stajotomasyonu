@@ -9,10 +9,10 @@ public enum Rol
 {
     [Display(Name = "Öğrenci")] Ogrenci,
     [Display(Name = "Komisyon Üyesi")] Komisyon,
-    [Display(Name = "İşyeri Sorumlusu")] IsyeriSorumlusu,
+    [Display(Name = "İş Yeri Sorumlusu")] IsyeriSorumlusu,
     // Stajyerlerin sigorta (SGK işe giriş / işten ayrılış) işlemlerini ve staj ücreti dekontlarını takip eden KPTO personeli
     [Display(Name = "KPTO Personeli")] Kpto,
-    // Tüm sistemi salt okunur izler: stajlar, SGK, firmalar, komisyon ve işyeri sorumluları, başarı raporları
+    // Tüm sistemi salt okunur izler: stajlar, SGK, firmalar, komisyon ve iş yeri sorumluları, başarı raporları
     [Display(Name = "Bölüm Başkanı")] BolumBaskani
 }
 

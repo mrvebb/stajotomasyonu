@@ -1,20 +1,20 @@
 @model List<IsyeriSorumlusu>
 @{
-    ViewData["Title"] = "İşyeri Sorumluları";
+    ViewData["Title"] = "İş Yeri Sorumluları";
 }
 <div class="su-kart">
     <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
-        <h2 class="su-kart-baslik kucuk">İşyeri Sorumluları (@Model.Count)</h2>
+        <h2 class="su-kart-baslik kucuk">İş Yeri Sorumluları (@Model.Count)</h2>
         <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-person-plus me-1"></i> Yeni Sorumlu</a>
     </div>
     <div class="alert alert-info small"><i class="bi bi-info-circle"></i> Öğrencinin başvurusuyla açılan sorumlu hesaplarının şifresi bilinmez. "Hiç giriş yapmadı" olanların şifresini <i class="bi bi-key"></i> ile sıfırlayıp sorumluya iletiniz.</div>
     <form method="get" class="d-flex gap-2 mb-3">
-        <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Ad, firma veya e-posta ara" />
+        <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Ad, kurum veya e-posta ara" />
         <button class="btn btn-sm btn-su"><i class="bi bi-search"></i></button>
     </form>
     <div class="table-responsive">
         <table class="table su-tablo">
-            <thead><tr><th>Sorumlu</th><th>Firma</th><th>Mezuniyet</th><th>Stajyer</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
+            <thead><tr><th>Sorumlu</th><th>Kurum</th><th>Mezuniyet</th><th>Stajyer</th><th>Hesap</th><th class="text-end">İşlem</th></tr></thead>
             <tbody>
                 @foreach (var s in Model)
                 {

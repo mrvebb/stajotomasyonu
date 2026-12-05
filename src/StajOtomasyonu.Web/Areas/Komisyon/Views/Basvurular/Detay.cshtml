@@ -22,7 +22,7 @@
                 <li>
                     @if (b.Firma.OnayDurumu == FirmaOnayDurumu.Uygun) { <i class="bi bi-check-circle-fill text-success"></i> }
                     else { <i class="bi bi-exclamation-circle-fill text-warning"></i> }
-                    <span>Firma uygunluğu: <strong>@b.Firma.OnayDurumu.GorunenAd()</strong></span>
+                    <span>Kurum uygunluğu: <strong>@b.Firma.OnayDurumu.GorunenAd()</strong></span>
                 </li>
                 <li>
                     @if (b.Sorumlu is not null) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
@@ -45,16 +45,16 @@
             @if (b.Firma.OnayDurumu != FirmaOnayDurumu.Uygun)
             {
                 <div class="border rounded-3 p-3 mt-3" style="background:var(--su-zemin)">
-                    <div class="fw-semibold small mb-2">Firma Uygunluk Kararı</div>
+                    <div class="fw-semibold small mb-2">Kurum Uygunluk Kararı</div>
                     <form asp-controller="Firmalar" asp-action="Karar" asp-route-id="@b.FirmaID" method="post">
                         <input type="hidden" name="donusBasvuruId" value="@b.BasvuruID" />
                         <textarea name="aciklama" class="form-control form-control-sm mb-2" rows="2" maxlength="1000" placeholder="Açıklama (ör. bilgisayar mühendisi istihdam ediyor)"></textarea>
                         <div class="d-flex gap-2">
-                            <button name="durum" value="@FirmaOnayDurumu.Uygun" class="btn btn-sm btn-success flex-fill">Firma Uygun</button>
+                            <button name="durum" value="@FirmaOnayDurumu.Uygun" class="btn btn-sm btn-success flex-fill">Kurum Uygun</button>
                             <button name="durum" value="@FirmaOnayDurumu.UygunDegil" class="btn btn-sm btn-outline-danger flex-fill">Uygun Değil</button>
                         </div>
                     </form>
-                    <a class="small d-block mt-2" asp-controller="Firmalar" asp-action="Detay" asp-route-id="@b.FirmaID">Firma ayrıntıları</a>
+                    <a class="small d-block mt-2" asp-controller="Firmalar" asp-action="Detay" asp-route-id="@b.FirmaID">Kurum ayrıntıları</a>
                 </div>
             }
         </div>

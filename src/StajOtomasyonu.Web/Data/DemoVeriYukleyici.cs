@@ -93,8 +93,8 @@ public static class DemoVeriYukleyici
         db.Kullanicilar.Add(BolumBaskani());
 
         // --- Bölüm Staj Komisyonu (bölümde ayrı sekreter yoktur; yönetim işlerini de komisyon yapar) ---
-        var baskan = new KomisyonUyesi { Kullanici = K("onur.inan@selcuk.edu.tr", Rol.Komisyon, "Onur", "İNAN"), Unvan = "Doç. Dr.", Gorev = KomisyonGorevi.Baskan };
-        var uye = new KomisyonUyesi { Kullanici = K("yusuf.eryesil@selcuk.edu.tr", Rol.Komisyon, "Yusuf", "ERYEŞİL"), Unvan = "Arş. Gör.", Gorev = KomisyonGorevi.Uye };
+        var baskan = new KomisyonUyesi { Kullanici = K("onur.inan@selcuk.edu.tr", Rol.Komisyon, "Onur", "İnan"), Unvan = "Doç. Dr.", Gorev = KomisyonGorevi.Baskan };
+        var uye = new KomisyonUyesi { Kullanici = K("yusuf.eryesil@selcuk.edu.tr", Rol.Komisyon, "Yusuf", "Eryeşil"), Unvan = "Arş. Gör.", Gorev = KomisyonGorevi.Uye };
         db.KomisyonUyeleri.AddRange(baskan, uye);
 
         // --- Firmalar (kurgusal; Selçuk Üniversitesi Bilgi İşlem dışında) ---
@@ -102,7 +102,7 @@ public static class DemoVeriYukleyici
         {
             FirmaAdi = "Konya Yazılım Teknolojileri A.Ş.", FaaliyetAlani = FaaliyetAlani.Yazilim, Sektor = "Kurumsal Yazılım",
             Adres = "Selçuklu Teknokent, Selçuklu", Sehir = "Konya", Telefon = "0332 111 11 11", Eposta = "ik@konyayazilim.example",
-            OnayDurumu = FirmaOnayDurumu.Uygun, OnayAciklamasi = "Bilgisayar mühendisi istihdam eden yazılım firması."
+            OnayDurumu = FirmaOnayDurumu.Uygun, OnayAciklamasi = "Bilgisayar mühendisi istihdam eden yazılım kurumu."
         };
         var baskentBilisim = new Firma
         {
@@ -136,7 +136,7 @@ public static class DemoVeriYukleyici
         };
         db.Firmalar.AddRange(konyaYazilim, baskentBilisim, egeAg, bogaziciBulut, uludagElektronik, suBilgiIslem);
 
-        // --- İşyeri sorumluları ---
+        // --- İş yeri sorumluları ---
         var muh1 = new IsyeriSorumlusu { Kullanici = K("muhendis@konyayazilim.example", Rol.IsyeriSorumlusu, "Burak", "Öztürk", "0532 000 00 01"), Firma = konyaYazilim, Unvan = "Yazılım Takım Lideri", MezuniyetBolumu = MezuniyetBolumu.BilgisayarMuhendisligi, MezunUniversite = "Selçuk Üniversitesi", MezuniyetYili = 2014 };
         var muh2 = new IsyeriSorumlusu { Kullanici = K("muhendis@baskentbilisim.example", Rol.IsyeriSorumlusu, "Elif", "Şahin", "0532 000 00 02"), Firma = baskentBilisim, Unvan = "Kıdemli Yazılım Mühendisi", MezuniyetBolumu = MezuniyetBolumu.BilgisayarMuhendisligi, MezunUniversite = "Orta Doğu Teknik Üniversitesi", MezuniyetYili = 2017 };
         db.IsyeriSorumlulari.AddRange(muh1, muh2);
@@ -172,7 +172,7 @@ public static class DemoVeriYukleyici
         {
             var tip = tipler[kod];
             var icerik = DemoPdf.Olustur(tip.Ad, "Selcuk Universitesi Bilgisayar Muhendisligi", $"Ogrenci: {b.Ogrenci.Kullanici.AdSoyad} ({b.Ogrenci.OgrenciNo})",
-                $"Firma: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
+                $"Kurum: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
             var kayit = await dosyalar.KaydetAsync(icerik, "basvurular/demo", $"{kod.ToLowerInvariant()}-{b.Ogrenci.OgrenciNo}.pdf");
             var tarih = (b.GonderimTarihi ?? DateTime.Now).AddDays(-1);
             b.Evraklar.Add(new StajEvraki
@@ -199,7 +199,7 @@ public static class DemoVeriYukleyici
             await Evrak(mStaj1, kod, merve.Kullanici, EvrakDurumu.Onaylandi, asilTeslim: kod is EvrakKodlari.Form2 or EvrakKodlari.Rapor);
 
         // 2) Emre Yıldız (233301012): Staj 1 ve Staj 2'yi ARKA ARKAYA, aynı firmada FARKLI departmanlarda yapıyor.
-        //    Staj 1 devam ediyor (son günler işyeri sorumlusunun onayını bekliyor); Staj 2, Staj 1'in bittiği günün
+        //    Staj 1 devam ediyor (son günler iş yeri sorumlusunun onayını bekliyor); Staj 2, Staj 1'in bittiği günün
         //    ertesi iş günü başlayacak; komisyonca onaylanıp KPTO'ya gönderildi, SGK girişi KPTO'da bekliyor.
         //    Staj 1'in ilk ayının staj ücreti dekontu KPTO'nun kontrolünü bekliyor.
         var eBaslangic = bugun.AddDays(-12);
@@ -208,7 +208,7 @@ public static class DemoVeriYukleyici
         eStaj1.Kararlar.Add(new KomisyonKarari { Uye = uye, KararAsamasi = KararAsamasi.BasvuruOnayi, Sonuc = KararSonucu.Onaylandi, Gerekce = "Staj yeri ve evraklar uygun.", KararTarihi = eBaslangic.AddDays(-30).ToDateTime(new TimeOnly(14, 0)) });
         foreach (var kod in new[] { EvrakKodlari.Form2, EvrakKodlari.Spas, EvrakKodlari.Transkript, EvrakKodlari.Sgk })
             await Evrak(eStaj1, kod, emre.Kullanici, EvrakDurumu.Onaylandi, asilTeslim: kod == EvrakKodlari.Form2);
-        // Emre ve Merve işyerinden staj ücreti aldıklarını bildirdi; dekontlarını yüklediler
+        // Emre ve Merve iş yerinden staj ücreti aldıklarını bildirdi; dekontlarını yüklediler
         eStaj1.UcretAliyorMu = true;
         eStaj1.UcretBeyanTarihi = eBaslangic.AddDays(1).ToDateTime(new TimeOnly(9, 0));
         mStaj1.UcretAliyorMu = true;
@@ -221,7 +221,7 @@ public static class DemoVeriYukleyici
         var eStaj2 = Basvuru(emre, baskentBilisim, muh2, guz2026, StajAsamasi.Staj2, StajDonemiTipi.DersDonemi, "Siber Güvenlik", eStaj2Baslangic, BasvuruDurumu.KomisyonOnayladi);
         eStaj2.OlusturmaTarihi = eBaslangic.AddDays(-10).ToDateTime(new TimeOnly(10, 0));
         eStaj2.GonderimTarihi = eBaslangic.AddDays(-9).ToDateTime(new TimeOnly(10, 0));
-        eStaj2.Kararlar.Add(new KomisyonKarari { Uye = baskan, KararAsamasi = KararAsamasi.BasvuruOnayi, Sonuc = KararSonucu.Onaylandi, Gerekce = "Staj 1 ile arka arkaya; aynı firmada farklı departman (Siber Güvenlik).", KararTarihi = DateTime.Now.AddDays(-3) });
+        eStaj2.Kararlar.Add(new KomisyonKarari { Uye = baskan, KararAsamasi = KararAsamasi.BasvuruOnayi, Sonuc = KararSonucu.Onaylandi, Gerekce = "Staj 1 ile arka arkaya; aynı kurumda farklı departman (Siber Güvenlik).", KararTarihi = DateTime.Now.AddDays(-3) });
         foreach (var kod in new[] { EvrakKodlari.Form2, EvrakKodlari.Spas, EvrakKodlari.Transkript })
             await Evrak(eStaj2, kod, emre.Kullanici, EvrakDurumu.Onaylandi, asilTeslim: kod == EvrakKodlari.Form2);
         // Onaydan sonra yapılan düzenleme: komisyon ve KPTO "Düzenlendi" olarak görür
@@ -244,7 +244,7 @@ public static class DemoVeriYukleyici
 
         db.StajBasvurulari.AddRange(mStaj1, eStaj1, eStaj2);
 
-        // --- Firma havuzu: işyeri sorumlularının yayınladığı staj ilanları ---
+        // --- Firma havuzu: iş yeri sorumlularının yayınladığı staj ilanları ---
         var devopsIlani = new StajIlani
         {
             Firma = baskentBilisim, Sorumlu = muh2, Baslik = "DevOps / Bulut Altyapı Stajyeri", Departman = "DevOps ve Altyapı",
@@ -282,9 +282,9 @@ public static class DemoVeriYukleyici
         db.Duyurular.AddRange(
             new Duyuru { Baslik = "2026-2027 Yaz Dönemi Staj Başvuruları", Icerik = "Staj kabul formları ve SPAS belgeleri en geç 21 Mayıs 2027 tarihine kadar sisteme yüklenmeli, ıslak imzalı asıl nüshalar staj komisyonuna teslim edilmelidir.", OlusturanKullanici = duyuran, YayinTarihi = DateTime.Now.AddDays(-5) },
             new Duyuru { Baslik = "2025-2026 Yaz Stajı Sonuçları Açıklandı", Icerik = "Değerlendirmesi tamamlanan stajların sonuçları öğrenci panelinde görüntülenebilir. İtirazlar ilandan itibaren 7 gün içinde sistem üzerinden yapılabilir.", OlusturanKullanici = duyuran, YayinTarihi = new DateTime(2026, 10, 2, 15, 0, 0) },
-            new Duyuru { Baslik = "Staj Defteri e-İmza ile Onaylanıyor", Icerik = "Staj defterinin her günü için Rapor Sayfası şablonuyla hazırlanan sayfa PDF olarak sisteme yüklenir ve kısa bir günlük özet yazılır. İşyeri sorumlusu her günü e-postasına gelen doğrulama koduyla e-imzalayarak onaylar; onaylar rapor çıktısındaki kod ile doğrulanabilir.", OlusturanKullanici = duyuran, YayinTarihi = DateTime.Now.AddDays(-1) },
-            new Duyuru { Baslik = "Hastalık ve İzin Günleri Stajın Sonuna Eklenir", Icerik = "Staj sırasında hastalık (sağlık raporu) veya mazeret nedeniyle gidemediğiniz günleri başvuru sayfanızdaki \"İzin Bildir\" bölümünden bildiriniz. İzinli iş günleri stajınızın sonuna eklenir; komisyon, işyeri sorumlunuz ve KPTO otomatik olarak bilgilendirilir.", OlusturanKullanici = duyuran, YayinTarihi = DateTime.Now.AddDays(-2) },
-            new Duyuru { Baslik = "Staj Raporu Yazım Kuralları", Icerik = "Staj raporu Arial 12 punto, iki yana hizalı, paragraf girintisiz ve tek satır aralıklı olmalıdır. Her staj günü için en az bir sayfa yazılmalı, tüm sayfalar işyeri sorumlusuna imzalatılıp kaşelenmelidir.", OlusturanKullanici = duyuran, YayinTarihi = new DateTime(2026, 6, 1, 9, 0, 0) });
+            new Duyuru { Baslik = "Staj Defteri e-İmza ile Onaylanıyor", Icerik = "Staj defterinin her günü için Rapor Sayfası şablonuyla hazırlanan sayfa PDF olarak sisteme yüklenir ve kısa bir günlük özet yazılır. İş yeri sorumlusu her günü e-postasına gelen doğrulama koduyla e-imzalayarak onaylar; onaylar rapor çıktısındaki kod ile doğrulanabilir.", OlusturanKullanici = duyuran, YayinTarihi = DateTime.Now.AddDays(-1) },
+            new Duyuru { Baslik = "Hastalık ve İzin Günleri Stajın Sonuna Eklenir", Icerik = "Staj sırasında hastalık (sağlık raporu) veya mazeret nedeniyle gidemediğiniz günleri başvuru sayfanızdaki \"İzin Bildir\" bölümünden bildiriniz. İzinli iş günleri stajınızın sonuna eklenir; komisyon, iş yeri sorumlunuz ve KPTO otomatik olarak bilgilendirilir.", OlusturanKullanici = duyuran, YayinTarihi = DateTime.Now.AddDays(-2) },
+            new Duyuru { Baslik = "Staj Raporu Yazım Kuralları", Icerik = "Staj raporu Arial 12 punto, iki yana hizalı, paragraf girintisiz ve tek satır aralıklı olmalıdır. Her staj günü için en az bir sayfa yazılmalı, tüm sayfalar iş yeri sorumlusuna imzalatılıp kaşelenmelidir.", OlusturanKullanici = duyuran, YayinTarihi = new DateTime(2026, 6, 1, 9, 0, 0) });
 
         await db.SaveChangesAsync();
 
@@ -398,7 +398,7 @@ public static class DemoVeriYukleyici
             {
                 var tip = tipler[kod];
                 var icerik = DemoPdf.Olustur(tip.Ad, "Selcuk Universitesi Bilgisayar Muhendisligi", $"Ogrenci: Zeynep Arslan ({MezunOgrenciNo})",
-                    $"Firma: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
+                    $"Kurum: {b.Firma.FirmaAdi}", $"Staj: {b.StajAsamasi} / {b.BaslangicTarihi:dd.MM.yyyy} - {b.BitisTarihi:dd.MM.yyyy}", "", "Bu belge sunum icin uretilmis ornek bir dosyadir.");
                 var dosya = await dosyalar.KaydetAsync(icerik, "basvurular/demo", $"{kod.ToLowerInvariant()}-{MezunOgrenciNo}-{b.StajAsamasi.ToString().ToLowerInvariant()}.pdf");
                 var tarih = b.GonderimTarihi!.Value.AddDays(-1);
                 var asil = kod is EvrakKodlari.Form2 or EvrakKodlari.Rapor;
@@ -430,7 +430,7 @@ public static class DemoVeriYukleyici
     // Rapor örneği sayfasında da kullanılır
     internal static readonly (string Konu, string Detay)[] OrnekGunler =
     [
-        ("İşyeri tanıtımı ve oryantasyon", "Şirketin organizasyon yapısı, birimleri, çalışan sayısı ve ürettiği yazılım ürünleri hakkında bilgi aldım. İş güvenliği ve bilgi güvenliği kuralları anlatıldı; bilgisayarıma kurumsal e-posta ve VPN erişimi tanımlandı."),
+        ("İş yeri tanıtımı ve oryantasyon", "Şirketin organizasyon yapısı, birimleri, çalışan sayısı ve ürettiği yazılım ürünleri hakkında bilgi aldım. İş güvenliği ve bilgi güvenliği kuralları anlatıldı; bilgisayarıma kurumsal e-posta ve VPN erişimi tanımlandı."),
         ("Geliştirme ortamının kurulumu", "Visual Studio, .NET SDK, SQL Server ve Git kurulumlarını yaptım. Şirketin kod standartları dokümanını okudum ve örnek projeyi yerel ortamda derleyip çalıştırdım."),
         ("Sürüm kontrolü (Git) iş akışı", "Ekibin kullandığı dal (branch) stratejisini öğrendim. Kendi dalımı açarak küçük bir düzeltme yaptım, commit mesajı kurallarına uygun şekilde gönderip birleştirme isteği (pull request) oluşturdum."),
         ("Proje mimarisinin incelenmesi", "Katmanlı mimarideki sunum, iş ve veri erişim katmanlarını inceledim. Bağımlılık enjeksiyonu ile servislerin nasıl kaydedildiğini ve kullanıldığını kod üzerinde takip ettim."),

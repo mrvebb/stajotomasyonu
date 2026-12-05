@@ -2,7 +2,7 @@ using StajOtomasyonu.Web.Models.Enums;
 
 namespace StajOtomasyonu.Web.Models.Entities;
 
-// İşyeri sorumlusunun sistem üzerinden verdiği elektronik onay (e-imza) kaydı.
+// İş yeri sorumlusunun sistem üzerinden verdiği elektronik onay (e-imza) kaydı.
 // Sorumlu her onayda e-postasına gönderilen doğrulama kodunu girer; sistem, onaylanan içeriğin özetini (SHA-256)
 // ve sunucuya ait gizli anahtarla üretilen imza değerini (HMAC-SHA256) saklar.
 // Böylece onayın başkası tarafından verilmediği ve belgenin sonradan değiştirilmediği doğrulanabilir.

@@ -175,9 +175,9 @@ public class BasvurularController(StajDbContext db, AyarServisi ayarServisi, Bas
     private static string? OnayEngeli(StajBasvurusu b, List<string> eksikEvraklar)
     {
         if (b.Firma.OnayDurumu != FirmaOnayDurumu.Uygun)
-            return $"Önce firmanın (\"{b.Firma.FirmaAdi}\") staj yeri olarak uygunluğuna karar veriniz.";
+            return $"Önce kurumun (\"{b.Firma.FirmaAdi}\") staj yeri olarak uygunluğuna karar veriniz.";
         if (b.Sorumlu is null)
-            return "Başvuruda işyeri sorumlusu belirtilmemiş.";
+            return "Başvuruda iş yeri sorumlusu belirtilmemiş.";
         if (eksikEvraklar.Count > 0)
             return "Eksik veya reddedilmiş zorunlu evrak var: " + string.Join(", ", eksikEvraklar);
         return null;

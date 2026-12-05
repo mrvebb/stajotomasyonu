@@ -22,7 +22,7 @@ public class BolumPanelViewModel
     public int FirmaSayisi { get; set; }
     public int OnayBekleyenFirma { get; set; }
 
-    // Komisyon ve işyeri iş yükü
+    // Komisyon ve iş yeri iş yükü
     public int IncelenecekBasvuru { get; set; }
     public int DegerlendirmeBekleyen { get; set; }
     public int BekleyenItiraz { get; set; }

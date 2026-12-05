@@ -58,7 +58,7 @@ public static class SorguUzantilari
     // KPTO'nun görebildiği evraklar: sigorta, staj ücreti dekontu, izin belgesi ve Form 7 (iptalde sigorta çıkışı için)
     public static readonly string[] KptoEvraklari = [EvrakKodlari.Sgk, EvrakKodlari.Dekont, EvrakKodlari.Izin, EvrakKodlari.Form7];
 
-    // Öğrenci, işyerinin gizli gönderdiği formları (Form 3, Form 4) göremez
+    // Öğrenci, iş yerinin gizli gönderdiği formları (Form 3, Form 4) göremez
     public static bool EvrakGorebilirMi(this ClaimsPrincipal u, StajEvraki e) => u.Rol() switch
     {
         Rol.Ogrenci => !EvrakKodlari.Gizli.Contains(e.EvrakTipi.Kod),

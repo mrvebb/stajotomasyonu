@@ -24,7 +24,7 @@ public static class EvrakKodlari
     // Aynı türden birden fazla yüklenebilen evraklar (her ödeme / her izin için ayrı belge); yenisi eskisinin yerine geçmez
     public static readonly string[] Coklu = [Dekont, Izin];
 
-    // Öğrencinin göremeyeceği, işyerinin kapalı zarfla gönderdiği belgeler (Yönerge Madde 12)
+    // Öğrencinin göremeyeceği, iş yerinin kapalı zarfla gönderdiği belgeler (Yönerge Madde 12)
     public static readonly string[] Gizli = [Form3, Form4];
 }
 
@@ -65,7 +65,7 @@ public static class Durumlar
     public static readonly BasvuruDurumu[] Degerlendirme =
         [BasvuruDurumu.RaporTeslimEdildi, BasvuruDurumu.Degerlendirmede, BasvuruDurumu.DuzeltmeIstendi];
 
-    // İşyeri sorumlusunun takip ettiği durumlar
+    // İş yeri sorumlusunun takip ettiği durumlar
     public static readonly BasvuruDurumu[] SorumluTakip =
     [
         BasvuruDurumu.KomisyonOnayladi, BasvuruDurumu.DevamEdiyor, BasvuruDurumu.RaporTeslimEdildi,
@@ -145,7 +145,7 @@ public class BasvuruKurallari(StajDbContext db)
 
         var onaysiz = b.DefterGunleri.Count(g => g.SorumluOnayi != GunOnayDurumu.Onaylandi);
         if (onaysiz > 0)
-            eksikler.Add($"İşyeri sorumlusunun onaylamadığı {onaysiz} defter günü var.");
+            eksikler.Add($"İş yeri sorumlusunun onaylamadığı {onaysiz} defter günü var.");
 
         if (raporlar.Count == 0)
             eksikler.Add("Her sayfası imzalı ve kaşeli staj raporunun taranmış halini (PDF) yükleyiniz.");

@@ -10,7 +10,7 @@ using StajOtomasyonu.Web.Services;
 namespace StajOtomasyonu.Web.Areas.KomisyonPaneli.Controllers;
 
 // Öğrencinin hastalık / mazeret izni talepleri. Talep önce komisyona düşer; komisyon izin sebebini geçerli bulursa
-// izinli iş günleri stajın sonuna eklenir, günler defterde izinli/raporlu işaretlenir, işyeri sorumlusuna ve
+// izinli iş günleri stajın sonuna eklenir, günler defterde izinli/raporlu işaretlenir, iş yeri sorumlusuna ve
 // sigorta bitişi değiştiği için KPTO'ya iletilir. Reddedilen talep stajı etkilemez; öğrenciye gerekçesiyle bildirilir.
 [Area("Komisyon")]
 [Authorize(Roles = Roller.Komisyon)]
@@ -125,7 +125,7 @@ public class IzinlerController(StajDbContext db, BildirimServisi bildirim, AyarS
             mesaj + " SGK işten ayrılış yeni bitiş tarihine göre yapılmalıdır.", "/Kpto/Panel?sekme=cikis");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = $"İzin onaylandı: staj bitişi {yeniBitis:dd.MM.yyyy} oldu. Öğrenci, işyeri sorumlusu ve KPTO bilgilendirildi.";
+        TempData["Basari"] = $"İzin onaylandı: staj bitişi {yeniBitis:dd.MM.yyyy} oldu. Öğrenci, iş yeri sorumlusu ve KPTO bilgilendirildi.";
         if (cakisan is not null) TempData["Hata"] = cakismaUyarisi.Trim();
         return RedirectToAction(nameof(Index));
     }

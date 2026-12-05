@@ -61,7 +61,7 @@ public static class IzinKurallari
         var geldiOnayli = b.DefterGunleri.Where(g => gunler.Contains(g.Tarih) && g.DevamDurumu == DevamDurumu.Geldi && g.SorumluOnayi == GunOnayDurumu.Onaylandi)
             .Select(g => g.Tarih).Order().ToList();
         if (geldiOnayli.Count > 0)
-            return $"{string.Join(", ", geldiOnayli.Select(g => g.ToString("dd.MM.yyyy")))} işyeri sorumlusunca \"geldi\" olarak onaylanmış; izinli sayılamaz.";
+            return $"{string.Join(", ", geldiOnayli.Select(g => g.ToString("dd.MM.yyyy")))} iş yeri sorumlusunca \"geldi\" olarak onaylanmış; izinli sayılamaz.";
         return null;
     }
 }

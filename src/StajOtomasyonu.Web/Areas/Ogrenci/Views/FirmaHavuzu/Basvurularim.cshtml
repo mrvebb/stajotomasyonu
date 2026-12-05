@@ -4,8 +4,8 @@
 }
 <div class="alert alert-info small">
     <i class="bi bi-info-circle me-1"></i>
-    Firma havuzundaki ilanlara yaptığınız başvurular. Firma <strong>kabul ettiğinde</strong> "Staj başvurusunu hazırla" düğmesiyle
-    staj başvurunuzu o firma ve işyeri sorumlusuyla doldurup komisyona gönderirsiniz.
+    Kurum havuzundaki ilanlara yaptığınız başvurular. Kurum <strong>kabul ettiğinde</strong> "Staj başvurusunu hazırla" düğmesiyle
+    staj başvurunuzu o kurum ve iş yeri sorumlusuyla doldurup komisyona gönderirsiniz.
 </div>
 
 <div class="su-kart">
@@ -44,7 +44,7 @@
                     @if (b.CevapTarihi is DateTime cevap && b.Durum is IlanBasvuruDurumu.KabulEdildi or IlanBasvuruDurumu.Reddedildi)
                     {
                         <div class="small mt-2">
-                            <strong>Firma kararı</strong> (@cevap.ToString("dd.MM.yyyy")@(b.CevaplayanSorumlu is null ? "" : $", {b.CevaplayanSorumlu.Kullanici.AdSoyad}"))
+                            <strong>Kurum kararı</strong> (@cevap.ToString("dd.MM.yyyy")@(b.CevaplayanSorumlu is null ? "" : $", {b.CevaplayanSorumlu.Kullanici.AdSoyad}"))
                             @if (!string.IsNullOrEmpty(b.CevapNotu)) { <span>: @b.CevapNotu</span> }
                         </div>
                     }
@@ -62,11 +62,11 @@
                                 <i class="bi bi-file-earmark-plus me-1"></i> Staj başvurusunu hazırla
                             </a>
                         }
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@b.Ilan.FirmaID">Firma bilgisi</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Detay" asp-route-id="@b.Ilan.FirmaID">Kurum bilgisi</a>
                         @if (b.Durum is IlanBasvuruDurumu.Bekliyor or IlanBasvuruDurumu.KabulEdildi && !aktifStaj)
                         {
                             <form asp-action="GeriCek" asp-route-id="@b.IlanBasvuruID" method="post" class="d-inline"
-                                  onsubmit="return confirm('Başvurunuz geri çekilsin mi?@(b.Durum == IlanBasvuruDurumu.KabulEdildi ? " Firmadaki yeriniz başka bir öğrenciye açılır." : "")')">
+                                  onsubmit="return confirm('Başvurunuz geri çekilsin mi?@(b.Durum == IlanBasvuruDurumu.KabulEdildi ? " Kurumdaki yeriniz başka bir öğrenciye açılır." : "")')">
                                 <button class="btn btn-sm btn-outline-danger">Geri çek</button>
                             </form>
                         }

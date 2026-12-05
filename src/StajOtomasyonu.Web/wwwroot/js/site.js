@@ -1,7 +1,7 @@
 // Sitenin ortak JavaScript kodları bu dosyaya yazılır.
 // Sayfaya özel kodlar ilgili view içindeki "Scripts" bölümüne eklenir.
 
-// İşyeri sorumlusunun onay doğrulama kodu: kod e-postaya gönderilir, sayfa yenilenmez
+// İş yeri sorumlusunun onay doğrulama kodu: kod e-postaya gönderilir, sayfa yenilenmez
 // (Form 4 doldurulurken yazılanlar kaybolmasın diye).
 document.addEventListener("click", async (e) => {
     const dugme = e.target.closest("[data-onay-kodu-gonder]");

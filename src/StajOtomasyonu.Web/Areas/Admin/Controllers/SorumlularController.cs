@@ -53,7 +53,7 @@ public class SorumlularController(StajDbContext db, IPasswordHasher<Kullanici> h
             MezunUniversite = vm.MezunUniversite?.Trim(), MezuniyetYili = vm.MezuniyetYili
         });
         await db.SaveChangesAsync();
-        TempData["Basari"] = $"İşyeri sorumlusu eklendi. Geçici şifre: {sifre} (sorumluya iletiniz; ilk girişte değiştirilecek).";
+        TempData["Basari"] = $"İş yeri sorumlusu eklendi. Geçici şifre: {sifre} (sorumluya iletiniz; ilk girişte değiştirilecek).";
         return RedirectToAction(nameof(Index));
     }
 
@@ -80,7 +80,7 @@ public class SorumlularController(StajDbContext db, IPasswordHasher<Kullanici> h
         if (await KullanicilarController.EmailKullaniliyorMuAsync(db, vm.Email ?? "", s.KullaniciID))
             ModelState.AddModelError(nameof(vm.Email), "Bu e-posta adresi başka bir hesapta kullanılıyor.");
         if (vm.FirmaID != s.FirmaID && await db.StajBasvurulari.AnyAsync(b => b.SorumluID == id && Services.Durumlar.SorumluTakip.Contains(b.Durum)))
-            ModelState.AddModelError(nameof(vm.FirmaID), "Devam eden stajyeri olan sorumlunun firması değiştirilemez.");
+            ModelState.AddModelError(nameof(vm.FirmaID), "Devam eden stajyeri olan sorumlunun kurumu değiştirilemez.");
         if (!ModelState.IsValid)
         {
             await FirmalariDoldurAsync(vm);

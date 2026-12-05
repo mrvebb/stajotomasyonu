@@ -88,7 +88,7 @@ public static class TakipSorgusu
     // Staj listesinin Excel (.xlsx) dosyası
     public static byte[] Excel(IEnumerable<BasvuruSatiri> satirlar)
     {
-        var x = new ExcelTablosu("Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "Firma", "Aşama", "Dönem", "Başlangıç", "Bitiş", "Durum");
+        var x = new ExcelTablosu("Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "Kurum", "Aşama", "Dönem", "Başlangıç", "Bitiş", "Durum");
         foreach (var b in satirlar)
             x.Ekle(b.OgrenciNo, b.OgrenciAdSoyad, b.FirmaAdi, b.StajAsamasi.GorunenAd(), b.Donem, b.BaslangicTarihi, b.BitisTarihi, b.Durum.GorunenAd());
         return x.Olustur();
@@ -106,8 +106,8 @@ public static class TakipSorgusu
     // Başarılı stajlar listesi: öğrenci işleri / mezuniyet ve bölüm arşivi için
     public static byte[] BasariliExcel(IEnumerable<StajBasvurusu> stajlar)
     {
-        var x = new ExcelTablosu("Başarılı Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Aşama", "Staj Türü", "Dönem", "Firma", "Şehir",
-            "Departman", "İşyeri Sorumlusu", "Başlangıç", "Bitiş", "Kabul Edilen Gün", "İzinli Gün", "Sonuç Tarihi");
+        var x = new ExcelTablosu("Başarılı Stajlar").Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Aşama", "Staj Türü", "Dönem", "Kurum", "Şehir",
+            "Departman", "İş Yeri Sorumlusu", "Başlangıç", "Bitiş", "Kabul Edilen Gün", "İzinli Gün", "Sonuç Tarihi");
         foreach (var b in stajlar)
             x.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, b.Ogrenci.Sinif,
                 b.StajAsamasi.GorunenAd(), b.StajTuru.GorunenAd(), $"{b.Donem.AkademikYil} {b.Donem.DonemTipi.GorunenAd()}",

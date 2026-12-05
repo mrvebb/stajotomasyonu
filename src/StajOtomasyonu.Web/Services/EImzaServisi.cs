@@ -5,7 +5,7 @@ using StajOtomasyonu.Web.Models.Enums;
 
 namespace StajOtomasyonu.Web.Services;
 
-// İşyeri sorumlusunun elektronik onayı (e-imza).
+// İş yeri sorumlusunun elektronik onayı (e-imza).
 //
 // Nasıl çalışır?
 // 1) Sorumlu onay verirken e-postasına gönderilen 6 haneli doğrulama kodunu girer (bkz. OnayKoduServisi);

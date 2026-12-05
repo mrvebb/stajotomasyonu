@@ -77,7 +77,7 @@
             {
                 <p>Staj yeriniz komisyon tarafından onaylandı ve başvurunuz sigorta girişi için <strong>KPTO'ya gönderildi</strong>. Staja başladığınız ilk gün:</p>
                 <ul class="su-kontrol mb-3">
-                    <li><i class="bi bi-1-circle text-primary"></i> Form 3, Form 4 ve onaylı Form 2'yi işyerine teslim edin.</li>
+                    <li><i class="bi bi-1-circle text-primary"></i> Form 3, Form 4 ve onaylı Form 2'yi iş yerine teslim edin.</li>
                     <li><i class="bi bi-2-circle text-primary"></i> @(b.Firma.YurtDisiMi ? "Yurt dışı stajda SGK girişi yapılmaz." : b.SgkGirisTarihi is DateOnly sgk ? $"SGK işe girişiniz KPTO tarafından {sgk:dd.MM.yyyy} tarihiyle yapıldı." : "Başvurunuz KPTO'ya gönderildi; SGK işe girişinizi KPTO yapar, yapıldığında bildirim alırsınız.")</li>
                     <li><i class="bi bi-3-circle text-primary"></i> "Stajı Başlat" ile staj defterinizi açın.</li>
                 </ul>
@@ -181,7 +181,7 @@
         <h2 class="su-kart-baslik kucuk"><i class="bi bi-cash-coin"></i> Staj Ücreti</h2>
         @if (b.UcretAliyorMu is null)
         {
-            <p class="small">İşyerinden staj ücreti (stajyer ödemesi) alıyor musunuz? Ücret alıyorsanız her ödemenin banka dekontunu yüklemeniz ve bunun KPTO'ya bildirilmesi gerekir. Rapor teslimi için bu soruyu yanıtlamanız zorunludur.</p>
+            <p class="small">İş yerinden staj ücreti (stajyer ödemesi) alıyor musunuz? Ücret alıyorsanız her ödemenin banka dekontunu yüklemeniz ve bunun KPTO'ya bildirilmesi gerekir. Rapor teslimi için bu soruyu yanıtlamanız zorunludur.</p>
         }
         else if (b.UcretAliyorMu == true)
         {

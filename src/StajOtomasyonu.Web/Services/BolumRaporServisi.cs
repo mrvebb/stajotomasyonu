@@ -7,7 +7,7 @@ using StajOtomasyonu.Web.Models.ViewModels;
 
 namespace StajOtomasyonu.Web.Services;
 
-// Bölüm başkanı panelinin raporları: genel bakış, staj yerleri, komisyon üyeleri, işyeri sorumluları ve SGK takibi.
+// Bölüm başkanı panelinin raporları: genel bakış, staj yerleri, komisyon üyeleri, iş yeri sorumluları ve SGK takibi.
 // Tüm sorgular salt okunurdur. Yıl filtresi boşsa tüm akademik yıllar sayılır.
 public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, IstatistikServisi istatistik)
 {
@@ -91,7 +91,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
         foreach (var g in bekleyenGunler.Where(g => (simdi - g.OlusturmaTarihi).TotalDays >= DefterOnayUyariGun).GroupBy(g => g.BasvuruID))
         {
             var gun = (int)(simdi - g.Min(x => x.OlusturmaTarihi)).TotalDays;
-            dikkat.Add((g.Key, $"{g.Count()} defter günü işyeri sorumlusu onayı bekliyor", gun, gun >= 2 * DefterOnayUyariGun));
+            dikkat.Add((g.Key, $"{g.Count()} defter günü iş yeri sorumlusu onayı bekliyor", gun, gun >= 2 * DefterOnayUyariGun));
         }
 
         var ids = dikkat.Select(d => d.BasvuruID).Distinct().ToList();
@@ -253,7 +253,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
         return new KomisyonRaporViewModel { Yil = yil, Yillar = await YillarAsync(), Satirlar = satirlar };
     }
 
-    // ---------------- İşyeri sorumluları ----------------
+    // ---------------- İş yeri sorumluları ----------------
 
     public async Task<List<SorumluRaporSatiri>> SorumluSatirlariAsync(string? yil, int? firmaId = null)
     {
@@ -386,7 +386,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     {
         var x = new ExcelTablosu("Staj Yerleri")
             .Aciklama($"Staj Yerleri Başarı Raporu - {YilAdi(vm.Yil)} - {DateTime.Now:dd.MM.yyyy}")
-            .Basliklar("Firma", "Şehir", "Faaliyet Alanı", "Uygunluk", "Yurt Dışı", "İşyeri Sorumlusu", "Başvuru", "Stajyer", "Devam Eden",
+            .Basliklar("Kurum", "Şehir", "Faaliyet Alanı", "Uygunluk", "Yurt Dışı", "İş Yeri Sorumlusu", "Başvuru", "Stajyer", "Devam Eden",
                 "Sonuçlanan", "Başarılı", "Başarısız", "Başarı Oranı (%)", "Form 4 Ortalaması (1-5)", "Ücretli Staj");
         foreach (var f in vm.Satirlar)
             x.Ekle(f.FirmaAdi, f.Sehir, f.Alan.GorunenAd(), f.Onay.GorunenAd(), f.YurtDisi, f.SorumluSayisi,
@@ -409,9 +409,9 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
 
     public static byte[] SorumluExcel(SorumluRaporViewModel vm)
     {
-        var x = new ExcelTablosu("İşyeri Sorumluları")
-            .Aciklama($"İşyeri Sorumluları Raporu - {YilAdi(vm.Yil)} - {DateTime.Now:dd.MM.yyyy}")
-            .Basliklar("Ad Soyad", "Unvan", "Firma", "Mezuniyet Bölümü", "Üniversite", "Stajyer", "Onaylanan Gün", "Bekleyen Gün", "Düzeltme İstenen Gün",
+        var x = new ExcelTablosu("İş Yeri Sorumluları")
+            .Aciklama($"İş Yeri Sorumluları Raporu - {YilAdi(vm.Yil)} - {DateTime.Now:dd.MM.yyyy}")
+            .Basliklar("Ad Soyad", "Unvan", "Kurum", "Mezuniyet Bölümü", "Üniversite", "Stajyer", "Onaylanan Gün", "Bekleyen Gün", "Düzeltme İstenen Gün",
                 "Ort. Onay Süresi (gün)", "Form 4", "Form 4 Ortalaması (1-5)", "Sonuçlanan", "Başarılı", "Başarı Oranı (%)");
         foreach (var s in vm.Satirlar)
             x.Ekle(s.AdSoyad, s.Unvan, s.FirmaAdi, s.Bolum.GorunenAd(), s.Universite, s.StajyerSayisi,
@@ -423,7 +423,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     public static byte[] SgkExcel(SgkRaporViewModel vm)
     {
         var x = new ExcelTablosu("SGK")
-            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Firma", "Aşama", "Dönem", "Staj Başlangıç", "Staj Bitiş", "Durum",
+            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Kurum", "Aşama", "Dönem", "Staj Başlangıç", "Staj Bitiş", "Durum",
                 "SGK Giriş", "Giriş İşlenme", "Belge No", "SGK Çıkış", "Çıkış İşlenme", "Son Gün");
         foreach (var s in vm.Satirlar)
         {

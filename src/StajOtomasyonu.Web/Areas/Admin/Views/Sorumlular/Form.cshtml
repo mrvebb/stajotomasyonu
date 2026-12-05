@@ -1,7 +1,7 @@
 @model SorumluFormViewModel
 @{
     var yeni = Model.SorumluID is null;
-    ViewData["Title"] = yeni ? "Yeni İşyeri Sorumlusu" : "Sorumluyu Düzenle";
+    ViewData["Title"] = yeni ? "Yeni İş Yeri Sorumlusu" : "Sorumluyu Düzenle";
 }
 <div class="su-kart">
     <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.SorumluID">

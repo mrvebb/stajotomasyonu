@@ -51,7 +51,7 @@ public class DegerlendirmeController(StajDbContext db, BildirimServisi bildirim)
             DevamsizGun = b.DefterGunleri.Count(g => g.DevamDurumu != DevamDurumu.Geldi),
             YalnizcaBasarisiz = yalnizcaBasarisiz,
             Form4Uyari = f4 is null
-                ? "İşyeri sorumlusu Form 4'ü henüz doldurmadı. Form 4 olmadan yalnızca 'Başarısız' veya 'Düzeltme İste' kararı verilebilir."
+                ? "İş yeri sorumlusu Form 4'ü henüz doldurmadı. Form 4 olmadan yalnızca 'Başarısız' veya 'Düzeltme İste' kararı verilebilir."
                 : yalnizcaBasarisiz ? "Form 4'te başarı durumu zayıf veya devam yetersiz; Yönerge 10-h gereği staj başarısız sayılır." : null
         });
     }
@@ -145,7 +145,7 @@ public class DegerlendirmeController(StajDbContext db, BildirimServisi bildirim)
         if (sonuc == KararSonucu.Basarili)
         {
             if (f4 is null)
-                return "İşyeri değerlendirme formu (Form 4) doldurulmadan staj başarılı sayılamaz.";
+                return "İş yeri değerlendirme formu (Form 4) doldurulmadan staj başarılı sayılamaz.";
             if (f4.GenelSonuc == IsyeriSonucu.Basarisiz || !f4.DevamYeterliMi)
                 return "Form 4'te başarı durumu zayıf veya devam durumu yetersiz olan öğrenci başarısız sayılır (Yönerge Madde 10-h).";
         }

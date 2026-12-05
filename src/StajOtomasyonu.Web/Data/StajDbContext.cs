@@ -375,17 +375,17 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     private static void SabitVerileriEkle(ModelBuilder b)
     {
         b.Entity<EvrakTipi>().HasData(
-            new EvrakTipi { EvrakTipiID = 1, Sira = 1, Kod = "FORM1", Ad = "Form 1 - Staj Başvuru Formu", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "İşyerine başvuru için kullanılır (opsiyonel)." },
-            new EvrakTipi { EvrakTipiID = 2, Sira = 2, Kod = "FORM2", Ad = "Form 2 - Staj Kabul Formu", ZorunluMu = true, YukleyenRol = Rol.Ogrenci, Aciklama = "Öğrenci ve işyeri tarafından ıslak imzalı doldurulur. Asıl nüshalar staj komisyonuna teslim edilir." },
+            new EvrakTipi { EvrakTipiID = 1, Sira = 1, Kod = "FORM1", Ad = "Form 1 - Staj Başvuru Formu", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "İş yerine başvuru için kullanılır (opsiyonel)." },
+            new EvrakTipi { EvrakTipiID = 2, Sira = 2, Kod = "FORM2", Ad = "Form 2 - Staj Kabul Formu", ZorunluMu = true, YukleyenRol = Rol.Ogrenci, Aciklama = "Öğrenci ve iş yeri tarafından ıslak imzalı doldurulur. Asıl nüshalar staj komisyonuna teslim edilir." },
             new EvrakTipi { EvrakTipiID = 3, Sira = 3, Kod = "SPAS", Ad = "SPAS Müstehaklık Belgesi", ZorunluMu = true, YukleyenRol = Rol.Ogrenci, Aciklama = "e-Devlet üzerinden alınır, Form 2 ile birlikte yüklenir." },
             new EvrakTipi { EvrakTipiID = 4, Sira = 4, Kod = "FORM6", Ad = "Form 6 - Zorunlu Staj Belgesi", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "Staj yapılacak kurum istiyorsa KPTO biriminden alınır." },
             new EvrakTipi { EvrakTipiID = 5, Sira = 5, Kod = "TRANSKRIPT", Ad = "Transkript", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "Ders döneminde staj yapacak öğrenciler için zorunludur." },
             new EvrakTipi { EvrakTipiID = 6, Sira = 6, Kod = "SGK", Ad = "SGK İşe Giriş Bildirgesi", ZorunluMu = true, YukleyenRol = Rol.Ogrenci, Aciklama = "Staja başlanan ilk iş günü e-Devlet üzerinden alınır." },
             new EvrakTipi { EvrakTipiID = 7, Sira = 7, Kod = "FORM3", Ad = "Form 3 - Staj Devam Formu", ZorunluMu = false, YukleyenRol = Rol.IsyeriSorumlusu, Aciklama = "Sistemdeki günlük defter onayları devam formunun yerine geçer; ıslak imzalı nüsha da yüklenebilir." },
-            new EvrakTipi { EvrakTipiID = 8, Sira = 8, Kod = "FORM4", Ad = "Form 4 - Staj Değerlendirme Formu", ZorunluMu = false, YukleyenRol = Rol.IsyeriSorumlusu, Aciklama = "GİZLİ. İşyeri sorumlusu sistem üzerinden doldurur; taranmış nüsha da yüklenebilir." },
+            new EvrakTipi { EvrakTipiID = 8, Sira = 8, Kod = "FORM4", Ad = "Form 4 - Staj Değerlendirme Formu", ZorunluMu = false, YukleyenRol = Rol.IsyeriSorumlusu, Aciklama = "GİZLİ. İş yeri sorumlusu sistem üzerinden doldurur; taranmış nüsha da yüklenebilir." },
             new EvrakTipi { EvrakTipiID = 9, Sira = 9, Kod = "RAPOR", Ad = "Staj Raporu (imzalı-kaşeli)", ZorunluMu = true, YukleyenRol = Rol.Ogrenci, Aciklama = "Her sayfası imzalı ve kaşeli raporun taranmış hali." },
             new EvrakTipi { EvrakTipiID = 10, Sira = 10, Kod = "FORM7", Ad = "Form 7 - Staj İptal Formu", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "Stajdan vazgeçen öğrenci en geç 1 hafta içinde yükler." },
-            new EvrakTipi { EvrakTipiID = 11, Sira = 11, Kod = "DEKONT", Ad = "Staj Ücreti Dekontu", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "İşyerinin stajyere ödediği staj ücretinin banka dekontu. Her ödeme için ayrı yüklenir; KPTO tarafından kontrol edilir." },
+            new EvrakTipi { EvrakTipiID = 11, Sira = 11, Kod = "DEKONT", Ad = "Staj Ücreti Dekontu", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "İş yerinin stajyere ödediği staj ücretinin banka dekontu. Her ödeme için ayrı yüklenir; KPTO tarafından kontrol edilir." },
             new EvrakTipi { EvrakTipiID = 12, Sira = 12, Kod = "IZIN", Ad = "Sağlık Raporu / İzin Belgesi", ZorunluMu = false, YukleyenRol = Rol.Ogrenci, Aciklama = "Staj sırasında alınan hastalık veya mazeret izninin belgesi. İzinli günler stajın sonuna eklenir." });
 
         b.Entity<SistemAyari>().HasData(

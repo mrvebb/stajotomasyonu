@@ -1,7 +1,7 @@
 @model FirmaFormViewModel
 @{
     var yeni = Model.FirmaID is null;
-    ViewData["Title"] = yeni ? "Yeni Firma" : "Firmayı Düzenle";
+    ViewData["Title"] = yeni ? "Yeni Kurum" : "Kurumu Düzenle";
 }
 <div class="su-kart">
     @if (!yeni)

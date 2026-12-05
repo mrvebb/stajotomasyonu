@@ -64,7 +64,7 @@ public class IstatistikServisi(StajDbContext db, AyarServisi ayarServisi)
 
             Sehirler = stajlar
                 .GroupBy(s => SehirAdi(s.Sehir, s.Ulke, s.YurtDisiMi))
-                .Select(g => new SayimSatiri(g.Key, g.Count(), $"{g.Select(s => s.FirmaID).Distinct().Count()} firma"))
+                .Select(g => new SayimSatiri(g.Key, g.Count(), $"{g.Select(s => s.FirmaID).Distinct().Count()} kurum"))
                 .OrderByDescending(s => s.Sayi).ThenBy(s => s.Ad)
                 .ToList(),
 
@@ -138,9 +138,9 @@ public class IstatistikServisi(StajDbContext db, AyarServisi ayarServisi)
         var g = vm.Genel;
         x.KalinEkle("Toplam", g.Toplam, g.Sonuclanan, g.Basarili, g.Basarisiz, g.BasariOrani);
 
-        x.BosSatir().Basliklar("En Çok Stajyer Alan Firmalar", "Stajyer Sayısı", "Bilgi");
+        x.BosSatir().Basliklar("En Çok Stajyer Alan Kurumlar", "Stajyer Sayısı", "Bilgi");
         foreach (var f in vm.Firmalar) x.Ekle(f.Ad, f.Sayi, f.Aciklama);
-        x.BosSatir().Basliklar("Şehir", "Stajyer Sayısı", "Firma Sayısı");
+        x.BosSatir().Basliklar("Şehir", "Stajyer Sayısı", "Kurum Sayısı");
         foreach (var s in vm.Sehirler) x.Ekle(s.Ad, s.Sayi, s.Aciklama);
         x.BosSatir().Basliklar("Faaliyet Alanı", "Stajyer Sayısı");
         foreach (var a in vm.FaaliyetAlanlari) x.Ekle(a.Ad, a.Sayi);

@@ -58,7 +58,7 @@ public class KullanicilarController(StajDbContext db, IPasswordHasher<Kullanici>
     {
         var k = new Kullanici
         {
-            Email = f.Email.Trim().ToLowerInvariant(), Rol = rol, Ad = f.Ad.Trim(), Soyad = f.Soyad.Trim(),
+            Email = f.Email.Trim().ToLowerInvariant(), Rol = rol, Ad = AdBicimi(rol, f.Ad), Soyad = AdBicimi(rol, f.Soyad),
             Telefon = string.IsNullOrWhiteSpace(f.Telefon) ? null : f.Telefon.Trim(), SifreDegistirmeliMi = true
         };
         var sifre = Dogrulama.GeciciSifreUret();
@@ -66,11 +66,14 @@ public class KullanicilarController(StajDbContext db, IPasswordHasher<Kullanici>
         return (k, sifre);
     }
 
+    private static string AdBicimi(Rol rol, string metin) =>
+        Dogrulama.KisiRoluMu(rol) ? Dogrulama.AdDuzelt(metin) : metin.Trim();
+
     public static void HesapGuncelle(Kullanici k, HesapFormu f)
     {
         k.Email = f.Email.Trim().ToLowerInvariant();
-        k.Ad = f.Ad.Trim();
-        k.Soyad = f.Soyad.Trim();
+        k.Ad = AdBicimi(k.Rol, f.Ad);
+        k.Soyad = AdBicimi(k.Rol, f.Soyad);
         k.Telefon = string.IsNullOrWhiteSpace(f.Telefon) ? null : f.Telefon.Trim();
     }
 

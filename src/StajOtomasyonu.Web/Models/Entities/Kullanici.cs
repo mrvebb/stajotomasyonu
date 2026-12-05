@@ -2,7 +2,7 @@ using StajOtomasyonu.Web.Models.Enums;
 
 namespace StajOtomasyonu.Web.Models.Entities;
 
-// Sisteme giriş yapan herkes (öğrenci, komisyon, işyeri sorumlusu, KPTO).
+// Sisteme giriş yapan herkes (öğrenci, komisyon, iş yeri sorumlusu, KPTO).
 // Ad/Soyad/Telefon burada tutulur; rol bazlı detaylar 1-1 ilişkili tablolardadır.
 public class Kullanici
 {

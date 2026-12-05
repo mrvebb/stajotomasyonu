@@ -37,10 +37,10 @@ public class BasvuruFormViewModel : IValidatableObject
     // ---- Firma: listeden seçilir ya da yeni firma bilgisi girilir ----
     public bool YeniFirmaMi { get; set; }
 
-    [Display(Name = "Firma")]
+    [Display(Name = "Kurum")]
     public int? FirmaID { get; set; }
 
-    [Display(Name = "Firma Adı"), StringLength(200)]
+    [Display(Name = "Kurum Adı"), StringLength(200)]
     public string? FirmaAdi { get; set; }
 
     [Display(Name = "Faaliyet Alanı")]
@@ -61,22 +61,22 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "Ülke"), StringLength(50)]
     public string? Ulke { get; set; } = "Türkiye";
 
-    [Display(Name = "Firma yurt dışında")]
+    [Display(Name = "Kurum yurt dışında")]
     public bool YurtDisiMi { get; set; }
 
     [Display(Name = "Üniversite veya üniversiteye bağlı bir kurum")]
     public bool UniversiteKurumuMu { get; set; }
 
-    [Display(Name = "Firma Telefonu"), StringLength(20)]
+    [Display(Name = "Kurum Telefonu"), StringLength(20)]
     public string? FirmaTelefon { get; set; }
 
-    [Display(Name = "Firma E-postası"), EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz."), StringLength(150)]
+    [Display(Name = "Kurum E-postası"), EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz."), StringLength(150)]
     public string? FirmaEposta { get; set; }
 
-    // ---- İşyeri sorumlusu: listeden seçilir ya da yeni sorumlu bilgisi girilir ----
+    // ---- İş yeri sorumlusu: listeden seçilir ya da yeni sorumlu bilgisi girilir ----
     public bool YeniSorumluMu { get; set; }
 
-    [Display(Name = "İşyeri Sorumlusu")]
+    [Display(Name = "İş Yeri Sorumlusu")]
     public int? SorumluID { get; set; }
 
     [Display(Name = "Sorumlu Adı"), StringLength(50)]
@@ -152,16 +152,16 @@ public class BasvuruFormViewModel : IValidatableObject
     {
         if (YeniFirmaMi)
         {
-            if (string.IsNullOrWhiteSpace(FirmaAdi)) yield return new("Firma adı zorunludur.", [nameof(FirmaAdi)]);
-            if (FaaliyetAlani is null) yield return new("Firmanın faaliyet alanını seçiniz.", [nameof(FaaliyetAlani)]);
+            if (string.IsNullOrWhiteSpace(FirmaAdi)) yield return new("Kurum adı zorunludur.", [nameof(FirmaAdi)]);
+            if (FaaliyetAlani is null) yield return new("Kurumun faaliyet alanını seçiniz.", [nameof(FaaliyetAlani)]);
             else if (FaaliyetAlani == Enums.FaaliyetAlani.Diger && string.IsNullOrWhiteSpace(FaaliyetAlaniDiger))
                 yield return new("\"Diğer\" seçtiyseniz faaliyet alanını yazınız.", [nameof(FaaliyetAlaniDiger)]);
-            if (string.IsNullOrWhiteSpace(Adres)) yield return new("Firma adresi zorunludur.", [nameof(Adres)]);
+            if (string.IsNullOrWhiteSpace(Adres)) yield return new("Kurum adresi zorunludur.", [nameof(Adres)]);
             if (string.IsNullOrWhiteSpace(Sehir)) yield return new("Şehir zorunludur.", [nameof(Sehir)]);
             else if (!YurtDisiMi && Infrastructure.Iller.Bul(Sehir) is null) yield return new("Listeden bir il seçiniz.", [nameof(Sehir)]);
         }
         else if (FirmaID is null)
-            yield return new("Firma seçiniz veya yeni firma bilgisi giriniz.", [nameof(FirmaID)]);
+            yield return new("Kurum seçiniz veya yeni kurum bilgisi giriniz.", [nameof(FirmaID)]);
 
         if (YeniSorumluMu)
         {
@@ -173,7 +173,7 @@ public class BasvuruFormViewModel : IValidatableObject
             if (!SorumluMezuniyetOnay) yield return new("Sorumlunun mezuniyet bölümünü onaylamanız gerekir.", [nameof(SorumluMezuniyetOnay)]);
         }
         else if (SorumluID is null)
-            yield return new("İşyeri sorumlusunu seçiniz veya yeni sorumlu bilgisi giriniz.", [nameof(SorumluID)]);
+            yield return new("İş yeri sorumlusunu seçiniz veya yeni sorumlu bilgisi giriniz.", [nameof(SorumluID)]);
     }
 }
 

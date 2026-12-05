@@ -6,7 +6,7 @@ using StajOtomasyonu.Web.Models.Entities;
 
 namespace StajOtomasyonu.Web.Services;
 
-// İşyeri sorumlusunun onay (e-imza) doğrulama kodu.
+// İş yeri sorumlusunun onay (e-imza) doğrulama kodu.
 //
 // 1) Sorumlu "E-postama doğrulama kodu gönder" der; 6 haneli kod üretilir, OnayKodlari tablosuna
 //    özeti (hash) ile kaydedilir ve sorumlunun e-postasına gönderilir.

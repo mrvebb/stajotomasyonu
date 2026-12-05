@@ -3,7 +3,7 @@
     ViewData["Title"] = "İlana Başvur";
     var ilan = Model.Ilan!;
 }
-<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Detay" asp-route-id="@ilan.FirmaID"><i class="bi bi-arrow-left"></i> Firmaya dön</a>
+<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Detay" asp-route-id="@ilan.FirmaID"><i class="bi bi-arrow-left"></i> Kuruma dön</a>
 
 <div class="su-kart mb-4">
     <partial name="_IlanKarti" model="ilan" />
@@ -13,8 +13,8 @@
     <h2 class="su-kart-baslik kucuk">Başvurunuz</h2>
     <div class="alert alert-info small">
         <i class="bi bi-info-circle me-1"></i>
-        Başvurunuz <strong>@ilan.Firma.FirmaAdi</strong> işyeri sorumlularına iletilir; adınız, öğrenci numaranız, sınıfınız ve iletişim bilgileriniz firmayla paylaşılır.
-        Firma kabul ederse staj başvurunuzu bu firma ve sorumluyla hazırlayıp komisyona gönderirsiniz.
+        Başvurunuz <strong>@ilan.Firma.FirmaAdi</strong> iş yeri sorumlularına iletilir; adınız, öğrenci numaranız, sınıfınız ve iletişim bilgileriniz kurumla paylaşılır.
+        Kurum kabul ederse staj başvurunuzu bu kurum ve sorumluyla hazırlayıp komisyona gönderirsiniz.
     </div>
     <form asp-action="Basvur" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="IlanID" />

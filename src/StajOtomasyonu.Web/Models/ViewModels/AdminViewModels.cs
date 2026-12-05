@@ -47,7 +47,7 @@ public class SorumluFormViewModel : HesapFormu
 {
     public int? SorumluID { get; set; }
 
-    [Required(ErrorMessage = "Firma seçiniz."), Display(Name = "Firma")]
+    [Required(ErrorMessage = "Kurum seçiniz."), Display(Name = "Kurum")]
     public int? FirmaID { get; set; }
 
     [StringLength(100), Display(Name = "Unvan")]
@@ -80,7 +80,7 @@ public class FirmaFormViewModel
 {
     public int? FirmaID { get; set; }
 
-    [Required(ErrorMessage = "Firma adı zorunludur."), StringLength(200), Display(Name = "Firma Adı")]
+    [Required(ErrorMessage = "Kurum adı zorunludur."), StringLength(200), Display(Name = "Kurum Adı")]
     public string FirmaAdi { get; set; } = "";
 
     [Display(Name = "Faaliyet Alanı")]

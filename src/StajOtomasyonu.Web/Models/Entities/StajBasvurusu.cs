@@ -45,7 +45,7 @@ public class StajBasvurusu
     // ToplamIsGunu (yapılması gereken staj günü) değişmez.
     public int IzinGunSayisi { get; set; }
 
-    // Öğrencinin beyanı: işyerinden staj ücreti alıyor mu? (null: henüz belirtilmedi)
+    // Öğrencinin beyanı: iş yerinden staj ücreti alıyor mu? (null: henüz belirtilmedi)
     // Ücret alıyorsa her ödemenin dekontunu yükler; dekontlar KPTO'ya bildirilir.
     public bool? UcretAliyorMu { get; set; }
     public DateTime? UcretBeyanTarihi { get; set; }
@@ -116,7 +116,7 @@ public class BasvuruDuzenlemesi
 }
 
 // Staj sırasında alınan hastalık/mazeret izni. Öğrencinin talebi önce staj komisyonuna gider; komisyon izin
-// sebebini geçerli bulursa izinli iş günleri stajın sonuna eklenir, işyeri sorumlusuna ve (sigorta bitişi
+// sebebini geçerli bulursa izinli iş günleri stajın sonuna eklenir, iş yeri sorumlusuna ve (sigorta bitişi
 // değiştiği için) KPTO'ya bildirilir. Reddedilen izin stajı etkilemez.
 // Bekleyen talepte Eski/YeniBitisTarihi tahminidir; onay anında yeniden hesaplanır.
 public class StajIzni

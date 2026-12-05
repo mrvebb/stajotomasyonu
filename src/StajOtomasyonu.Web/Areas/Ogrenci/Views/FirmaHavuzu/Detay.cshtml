@@ -3,7 +3,7 @@
     var f = Model.Firma;
     ViewData["Title"] = f.FirmaAdi;
 }
-<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Index"><i class="bi bi-arrow-left"></i> Firma havuzuna dön</a>
+<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Index"><i class="bi bi-arrow-left"></i> Kurum havuzuna dön</a>
 
 <div class="su-kart mb-4">
     <div class="d-flex flex-wrap justify-content-between gap-3">
@@ -11,7 +11,7 @@
             <h2 class="h5 fw-semibold mb-1">@f.FirmaAdi</h2>
             <span class="rozet rozet-yesil"><i class="bi bi-patch-check"></i> Komisyonca uygun bulundu</span>
         </div>
-        <a class="btn btn-su-sari align-self-start" asp-controller="Basvuru" asp-action="Yeni" asp-route-firmaId="@f.FirmaID"><i class="bi bi-plus-circle me-1"></i> Bu firmaya başvuru hazırla</a>
+        <a class="btn btn-su-sari align-self-start" asp-controller="Basvuru" asp-action="Yeni" asp-route-firmaId="@f.FirmaID"><i class="bi bi-plus-circle me-1"></i> Bu kuruma başvuru hazırla</a>
     </div>
     <dl class="su-bilgi mt-3">
         <dt>Faaliyet alanı</dt><dd>@f.FaaliyetAlaniAdi()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</dd>
@@ -29,7 +29,7 @@
     <h2 class="su-kart-baslik kucuk">Açık İlanlar</h2>
     @if (Model.Ilanlar.Count == 0)
     {
-        <div class="bos-durum"><i class="bi bi-megaphone"></i>Bu firmanın şu an açık ilanı yok. Firmaya doğrudan başvurabilirsiniz.</div>
+        <div class="bos-durum"><i class="bi bi-megaphone"></i>Bu kurumun şu an açık ilanı yok. Kuruma doğrudan başvurabilirsiniz.</div>
     }
     else
     {

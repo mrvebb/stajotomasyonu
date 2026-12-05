@@ -98,7 +98,7 @@ public class DefterController(StajDbContext db, AyarServisi ayarServisi, DosyaSe
         var kayit = await db.StajDefteriGunleri.Include(g => g.Ekler)
             .FirstOrDefaultAsync(g => g.BasvuruID == vm.BasvuruID && g.Tarih == vm.Tarih);
 
-        // Devam durumunu öğrenci değil işyeri sorumlusu belirler (onay sırasında). Öğrencinin yazdığı gün "Geldi" sayılır;
+        // Devam durumunu öğrenci değil iş yeri sorumlusu belirler (onay sırasında). Öğrencinin yazdığı gün "Geldi" sayılır;
         // izin bildirimiyle izinli/raporlu yapılmış gün bu durumunu korur. Devamsız/izinli günlerde kısa açıklama yeterlidir.
         var devam = kayit?.DevamDurumu ?? DevamDurumu.Geldi;
         if (devam == DevamDurumu.Geldi && (vm.Icerik?.Trim().Length ?? 0) < ayar.DefterMinKarakter)
@@ -148,7 +148,7 @@ public class DefterController(StajDbContext db, AyarServisi ayarServisi, DosyaSe
         kayit.OnayTarihi = null;
 
         await db.SaveChangesAsync();
-        TempData["Basari"] = $"{gunNo}. gün ({vm.Tarih:dd.MM.yyyy}) kaydedildi ve işyeri sorumlusunun onayına gönderildi.";
+        TempData["Basari"] = $"{gunNo}. gün ({vm.Tarih:dd.MM.yyyy}) kaydedildi ve iş yeri sorumlusunun onayına gönderildi.";
         return RedirectToAction(nameof(Gun), new { basvuruId = vm.BasvuruID, tarih = vm.Tarih.ToString("yyyy-MM-dd") });
     }
 
@@ -224,7 +224,7 @@ public class DefterController(StajDbContext db, AyarServisi ayarServisi, DosyaSe
 
         var onayli = await db.StajDefteriGunleri.AnyAsync(g => g.BasvuruID == basvuruId && g.Tarih == tarih && g.SorumluOnayi == GunOnayDurumu.Onaylandi);
         if (onayli && HttpContext.Request.Method == "POST")
-            return (b, index + 1, "Bu gün işyeri sorumlusu tarafından onaylandığı için değiştirilemez.");
+            return (b, index + 1, "Bu gün iş yeri sorumlusu tarafından onaylandığı için değiştirilemez.");
 
         return (b, index + 1, null);
     }

@@ -1,9 +1,9 @@
 @model SorumluRaporViewModel
 @{
-    ViewData["Title"] = "İşyeri Sorumluları";
+    ViewData["Title"] = "İş Yeri Sorumluları";
 }
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count</div><div class="etiket">işyeri sorumlusu</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count</div><div class="etiket">iş yeri sorumlusu</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Sum(s => s.OnaylananGun)</div><div class="etiket">onaylanan defter günü</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik @(Model.Satirlar.Sum(s => s.BekleyenGun) > 0 ? "vurgu" : null)"><div><div class="deger">@Model.Satirlar.Sum(s => s.BekleyenGun)</div><div class="etiket">onay bekleyen gün</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Sum(s => s.Form4Sayisi)</div><div class="etiket">doldurulan Form 4</div></div></div></div>
@@ -21,7 +21,7 @@
     <form method="get" class="row g-2 align-items-end mb-3">
         <div class="col-sm-4 col-md-3"><partial name="_YilSecici" model="(Model.Yil, Model.Yillar)" /></div>
         <div class="col-sm-8 col-md-5">
-            <label class="form-label small" for="arama">Sorumlu / firma</label>
+            <label class="form-label small" for="arama">Sorumlu / kurum</label>
             <div class="input-group input-group-sm">
                 <input class="form-control" id="arama" name="arama" value="@Model.Arama" />
                 <button class="btn btn-su"><i class="bi bi-funnel"></i></button>

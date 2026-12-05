@@ -141,6 +141,7 @@ using (var scope = app.Services.CreateScope())
     await DemoVeriYukleyici.YukleAsync(db, dosyaServisi, scope.ServiceProvider.GetRequiredService<EImzaServisi>());
     await BelgeYukleyici.YukleAsync(db, dosyaServisi, Path.Combine(app.Environment.ContentRootPath, "Belgeler"));
     await Iller.FirmaSehirleriniDuzeltAsync(db);
+    await YazimStandardi.UygulaAsync(db);
 }
 
 if (!app.Environment.IsDevelopment())

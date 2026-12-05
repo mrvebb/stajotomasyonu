@@ -1,6 +1,6 @@
 namespace StajOtomasyonu.Web.Models.Entities;
 
-// İşyeri sorumlusunun onay (e-imza) işlemi için e-postasına gönderilen 6 haneli doğrulama kodu.
+// İş yeri sorumlusunun onay (e-imza) işlemi için e-postasına gönderilen 6 haneli doğrulama kodu.
 // Her gönderim ayrı bir satırdır; sorumlunun yazdığı kod son gönderilen kodla eşleştirilir.
 // Kod, şifreler gibi özeti (hash) alınarak saklanır ve bir kez kullanılınca geçersiz olur.
 public class OnayKodu

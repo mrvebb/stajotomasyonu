@@ -2,7 +2,7 @@ using StajOtomasyonu.Web.Models.Enums;
 
 namespace StajOtomasyonu.Web.Models.Entities;
 
-// Firma havuzu: işyeri sorumlusunun firması adına yayınladığı staj ilanı.
+// Firma havuzu: iş yeri sorumlusunun firması adına yayınladığı staj ilanı.
 // Öğrenciler yalnızca komisyonun uygun bulduğu firmaların yayındaki ilanlarını görür.
 public class StajIlani
 {

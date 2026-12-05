@@ -6,6 +6,7 @@ using StajOtomasyonu.Web.Infrastructure;
 using StajOtomasyonu.Web.Models.Entities;
 using StajOtomasyonu.Web.Models.Enums;
 using StajOtomasyonu.Web.Models.ViewModels;
+using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Areas.AdminPaneli.Controllers;
 
@@ -27,8 +28,8 @@ public class FirmalarController(StajDbContext db) : Controller
     [HttpPost]
     public async Task<IActionResult> Yeni(FirmaFormViewModel vm)
     {
-        if (await db.Firmalar.AnyAsync(f => f.FirmaAdi == (vm.FirmaAdi ?? "").Trim()))
-            ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir firma zaten kayıtlı.");
+        if (await db.Firmalar.AnyAsync(f => f.FirmaAdi == Dogrulama.BosluklariSadelestir(vm.FirmaAdi)))
+            ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir kurum zaten kayıtlı.");
         FirmaFormuDogrula(vm);
         if (!ModelState.IsValid) return View("Form", vm);
 
@@ -36,7 +37,7 @@ public class FirmalarController(StajDbContext db) : Controller
         Aktar(vm, firma);
         db.Firmalar.Add(firma);
         await db.SaveChangesAsync();
-        TempData["Basari"] = "Firma eklendi. Staj yeri uygunluğuna komisyon karar verecektir.";
+        TempData["Basari"] = "Kurum eklendi. Staj yeri uygunluğuna komisyon karar verecektir.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -59,14 +60,14 @@ public class FirmalarController(StajDbContext db) : Controller
         if (f is null) return NotFound();
         vm.FirmaID = id;
         vm.OnayDurumu = f.OnayDurumu;
-        if (await db.Firmalar.AnyAsync(x => x.FirmaAdi == (vm.FirmaAdi ?? "").Trim() && x.FirmaID != id))
-            ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir firma zaten kayıtlı.");
+        if (await db.Firmalar.AnyAsync(x => x.FirmaAdi == Dogrulama.BosluklariSadelestir(vm.FirmaAdi) && x.FirmaID != id))
+            ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir kurum zaten kayıtlı.");
         FirmaFormuDogrula(vm);
         if (!ModelState.IsValid) return View("Form", vm);
 
         Aktar(vm, f);
         await db.SaveChangesAsync();
-        TempData["Basari"] = "Firma bilgileri güncellendi.";
+        TempData["Basari"] = "Kurum bilgileri güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -84,7 +85,7 @@ public class FirmalarController(StajDbContext db) : Controller
 
     private static void Aktar(FirmaFormViewModel vm, Firma f)
     {
-        f.FirmaAdi = vm.FirmaAdi.Trim();
+        f.FirmaAdi = Dogrulama.BosluklariSadelestir(vm.FirmaAdi);
         f.FaaliyetAlani = vm.FaaliyetAlani;
         f.FaaliyetAlaniDiger = vm.FaaliyetAlani == FaaliyetAlani.Diger ? vm.FaaliyetAlaniDiger?.Trim() : null;
         f.Sektor = vm.Sektor?.Trim();

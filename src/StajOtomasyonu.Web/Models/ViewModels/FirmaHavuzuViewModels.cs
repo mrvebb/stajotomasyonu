@@ -79,14 +79,14 @@ public class IlanBasvuruFormViewModel
     public int IlanID { get; set; }
     public StajIlani? Ilan { get; set; }
 
-    [StringLength(1000, ErrorMessage = "Not en fazla 1000 karakter olabilir."), Display(Name = "Firmaya notunuz (kendinizi kısaca tanıtın)")]
+    [StringLength(1000, ErrorMessage = "Not en fazla 1000 karakter olabilir."), Display(Name = "Kuruma notunuz (kendinizi kısaca tanıtın)")]
     public string? Not { get; set; }
 
     [Display(Name = "Özgeçmiş (CV, PDF – isteğe bağlı)")]
     public IFormFile? Cv { get; set; }
 }
 
-// İşyeri sorumlusunun ilan başına gördüğü başvuranlar
+// İş yeri sorumlusunun ilan başına gördüğü başvuranlar
 public class IlanBasvuranlarViewModel
 {
     public StajIlani Ilan { get; set; } = null!;

@@ -27,7 +27,7 @@
             <summary class="text-primary">Listedeki öğrenciler</summary>
             <div class="table-responsive mt-2">
                 <table class="table table-sm su-tablo mb-0">
-                    <thead><tr><th>Öğrenci</th><th>Staj</th><th>Firma</th><th>Staj Tarihleri</th><th>SGK Giriş</th></tr></thead>
+                    <thead><tr><th>Öğrenci</th><th>Staj</th><th>Kurum</th><th>Staj Tarihleri</th><th>SGK Giriş</th></tr></thead>
                     <tbody>
                         @foreach (var b in l.Basvurular.OrderBy(x => x.Ogrenci.OgrenciNo))
                         {

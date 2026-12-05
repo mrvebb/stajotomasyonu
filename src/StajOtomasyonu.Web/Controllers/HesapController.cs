@@ -179,8 +179,8 @@ public class HesapController(
             return View(vm);
 
         var kullanici = mevcut ?? new Kullanici { Email = email, Rol = Rol.Ogrenci };
-        kullanici.Ad = vm.Ad.Trim();
-        kullanici.Soyad = vm.Soyad.Trim();
+        kullanici.Ad = Dogrulama.AdDuzelt(vm.Ad);
+        kullanici.Soyad = Dogrulama.AdDuzelt(vm.Soyad);
         kullanici.Telefon = string.IsNullOrWhiteSpace(vm.Telefon) ? null : vm.Telefon.Trim();
         kullanici.AktifMi = true;
         kullanici.EpostaDogrulandiMi = false;

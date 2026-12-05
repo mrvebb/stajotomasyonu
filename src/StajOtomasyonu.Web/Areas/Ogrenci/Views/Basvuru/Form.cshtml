@@ -14,8 +14,8 @@
         <div class="alert alert-warning">
             <i class="bi bi-pencil-square me-1"></i>
             Bu başvuru <strong>@Model.Durum?.GorunenAd()</strong> durumunda. Staj başlamadan önce bilgileri değiştirebilirsiniz; durum değişmez.
-            Yaptığınız her değişiklik (eski → yeni değer) kaydedilir ve staj komisyonuna@(Model.Durum == BasvuruDurumu.KomisyonOnayladi ? ", KPTO'ya ve işyeri sorumlusuna" : "") bildirilir.
-            Dönem, staj aşaması ve firma değiştirilemez; bunlar değişecekse başvuruyu iptal edip yeni başvuru yapınız.
+            Yaptığınız her değişiklik (eski → yeni değer) kaydedilir ve staj komisyonuna@(Model.Durum == BasvuruDurumu.KomisyonOnayladi ? ", KPTO'ya ve iş yeri sorumlusuna" : "") bildirilir.
+            Dönem, staj aşaması ve kurum değiştirilemez; bunlar değişecekse başvuruyu iptal edip yeni başvuru yapınız.
         </div>
         @* Kilitli (disabled) alanlar form ile gönderilmediği için değerleri gizli alanlarla taşınır *@
         <input type="hidden" asp-for="DonemID" id="DonemIDGizli" />
@@ -67,18 +67,18 @@
 
     @* ---------- 2. Firma ---------- *@
     <div class="su-kart mb-4">
-        <h2 class="su-kart-baslik kucuk">2. Staj Yapılacak Firma</h2>
-        <p class="small text-secondary">Yazılım, donanım veya ağ hizmeti veren kurumlar ile firmaların bilgi işlem birimleri staj yeri olabilir. Yalnızca satış/pazarlama yapılan yerlerde staj yapılamaz.</p>
+        <h2 class="su-kart-baslik kucuk">2. Staj Yapılacak Kurum</h2>
+        <p class="small text-secondary">Yazılım, donanım veya ağ hizmeti veren kurumlar ile kurumların bilgi işlem birimleri staj yeri olabilir. Yalnızca satış/pazarlama yapılan yerlerde staj yapılamaz.</p>
         <div class="btn-group mb-3" role="group" hidden="@kilitli">
             <input type="radio" class="btn-check" name="YeniFirmaMi" id="firmaListe" value="false" @(Model.YeniFirmaMi ? null : "checked") />
             <label class="btn btn-outline-primary" for="firmaListe">Listeden seç</label>
             <input type="radio" class="btn-check" name="YeniFirmaMi" id="firmaYeni" value="true" @(Model.YeniFirmaMi ? "checked" : null) disabled="@kilitli" />
-            <label class="btn btn-outline-primary" for="firmaYeni">Listede yok, yeni firma ekle</label>
+            <label class="btn btn-outline-primary" for="firmaYeni">Listede yok, yeni kurum ekle</label>
         </div>
 
         <div id="firmaListeAlani">
             <select asp-for="FirmaID" asp-items="Model.Firmalar" class="form-select" disabled="@kilitli">
-                <option value="">Firma seçiniz…</option>
+                <option value="">Kurum seçiniz…</option>
             </select>
             <span asp-validation-for="FirmaID" class="text-danger small"></span>
 
@@ -87,7 +87,7 @@
                 <div class="mt-3">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div class="small fw-medium"><i class="bi bi-clock-history text-primary"></i> Daha önce öğrencilerin staj yaptığı yerler</div>
-                        <input type="search" id="gecmisAra" class="form-control form-control-sm" style="max-width: 240px" placeholder="Firma veya şehir ara" />
+                        <input type="search" id="gecmisAra" class="form-control form-control-sm" style="max-width: 240px" placeholder="Kurum veya şehir ara" />
                     </div>
                     <div class="list-group small" id="gecmisListe" style="max-height: 260px; overflow-y: auto">
                         @foreach (var f in Model.GecmisStajYerleri)
@@ -123,13 +123,13 @@
                 <div class="form-text">Yurt dışı stajlarda sigorta üniversite tarafından karşılanmaz.</div></div>
             <div class="col-md-5 form-check ms-2"><input asp-for="UniversiteKurumuMu" class="form-check-input" /><label asp-for="UniversiteKurumuMu" class="form-check-label small"></label>
                 <div class="form-text">Stajlardan yalnızca biri üniversite kurumlarında yapılabilir.</div></div>
-            <div class="col-12"><div class="alert alert-info small mb-0"><i class="bi bi-info-circle"></i> Yeni eklenen firmanın staj yeri olarak uygunluğuna staj komisyonu karar verecektir.</div></div>
+            <div class="col-12"><div class="alert alert-info small mb-0"><i class="bi bi-info-circle"></i> Yeni eklenen kurumun staj yeri olarak uygunluğuna staj komisyonu karar verecektir.</div></div>
         </div>
     </div>
 
-    @* ---------- 3. İşyeri sorumlusu ---------- *@
+    @* ---------- 3. İş yeri sorumlusu ---------- *@
     <div class="su-kart mb-4">
-        <h2 class="su-kart-baslik kucuk">3. İşyeri Staj Sorumlusu</h2>
+        <h2 class="su-kart-baslik kucuk">3. İş Yeri Staj Sorumlusu</h2>
         <p class="small text-secondary">Stajyerden sorumlu kişi Bilgisayar, Yazılım, Elektrik-Elektronik veya Mekatronik Mühendisliği bölümlerinden birinden mezun olmalıdır. Sorumlu, staj defterinizi bu sistem üzerinden onaylayacaktır.</p>
         <div class="btn-group mb-3" role="group">
             <input type="radio" class="btn-check" name="YeniSorumluMu" id="sorumluListe" value="false" @(Model.YeniSorumluMu ? null : "checked") />
@@ -140,7 +140,7 @@
 
         <div id="sorumluListeAlani">
             <select asp-for="SorumluID" class="form-select" data-secili="@Model.SorumluID">
-                <option value="">Önce firma seçiniz…</option>
+                <option value="">Önce kurum seçiniz…</option>
             </select>
             <span asp-validation-for="SorumluID" class="text-danger small"></span>
         </div>
@@ -170,7 +170,7 @@
                 <label asp-for="Departman" class="form-label"></label>
                 <input asp-for="Departman" class="form-control" placeholder="ör. Yazılım Geliştirme, Bilgi İşlem, Ağ Yönetimi" />
                 <span asp-validation-for="Departman" class="text-danger small"></span>
-                <div class="form-text">Staj 1 ve Staj 2 aynı firmada yapılıyorsa departmanlar farklı olmalıdır.</div>
+                <div class="form-text">Staj 1 ve Staj 2 aynı kurumda yapılıyorsa departmanlar farklı olmalıdır.</div>
             </div>
             <div class="col-12">
                 <div class="alert alert-light border small mb-0" id="donemTarihleri">
@@ -209,7 +209,7 @@
     @* ---------- 5. Başvuru evrakları ---------- *@
     <div class="su-kart mb-4">
         <h2 class="su-kart-baslik kucuk">5. Başvuru Evrakları</h2>
-        <p class="small text-secondary">Form 2 öğrenci ve işyeri tarafından ıslak imzalı doldurulup taranarak, SPAS müstehaklık belgesi e-Devlet üzerinden alınarak yüklenir. PDF, JPG veya PNG yükleyebilirsiniz.</p>
+        <p class="small text-secondary">Form 2 öğrenci ve iş yeri tarafından ıslak imzalı doldurulup taranarak, SPAS müstehaklık belgesi e-Devlet üzerinden alınarak yüklenir. PDF, JPG veya PNG yükleyebilirsiniz.</p>
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="Form2Dosya" class="form-label"></label>
@@ -237,7 +237,7 @@
                     {
                         (SigortaBeyani.AiledenGssVar, "Ailemden Annem / Babam üzerinden Genel sağlık sigortası kapsamında <strong><u>sağlık hizmeti alıyorum</u></strong>. Bu nedenle mesleki uygulama boyunca genel sağlık sigortası kapsamında olmayı kabul etmiyorum. <strong>(İŞ VE KAZA SİGORTASI)</strong>"),
                         (SigortaBeyani.AiledenGssYok, "Ailemden Annem / Babam üzerinden Genel sağlık sigortası kapsamında <strong><u>sağlık hizmeti almıyorum</u></strong>. Bu nedenle mesleki uygulama boyunca genel sağlık sigortası kapsamında olmayı kabul ediyorum. <strong>(GENEL SİGORTA)</strong>"),
-                        (SigortaBeyani.CalistigiIcinGssVar, "Kamu / özel sektörde çalışmamdan dolayı genel sağlık sigortası kapsamında sağlık hizmeti alıyorum. Bu nedenle staj / işyeri eğitimim süresince genel sağlık sigortası kapsamında olmayı kabul etmiyorum."),
+                        (SigortaBeyani.CalistigiIcinGssVar, "Kamu / özel sektörde çalışmamdan dolayı genel sağlık sigortası kapsamında sağlık hizmeti alıyorum. Bu nedenle staj / iş yeri eğitimim süresince genel sağlık sigortası kapsamında olmayı kabul etmiyorum."),
                     })
                     {
                         <div class="form-check mb-2">
@@ -277,12 +277,12 @@
             const gunSayisi = { "0": @Model.Staj1Gun, "1": @Model.Staj2Gun, "Staj1": @Model.Staj1Gun, "Staj2": @Model.Staj2Gun };
             const $ = id => document.getElementById(id);
 
-            // Firma / sorumlu bölümlerinde "listeden seç" ve "yeni ekle" alanlarını değiştirir
+            // Kurum / sorumlu bölümlerinde "listeden seç" ve "yeni ekle" alanlarını değiştirir
             function alanlariGuncelle() {
                 const yeniFirma = $("firmaYeni").checked;
                 $("firmaListeAlani").hidden = yeniFirma;
                 $("firmaYeniAlani").hidden = !yeniFirma;
-                // Yeni firmanın kayıtlı sorumlusu olamaz
+                // Yeni kurumun kayıtlı sorumlusu olamaz
                 if (yeniFirma) $("sorumluYeni").checked = true;
                 $("sorumluListe").disabled = yeniFirma;
                 const yeniSorumlu = $("sorumluYeni").checked;
@@ -296,7 +296,7 @@
                 const secili = sec.dataset.secili || sec.value;
                 const liste = sorumlular.filter(s => s.firmaId === firmaId);
                 sec.innerHTML = "";
-                sec.add(new Option(firmaId ? (liste.length ? "Sorumlu seçiniz…" : "Bu firmada kayıtlı sorumlu yok – yeni sorumlu ekleyiniz") : "Önce firma seçiniz…", ""));
+                sec.add(new Option(firmaId ? (liste.length ? "Sorumlu seçiniz…" : "Bu kurumda kayıtlı sorumlu yok – yeni sorumlu ekleyiniz") : "Önce kurum seçiniz…", ""));
                 liste.forEach(s => sec.add(new Option(s.ad, s.id, false, String(s.id) === String(secili))));
                 sec.dataset.secili = "";
                 if (firmaId && liste.length === 0) { $("sorumluYeni").checked = true; alanlariGuncelle(); }
@@ -336,7 +336,7 @@
                     + '<div class="text-secondary mt-2">En erken başlama tarihi, bugün gönderilen bir başvuru için hesaplanmıştır (staj, son başvuru tarihinden sonra başlamalı ve başvuru staj başlangıcından en az @Model.MinBasvuruOnceHafta hafta önce yapılmalıdır).</div>';
             }
 
-            // Geçmiş staj yerleri listesinden firma seçimi ve arama
+            // Geçmiş staj yerleri listesinden kurum seçimi ve arama
             document.querySelectorAll("#gecmisListe [data-firma-id]").forEach(b => b.addEventListener("click", () => {
                 $("FirmaID").value = b.dataset.firmaId;
                 $("FirmaID").dispatchEvent(new Event("change"));

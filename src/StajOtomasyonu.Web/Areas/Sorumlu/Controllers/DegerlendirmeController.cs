@@ -93,7 +93,7 @@ public class DegerlendirmeController(StajDbContext db, AyarServisi ayarServisi, 
         {
             db.IsyeriDegerlendirmeleri.Add(d);
             await bildirim.KomisyonaAsync("Form 4 dolduruldu",
-                $"{b.Ogrenci.Kullanici.AdSoyad} – {b.StajAsamasi.GorunenAd()} için işyeri değerlendirme formu gönderildi.",
+                $"{b.Ogrenci.Kullanici.AdSoyad} – {b.StajAsamasi.GorunenAd()} için iş yeri değerlendirme formu gönderildi.",
                 $"/Komisyon/Degerlendirme/Detay/{id}");
         }
         await db.SaveChangesAsync();

@@ -1,29 +1,29 @@
 @model FirmaRaporViewModel
 @{
-    ViewData["Title"] = "Staj Yerleri (Firmalar)";
+    ViewData["Title"] = "Staj Kurumları";
     string Puan(double? p) => p is double d ? d.ToString("0.0") : "—";
     string OnayRozeti(FirmaOnayDurumu o) => o switch { FirmaOnayDurumu.Uygun => "rozet-yesil", FirmaOnayDurumu.UygunDegil => "rozet-kirmizi", _ => "rozet-sari" };
     var toplamStajyer = Model.Satirlar.Sum(s => s.StajyerSayisi);
-    var genel = new BasariSatiri("Tüm firmalar", Model.Satirlar.Sum(s => s.Basari.Toplam), Model.Satirlar.Sum(s => s.Basari.Sonuclanan),
+    var genel = new BasariSatiri("Tüm kurumlar", Model.Satirlar.Sum(s => s.Basari.Toplam), Model.Satirlar.Sum(s => s.Basari.Sonuclanan),
         Model.Satirlar.Sum(s => s.Basari.Basarili), Model.Satirlar.Sum(s => s.Basari.Basarisiz));
 }
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count</div><div class="etiket">firma (filtreye uyan)</div></div></div></div>
-    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count(s => s.StajyerSayisi > 0)</div><div class="etiket">stajyer alan firma</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count</div><div class="etiket">kurum (filtreye uyan)</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.Satirlar.Count(s => s.StajyerSayisi > 0)</div><div class="etiket">stajyer alan kurum</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@toplamStajyer</div><div class="etiket">staj</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik vurgu"><div><div class="deger">@(genel.BasariOrani is double o ? $"%{o:0.#}" : "—")</div><div class="etiket">ortalama başarı oranı</div></div></div></div>
 </div>
 
 <div class="su-kart">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-        <h2 class="su-kart-baslik kucuk">Firmaların Başarı Raporu</h2>
+        <h2 class="su-kart-baslik kucuk">Kurumların Başarı Raporu</h2>
         <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-yil="@Model.Yil" asp-route-arama="@Model.Arama" asp-route-onay="@Model.Onay" asp-route-alan="@Model.Alan" asp-route-siralama="@Model.Siralama">
             <i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar
         </a>
     </div>
     <p class="small text-secondary">
         Stajyer: komisyon onayı almış stajlar. Başarı oranı: sonuçlanan stajlar içinde başarılı olanların yüzdesi.
-        Form 4 puanı: işyeri sorumlusunun verdiği altı ölçütün (1-5) ortalaması.
+        Form 4 puanı: iş yeri sorumlusunun verdiği altı ölçütün (1-5) ortalaması.
     </p>
 
     <form method="get" class="row g-2 align-items-end mb-3">
@@ -48,11 +48,11 @@
                 <option value="stajyer" selected="@(Model.Siralama == "stajyer")">Stajyer sayısı</option>
                 <option value="basari" selected="@(Model.Siralama == "basari")">Başarı oranı</option>
                 <option value="puan" selected="@(Model.Siralama == "puan")">Form 4 puanı</option>
-                <option value="ad" selected="@(Model.Siralama == "ad")">Firma adı</option>
+                <option value="ad" selected="@(Model.Siralama == "ad")">Kurum adı</option>
             </select>
         </div>
         <div class="col-md-4">
-            <label class="form-label small" for="arama">Firma / şehir</label>
+            <label class="form-label small" for="arama">Kurum / şehir</label>
             <div class="input-group input-group-sm">
                 <input class="form-control" id="arama" name="arama" value="@Model.Arama" />
                 <button class="btn btn-su"><i class="bi bi-funnel"></i></button>
@@ -62,12 +62,12 @@
 
     <div class="table-responsive">
         <table class="table su-tablo su-mobil-kart">
-            <thead><tr><th>Firma</th><th>Uygunluk</th><th class="text-center">Stajyer</th><th class="text-center">Stajda</th><th style="min-width:210px">Başarı Oranı</th><th class="text-center">Form 4</th><th></th></tr></thead>
+            <thead><tr><th>Kurum</th><th>Uygunluk</th><th class="text-center">Stajyer</th><th class="text-center">Stajda</th><th style="min-width:210px">Başarı Oranı</th><th class="text-center">Form 4</th><th></th></tr></thead>
             <tbody>
                 @foreach (var f in Model.Satirlar)
                 {
                     <tr>
-                        <td data-etiket="Firma">
+                        <td data-etiket="Kurum">
                             <div class="fw-medium">@f.FirmaAdi</div>
                             <small class="text-secondary">@f.Sehir · @f.Alan.GorunenAd()@(f.YurtDisi ? " · Yurt dışı" : "")@(f.UniversiteKurumu ? " · Üniversite kurumu" : "") · @f.SorumluSayisi sorumlu</small>
                         </td>
@@ -81,7 +81,7 @@
                 }
                 @if (Model.Satirlar.Count == 0)
                 {
-                    <tr><td colspan="7" class="bos-durum">Filtreye uyan firma yok.</td></tr>
+                    <tr><td colspan="7" class="bos-durum">Filtreye uyan kurum yok.</td></tr>
                 }
             </tbody>
         </table>

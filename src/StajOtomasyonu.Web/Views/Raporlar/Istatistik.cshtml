@@ -30,7 +30,7 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3"><div class="su-istatistik vurgu"><div><div class="deger">@Oran(g.BasariOrani)</div><div class="etiket">başarı oranı (@g.Basarili / @g.Sonuclanan)</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.StajyerSayisi</div><div class="etiket">stajyer öğrenci</div></div></div></div>
-    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.FirmaSayisi</div><div class="etiket">staj yapılan firma</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.FirmaSayisi</div><div class="etiket">staj yapılan kurum</div></div></div></div>
     <div class="col-6 col-md-3"><div class="su-istatistik"><div><div class="deger">@Model.SehirSayisi</div><div class="etiket">şehir</div></div></div></div>
 </div>
 
@@ -79,8 +79,8 @@
 <div class="row g-4">
     <div class="col-xl-6">
         <div class="su-kart h-100">
-            <h2 class="su-kart-baslik kucuk">En Çok Stajyer Alan Firmalar</h2>
-            <p class="small text-secondary">Komisyon onayı almış stajlar sayılır (ilk 10 firma).</p>
+            <h2 class="su-kart-baslik kucuk">En Çok Stajyer Alan Kurumlar</h2>
+            <p class="small text-secondary">Komisyon onayı almış stajlar sayılır (ilk 10 kurum).</p>
             <partial name="_CubukListesi" model="Model.Firmalar" />
         </div>
     </div>

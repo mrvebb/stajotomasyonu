@@ -8,7 +8,7 @@
     string Puan(double? p) => p is double d ? d.ToString("0.0") : "—";
 }
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-yil="@yil"><i class="bi bi-arrow-left me-1"></i> Tüm firmalar</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-yil="@yil"><i class="bi bi-arrow-left me-1"></i> Tüm kurumlar</a>
     <form method="get"><partial name="_YilSecici" model="(yil, yillar)" /></form>
 </div>
 
@@ -22,9 +22,9 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
         <div class="su-kart h-100">
-            <h2 class="su-kart-baslik kucuk">Firma Bilgileri</h2>
+            <h2 class="su-kart-baslik kucuk">Kurum Bilgileri</h2>
             <dl class="su-bilgi">
-                <dt>Firma</dt><dd>@f.FirmaAdi</dd>
+                <dt>Kurum</dt><dd>@f.FirmaAdi</dd>
                 <dt>Faaliyet alanı</dt><dd>@f.FaaliyetAlaniAdi()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</dd>
                 <dt>Adres</dt><dd>@f.Adres, @f.Sehir / @f.Ulke</dd>
                 <dt>İletişim</dt><dd>@(f.Telefon ?? "—") · @(f.Eposta ?? "—")</dd>
@@ -39,7 +39,7 @@
             <h2 class="su-kart-baslik kucuk">Form 4 Ölçüt Ortalamaları</h2>
             @if (Model.Puanlar.Count == 0)
             {
-                <div class="bos-durum"><i class="bi bi-clipboard-data"></i>Henüz işyeri değerlendirmesi yok.</div>
+                <div class="bos-durum"><i class="bi bi-clipboard-data"></i>Henüz iş yeri değerlendirmesi yok.</div>
             }
             else
             {
@@ -58,11 +58,11 @@
 </div>
 
 <div class="su-kart mb-4">
-    <h2 class="su-kart-baslik kucuk">İşyeri Sorumluları</h2>
+    <h2 class="su-kart-baslik kucuk">İş Yeri Sorumluları</h2>
     <partial name="_SorumluTablosu" model="Model.Sorumlular" />
 </div>
 
 <div class="su-kart">
-    <h2 class="su-kart-baslik kucuk">Bu Firmadaki Stajlar (@Model.Stajlar.Count)</h2>
+    <h2 class="su-kart-baslik kucuk">Bu Kurumdaki Stajlar (@Model.Stajlar.Count)</h2>
     <partial name="_BasvuruTablosu" model="Model.Stajlar" />
 </div>

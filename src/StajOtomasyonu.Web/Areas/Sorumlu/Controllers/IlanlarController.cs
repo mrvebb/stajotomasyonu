@@ -10,7 +10,7 @@ using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Areas.SorumluPaneli.Controllers;
 
-// İşyeri sorumlusu firması adına staj ilanı yayınlar. Firmanın tüm sorumluları ilanları birlikte yönetir.
+// İş yeri sorumlusu firması adına staj ilanı yayınlar. Firmanın tüm sorumluları ilanları birlikte yönetir.
 [Area("Sorumlu")]
 [Authorize(Roles = Roller.IsyeriSorumlusu)]
 public class IlanlarController(StajDbContext db, BildirimServisi bildirim) : Controller
@@ -67,8 +67,8 @@ public class IlanlarController(StajDbContext db, BildirimServisi bildirim) : Con
         db.StajIlanlari.Add(ilan);
         await db.SaveChangesAsync();
         TempData["Basari"] = firma.OnayDurumu == FirmaOnayDurumu.Uygun
-            ? "İlan yayınlandı. Öğrenciler Firma Havuzu sayfasında görebilir."
-            : "İlan kaydedildi. Firmanız staj komisyonunca uygun bulunduğunda öğrencilere görünecektir.";
+            ? "İlan yayınlandı. Öğrenciler Kurum Havuzu sayfasında görebilir."
+            : "İlan kaydedildi. Kurumunuz staj komisyonunca uygun bulunduğunda öğrencilere görünecektir.";
         return RedirectToAction(nameof(Index));
     }
 

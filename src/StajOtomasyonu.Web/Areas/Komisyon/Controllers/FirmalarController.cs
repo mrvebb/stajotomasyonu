@@ -49,7 +49,7 @@ public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Co
         if (firma is null) return NotFound();
         if (durum == FirmaOnayDurumu.UygunDegil && string.IsNullOrWhiteSpace(aciklama))
         {
-            TempData["Hata"] = "Firmanın neden uygun bulunmadığını açıklayınız.";
+            TempData["Hata"] = "Kurumun neden uygun bulunmadığını açıklayınız.";
             return donusBasvuruId is int bid ? RedirectToAction("Detay", "Basvurular", new { id = bid }) : RedirectToAction(nameof(Detay), new { id });
         }
 

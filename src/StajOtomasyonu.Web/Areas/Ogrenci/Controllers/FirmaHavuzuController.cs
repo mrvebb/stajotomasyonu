@@ -150,7 +150,7 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
             $"/Sorumlu/Ilanlar/Basvuranlar/{ilan.IlanID}");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = $"\"{ilan.Baslik}\" ilanına başvurdunuz. Firma kararını verdiğinde bildirim alacaksınız.";
+        TempData["Basari"] = $"\"{ilan.Baslik}\" ilanına başvurdunuz. Kurum kararını verdiğinde bildirim alacaksınız.";
         return RedirectToAction(nameof(Basvurularim));
     }
 

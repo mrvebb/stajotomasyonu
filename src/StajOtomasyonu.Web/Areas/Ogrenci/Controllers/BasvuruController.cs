@@ -70,7 +70,7 @@ public class BasvuruController(
             vm.SorumluID = kabul.CevaplayanSorumluID ?? kabul.Ilan.SorumluID;
             vm.Departman = kabul.Ilan.Departman;
             if (kabul.Ilan.StajTuru is StajTuru tur) vm.StajTuru = tur;
-            TempData["Bilgi"] = $"Firma, \"{kabul.Ilan.Baslik}\" ilanına başvurunuzu kabul etti. Firma ve işyeri sorumlusu bilgileri dolduruldu; dönemi, tarihleri ve evrakları tamamlayınız.";
+            TempData["Bilgi"] = $"Kurum, \"{kabul.Ilan.Baslik}\" ilanına başvurunuzu kabul etti. Kurum ve iş yeri sorumlusu bilgileri dolduruldu; dönemi, tarihleri ve evrakları tamamlayınız.";
         }
         await ListeleriDoldurAsync(vm, ayar);
         return View("Form", vm);
@@ -181,7 +181,7 @@ public class BasvuruController(
         Firma? firma;
         if (vm.YeniFirmaMi)
         {
-            var ad = vm.FirmaAdi!.Trim();
+            var ad = Dogrulama.BosluklariSadelestir(vm.FirmaAdi);
             firma = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaAdi == ad);
             if (firma is null)
             {
@@ -202,12 +202,12 @@ public class BasvuruController(
             firma = await db.Firmalar.FirstOrDefaultAsync(f => f.FirmaID == vm.FirmaID);
             if (firma is null)
             {
-                ModelState.AddModelError(nameof(vm.FirmaID), "Seçilen firma bulunamadı.");
+                ModelState.AddModelError(nameof(vm.FirmaID), "Seçilen kurum bulunamadı.");
                 return await FormuTekrarGoster();
             }
         }
 
-        // ---- İşyeri sorumlusu ----
+        // ---- İş yeri sorumlusu ----
         IsyeriSorumlusu? sorumlu;
         var yeniHesapAcildi = false;
         if (vm.YeniSorumluMu)
@@ -227,7 +227,7 @@ public class BasvuruController(
             {
                 var kullanici = new Kullanici
                 {
-                    Email = email, Rol = Rol.IsyeriSorumlusu, Ad = vm.SorumluAd!.Trim(), Soyad = vm.SorumluSoyad!.Trim(),
+                    Email = email, Rol = Rol.IsyeriSorumlusu, Ad = Dogrulama.AdDuzelt(vm.SorumluAd), Soyad = Dogrulama.AdDuzelt(vm.SorumluSoyad),
                     Telefon = vm.SorumluTelefon?.Trim(), SifreDegistirmeliMi = true
                 };
                 // Geçici şifre bilinmez; komisyon yönetim panelinden sıfırlayıp sorumluya iletir
@@ -247,7 +247,7 @@ public class BasvuruController(
                 .FirstOrDefaultAsync(s => s.SorumluID == vm.SorumluID && s.Kullanici.AktifMi);
             if (sorumlu is null || sorumlu.FirmaID != firma.FirmaID)
             {
-                ModelState.AddModelError(nameof(vm.SorumluID), "Seçilen işyeri sorumlusu bu firmaya ait değil.");
+                ModelState.AddModelError(nameof(vm.SorumluID), "Seçilen iş yeri sorumlusu bu kuruma ait değil.");
                 return await FormuTekrarGoster();
             }
         }
@@ -296,7 +296,7 @@ public class BasvuruController(
         }
 
         if (yeniHesapAcildi)
-            await bildirim.KomisyonaAsync("Yeni işyeri sorumlusu kaydı",
+            await bildirim.KomisyonaAsync("Yeni iş yeri sorumlusu kaydı",
                 $"{User.AdSoyad()} başvurusunda {sorumlu!.Kullanici.AdSoyad} ({firma.FirmaAdi}) için hesap açıldı. Şifresini sıfırlayıp sorumluya iletiniz.",
                 "/Admin/Sorumlular");
 
@@ -348,14 +348,14 @@ public class BasvuruController(
         ["Staj türü"] = b.StajTuru.GorunenAd(),
         ["Devam zorunlu ders beyanı"] = b.DevamZorunluDersYok ? "Devam zorunlu dersi kalmadı" : "—",
         ["Sigorta beyanı"] = b.SigortaBeyani?.GorunenAd() ?? "—",
-        ["İşyeri sorumlusu"] = sorumluAdi ?? "—",
+        ["İş yeri sorumlusu"] = sorumluAdi ?? "—",
         ["Departman"] = b.Departman,
         ["Başlangıç tarihi"] = b.BaslangicTarihi.ToString("dd.MM.yyyy"),
         ["Bitiş tarihi"] = b.BitisTarihi.ToString("dd.MM.yyyy"),
         ["Cumartesi çalışma"] = b.CumartesiDahilMi ? "Evet" : "Hayır",
     };
 
-    // Gönderimden sonraki düzenlemeyi kaydeder; komisyona, KPTO'ya gönderilmişse KPTO'ya ve işyeri sorumlusuna bildirir
+    // Gönderimden sonraki düzenlemeyi kaydeder; komisyona, KPTO'ya gönderilmişse KPTO'ya ve iş yeri sorumlusuna bildirir
     private async Task DuzenlemeyiKaydetAsync(StajBasvurusu b, IsyeriSorumlusu? sorumlu, List<string> degisiklikler)
     {
         var metin = string.Join('\n', degisiklikler);
@@ -459,7 +459,7 @@ public class BasvuruController(
 
     // ---------------- Staj ücreti ----------------
 
-    // Öğrenci işyerinden staj ücreti alıp almadığını beyan eder. Alıyorsa dekont yüklemesi zorunlu olur ve KPTO bilgilendirilir.
+    // Öğrenci iş yerinden staj ücreti alıp almadığını beyan eder. Alıyorsa dekont yüklemesi zorunlu olur ve KPTO bilgilendirilir.
     [HttpPost]
     public async Task<IActionResult> UcretBeyani(int id, bool aliyor)
     {
@@ -484,7 +484,7 @@ public class BasvuruController(
         {
             var no = await db.Ogrenciler.Where(o => o.OgrenciID == OgrenciID).Select(o => o.OgrenciNo).FirstAsync();
             await bildirim.RoleAsync(Rol.Kpto, "Ücretli staj bildirimi",
-                $"{User.AdSoyad()} ({no}) – {b.StajAsamasi.GorunenAd()}, {b.Firma.FirmaAdi}: işyerinden staj ücreti aldığını bildirdi; dekontları yüklenecek.",
+                $"{User.AdSoyad()} ({no}) – {b.StajAsamasi.GorunenAd()}, {b.Firma.FirmaAdi}: iş yerinden staj ücreti aldığını bildirdi; dekontları yüklenecek.",
                 "/Kpto/Panel/Dekontlar?sekme=bekleniyor");
         }
         await db.SaveChangesAsync();
@@ -840,7 +840,7 @@ public class BasvuruController(
             .ToList();
 
         var gecmisGrup = new SelectListGroup { Name = "Daha önce staj yapılan yerler" };
-        var digerGrup = new SelectListGroup { Name = "Diğer kayıtlı firmalar" };
+        var digerGrup = new SelectListGroup { Name = "Diğer kayıtlı kurumlar" };
         vm.Firmalar = firmalar
             .OrderBy(f => stajSayilari.ContainsKey(f.FirmaID) ? 0 : 1)
             .Select(f => new SelectListItem(

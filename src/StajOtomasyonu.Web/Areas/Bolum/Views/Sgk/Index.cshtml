@@ -36,7 +36,7 @@
                 <input type="hidden" name="sekme" value="@Model.Sekme" />
                 <partial name="_YilSecici" model="(Model.Yil, Model.Yillar)" />
                 <div class="input-group input-group-sm">
-                    <input class="form-control" name="arama" value="@Model.Arama" placeholder="Ad, numara, T.C. veya firma" aria-label="Ara" />
+                    <input class="form-control" name="arama" value="@Model.Arama" placeholder="Ad, numara, T.C. veya kurum" aria-label="Ara" />
                     <button class="btn btn-su"><i class="bi bi-search"></i></button>
                 </div>
             </form>
@@ -48,7 +48,7 @@
         <table class="table su-tablo su-mobil-kart">
             <thead>
                 <tr>
-                    <th>Öğrenci</th><th>Firma</th><th>Staj Tarihleri</th>
+                    <th>Öğrenci</th><th>Kurum</th><th>Staj Tarihleri</th>
                     <th>@(Model.Sekme == "yurtdisi" ? "Durum" : "SGK")</th>
                     <th>@(Model.Sekme is "giris" or "cikis" ? "Son Gün" : "İşleyen")</th>
                     <th></th>
@@ -60,7 +60,7 @@
                     var b = s.Basvuru;
                     <tr>
                         <td data-etiket="Öğrenci"><div class="fw-medium">@b.Ogrenci.Kullanici.AdSoyad</div><small class="text-secondary">@b.Ogrenci.OgrenciNo · @b.StajAsamasi.GorunenAd()</small></td>
-                        <td data-etiket="Firma" class="mobil-satir">@b.Firma.FirmaAdi<div><small class="text-secondary">@b.Firma.Sehir@(b.Firma.YurtDisiMi ? $" ({b.Firma.Ulke})" : "")</small></div></td>
+                        <td data-etiket="Kurum" class="mobil-satir">@b.Firma.FirmaAdi<div><small class="text-secondary">@b.Firma.Sehir@(b.Firma.YurtDisiMi ? $" ({b.Firma.Ulke})" : "")</small></div></td>
                         <td data-etiket="Tarihler" class="mobil-satir small text-nowrap">@b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy")<div><span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></div></td>
                         <td data-etiket="SGK" class="mobil-satir small">
                             @if (Model.Sekme == "yurtdisi")

@@ -1,9 +1,37 @@
+using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace StajOtomasyonu.Web.Services;
 
 public static class Dogrulama
 {
+    private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
+    // Baştaki/sondaki boşlukları atar, aradaki birden fazla boşluğu teke indirir (kurum adları vb.)
+    public static string BosluklariSadelestir(string? metin) =>
+        Regex.Replace((metin ?? "").Trim(), @"\s+", " ");
+
+    // Yazım standardı: kişi adları "Ahmet Yılmaz" biçiminde (Türkçe kurallarla; "İNAN" -> "İnan", "ışık" -> "Işık").
+    // Tireli adlarda her parça büyük harfle başlar: "ayşe-nur" -> "Ayşe-Nur".
+    public static string AdDuzelt(string? ad)
+    {
+        var sade = BosluklariSadelestir(ad);
+        var sb = new StringBuilder(sade.Length);
+        var basta = true;
+        foreach (var c in sade)
+        {
+            sb.Append(basta ? char.ToUpper(c, Tr) : char.ToLower(c, Tr));
+            basta = c is ' ' or '-';
+        }
+        return sb.ToString();
+    }
+
+    // Ad standardı kişi hesaplarına uygulanır; KPTO ve Bölüm Başkanlığı birim hesaplarının adı olduğu gibi kalır
+    public static bool KisiRoluMu(Models.Enums.Rol rol) =>
+        rol is Models.Enums.Rol.Ogrenci or Models.Enums.Rol.Komisyon or Models.Enums.Rol.IsyeriSorumlusu;
+
     // T.C. Kimlik No algoritması: 11 hane, ilk hane 0 olamaz,
     // 10. hane = ((tek sıralı toplam * 7) - çift sıralı toplam) mod 10,
     // 11. hane = ilk 10 hanenin toplamı mod 10

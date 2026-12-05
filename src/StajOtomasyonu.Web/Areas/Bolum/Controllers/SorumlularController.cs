@@ -5,7 +5,7 @@ using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Areas.BolumPaneli.Controllers;
 
-// İşyeri sorumlularının defter onayları, Form 4 puanları ve stajyerlerinin başarısı
+// İş yeri sorumlularının defter onayları, Form 4 puanları ve stajyerlerinin başarısı
 [Area("Bolum")]
 [Authorize(Roles = Roller.BolumBaskani)]
 public class SorumlularController(BolumRaporServisi rapor) : Controller

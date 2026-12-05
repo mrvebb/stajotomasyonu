@@ -10,7 +10,7 @@ namespace StajOtomasyonu.Web.Controllers;
 
 // Staj defterinin yazdırılabilir rapor çıktısı. Bölüm Esasları 6-c'deki biçimde
 // (Arial 12, iki yana hizalı, girintisiz, tek satır aralıklı, her gün en az bir sayfa) hazırlanır;
-// öğrenci bu çıktıyı yazdırıp her sayfayı işyerine imzalatıp kaşeletir.
+// öğrenci bu çıktıyı yazdırıp her sayfayı iş yerine imzalatıp kaşeletir.
 [Authorize]
 public class RaporController(StajDbContext db) : Controller
 {
@@ -36,7 +36,7 @@ public class RaporController(StajDbContext db) : Controller
         };
         var b = new StajBasvurusu
         {
-            Ogrenci = new Ogrenci { Kullanici = new Kullanici { Ad = "Ad", Soyad = "SOYAD" }, OgrenciNo = "000000000", Sinif = 3 },
+            Ogrenci = new Ogrenci { Kullanici = new Kullanici { Ad = "Ad", Soyad = "Soyad" }, OgrenciNo = "000000000", Sinif = 3 },
             Firma = new Firma
             {
                 FirmaAdi = "Örnek Yazılım Teknolojileri A.Ş.", FaaliyetAlani = FaaliyetAlani.Yazilim, Sektor = "Kurumsal Yazılım",
@@ -62,5 +62,5 @@ public class RaporController(StajDbContext db) : Controller
         "paragraf girintisiz, tek satır aralıklı. O gün yapılan işler; kullanılan araç, yöntem ve teknolojiler; karşılaşılan problemler " +
         "ve çözümleri; hesaplamalar, şemalar ve kod parçaları ile öğrenilenler kendi cümlelerinizle anlatılmalıdır. Kitap, ders notu " +
         "veya internetten kopyalanan içerik kabul edilmez. Hazırlanan sayfa PDF olarak sisteme yüklenir, sisteme ayrıca kısa bir " +
-        "günlük özet yazılır; işyeri sorumlusu ikisini inceleyip e-imza ile onaylar. Sayfalar ayrıca ıslak imza ve kaşe ile onaylatılır.";
+        "günlük özet yazılır; iş yeri sorumlusu ikisini inceleyip e-imza ile onaylar. Sayfalar ayrıca ıslak imza ve kaşe ile onaylatılır.";
 }

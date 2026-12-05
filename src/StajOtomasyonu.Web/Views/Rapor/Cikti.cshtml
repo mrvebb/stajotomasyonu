@@ -104,7 +104,7 @@
         <div style="font-size:11pt">KONYA – @Model.BitisTarihi.Year</div>
     </section>
 
-    @* ---------- İşyeri tanıtımı (Bölüm Esasları 6-j: ilk sayfalarda işyeri tanıtılmalıdır) ---------- *@
+    @* ---------- İş yeri tanıtımı (Bölüm Esasları 6-j: ilk sayfalarda iş yeri tanıtılmalıdır) ---------- *@
     <section class="sayfa">
         <table class="ust">
             <tr>
@@ -116,10 +116,10 @@
             <tr><td class="etiket">Sayfa No:</td><td class="deger">–</td></tr>
         </table>
         <div class="icerik">
-            <h3>İŞYERİ BİLGİLERİ</h3>
+            <h3>İŞ YERİ BİLGİLERİ</h3>
             <table>
-                <tr><th>İşyeri Adı</th><td>@Model.Firma.FirmaAdi</td></tr>
-                <tr><th>İşyeri Yetkilisi</th><td>@sorumlu?.Kullanici.AdSoyad @(string.IsNullOrEmpty(sorumlu?.Unvan) ? "" : $"– {sorumlu.Unvan}")</td></tr>
+                <tr><th>İş Yeri Adı</th><td>@Model.Firma.FirmaAdi</td></tr>
+                <tr><th>İş Yeri Yetkilisi</th><td>@sorumlu?.Kullanici.AdSoyad @(string.IsNullOrEmpty(sorumlu?.Unvan) ? "" : $"– {sorumlu.Unvan}")</td></tr>
                 <tr><th>Yetkilinin Mezuniyeti</th><td>@sorumlu?.MezuniyetBolumu.GorunenAd()@(sorumlu is null ? "" : $" – {sorumlu.UniversiteOzeti}")</td></tr>
                 <tr><th>Adresi</th><td>@Model.Firma.Adres, @Model.Firma.Sehir / @Model.Firma.Ulke</td></tr>
                 <tr><th>Telefonu</th><td>@Model.Firma.Telefon</td></tr>
@@ -153,7 +153,7 @@
                 <div class="metin">@g.Icerik</div>
                 @if (g.SayfaDosyaYolu is not null)
                 {
-                    <p class="not">Bu günün ayrıntılı rapor sayfası öğrenci tarafından sisteme yüklenmiştir (@g.SayfaDosyaAdi) ve işyeri sorumlusunun e-imzasıyla birlikte doğrulanabilir.</p>
+                    <p class="not">Bu günün ayrıntılı rapor sayfası öğrenci tarafından sisteme yüklenmiştir (@g.SayfaDosyaAdi) ve iş yeri sorumlusunun e-imzasıyla birlikte doğrulanabilir.</p>
                 }
                 @foreach (var ek in g.Ekler)
                 {

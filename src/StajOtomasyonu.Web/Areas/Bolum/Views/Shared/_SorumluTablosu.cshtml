@@ -1,11 +1,11 @@
 @model List<SorumluRaporSatiri>
-@* İşyeri sorumluları raporu ve firma detayında ortak tablo *@
+@* İş yeri sorumluları raporu ve firma detayında ortak tablo *@
 @{
     string Sayi(double? d) => d is double x ? x.ToString("0.0") : "—";
 }
 <div class="table-responsive">
     <table class="table su-tablo su-mobil-kart">
-        <thead><tr><th>Sorumlu</th><th>Firma</th><th class="text-center">Stajyer</th><th>Defter Onayları</th><th class="text-center">Ort. Onay Süresi</th><th class="text-center">Form 4</th><th style="min-width:200px">Stajyerlerin Başarısı</th></tr></thead>
+        <thead><tr><th>Sorumlu</th><th>Kurum</th><th class="text-center">Stajyer</th><th>Defter Onayları</th><th class="text-center">Ort. Onay Süresi</th><th class="text-center">Form 4</th><th style="min-width:200px">Stajyerlerin Başarısı</th></tr></thead>
         <tbody>
             @foreach (var s in Model)
             {
@@ -14,7 +14,7 @@
                         <div class="fw-medium">@s.AdSoyad @if (!s.Aktif) { <span class="rozet rozet-gri">Pasif</span> }</div>
                         <small class="text-secondary">@(s.Unvan ?? "—") · @s.Bolum.GorunenAd() · @s.Universite</small>
                     </td>
-                    <td data-etiket="Firma" class="mobil-satir"><a asp-controller="Firmalar" asp-action="Detay" asp-route-id="@s.FirmaID">@s.FirmaAdi</a></td>
+                    <td data-etiket="Kurum" class="mobil-satir"><a asp-controller="Firmalar" asp-action="Detay" asp-route-id="@s.FirmaID">@s.FirmaAdi</a></td>
                     <td data-etiket="Stajyer" class="mobil-satir text-md-center fw-semibold">@s.StajyerSayisi</td>
                     <td data-etiket="Defter" class="mobil-satir small">
                         <span class="text-success">@s.OnaylananGun onaylı</span>
@@ -28,7 +28,7 @@
             }
             @if (Model.Count == 0)
             {
-                <tr><td colspan="7" class="bos-durum">İşyeri sorumlusu yok.</td></tr>
+                <tr><td colspan="7" class="bos-durum">İş yeri sorumlusu yok.</td></tr>
             }
         </tbody>
     </table>

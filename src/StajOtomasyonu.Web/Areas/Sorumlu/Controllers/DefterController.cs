@@ -79,7 +79,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         var gun = new StajDefteriGunu
         {
             BasvuruID = basvuruId, GunNo = eksik.GunNo, Tarih = tarih, DevamDurumu = DevamDurumu.Gelmedi,
-            CalismaKonusu = "Devamsızlık", Icerik = "Öğrenci bu gün staja gelmedi (işyeri sorumlusu kaydı)."
+            CalismaKonusu = "Devamsızlık", Icerik = "Öğrenci bu gün staja gelmedi (iş yeri sorumlusu kaydı)."
         };
         db.StajDefteriGunleri.Add(gun);
         await db.SaveChangesAsync(); // e-imza özeti için günün kimliği gerekir
@@ -87,7 +87,7 @@ public class DefterController(StajDbContext db, BildirimServisi bildirim, EImzaS
         gun.Basvuru = await db.StajBasvurulari.FirstAsync(b => b.BasvuruID == basvuruId);
         Imzala(gun, onay);
         await bildirim.OgrenciyeAsync(gun.Basvuru.OgrenciID, "Devamsızlık kaydedildi",
-            $"İşyeri sorumlunuz {tarih:dd.MM.yyyy} ({eksik.GunNo}. gün) için \"Gelmedi\" kaydı girdi.",
+            $"İş yeri sorumlunuz {tarih:dd.MM.yyyy} ({eksik.GunNo}. gün) için \"Gelmedi\" kaydı girdi.",
             $"/Ogrenci/Defter?basvuruId={basvuruId}");
         await db.SaveChangesAsync();
 

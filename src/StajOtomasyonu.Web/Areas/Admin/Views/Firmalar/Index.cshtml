@@ -1,19 +1,19 @@
 @model List<Firma>
 @{
-    ViewData["Title"] = "Firmalar";
+    ViewData["Title"] = "Kurumlar";
 }
 <div class="su-kart">
     <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
         <h2 class="su-kart-baslik kucuk">Staj Yerleri (@Model.Count)</h2>
-        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-plus-circle me-1"></i> Yeni Firma</a>
+        <a class="btn btn-su-sari" asp-action="Yeni"><i class="bi bi-plus-circle me-1"></i> Yeni Kurum</a>
     </div>
     <form method="get" class="d-flex gap-2 mb-3">
-        <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Firma veya şehir ara" />
+        <input name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Kurum veya şehir ara" />
         <button class="btn btn-sm btn-su"><i class="bi bi-search"></i></button>
     </form>
     <div class="table-responsive">
         <table class="table su-tablo">
-            <thead><tr><th>Firma</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Komisyon Kararı</th><th class="text-end">İşlem</th></tr></thead>
+            <thead><tr><th>Kurum</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Komisyon Kararı</th><th class="text-end">İşlem</th></tr></thead>
             <tbody>
                 @foreach (var f in Model)
                 {
