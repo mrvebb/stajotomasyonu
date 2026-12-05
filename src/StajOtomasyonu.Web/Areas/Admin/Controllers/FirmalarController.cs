@@ -48,7 +48,7 @@ public class FirmalarController(StajDbContext db) : Controller
         return View("Form", new FirmaFormViewModel
         {
             FirmaID = id, FirmaAdi = f.FirmaAdi, FaaliyetAlani = f.FaaliyetAlani, FaaliyetAlaniDiger = f.FaaliyetAlaniDiger, Sektor = f.Sektor, Adres = f.Adres, Sehir = f.Sehir,
-            Ulke = f.Ulke, YurtDisiMi = f.YurtDisiMi, UniversiteKurumuMu = f.UniversiteKurumuMu, Telefon = f.Telefon, Eposta = f.Eposta,
+            Ulke = f.Ulke, YurtDisiMi = f.YurtDisiMi, KurumTuru = f.KurumTuru, Telefon = f.Telefon, Eposta = f.Eposta,
             OnayDurumu = f.OnayDurumu
         });
     }
@@ -93,7 +93,7 @@ public class FirmalarController(StajDbContext db) : Controller
         f.Sehir = vm.Sehir.Trim();
         f.Ulke = vm.Ulke.Trim();
         f.YurtDisiMi = vm.YurtDisiMi;
-        f.UniversiteKurumuMu = vm.UniversiteKurumuMu;
+        f.KurumTuru = vm.KurumTuru!.Value;
         f.Telefon = vm.Telefon?.Trim();
         f.Eposta = vm.Eposta?.Trim();
     }

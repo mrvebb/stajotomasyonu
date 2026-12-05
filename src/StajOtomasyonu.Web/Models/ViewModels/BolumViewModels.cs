@@ -40,7 +40,7 @@ public class BolumPanelViewModel
 }
 
 public record FirmaRaporSatiri(
-    int FirmaID, string FirmaAdi, string Sehir, FaaliyetAlani Alan, FirmaOnayDurumu Onay, bool YurtDisi, bool UniversiteKurumu,
+    int FirmaID, string FirmaAdi, string Sehir, FaaliyetAlani Alan, FirmaOnayDurumu Onay, bool YurtDisi, KurumTuru Tur,
     int SorumluSayisi, int StajyerSayisi, int DevamEden, BasariSatiri Basari, double? OrtalamaPuan, int UcretliStaj);
 
 public class FirmaRaporViewModel

@@ -14,7 +14,7 @@
                 <dt>Faaliyet Alanı</dt><dd>@Model.FaaliyetAlaniAdi() @(string.IsNullOrEmpty(Model.Sektor) ? "" : $"· {Model.Sektor}")</dd>
                 <dt>Adres</dt><dd>@Model.Adres, @Model.Sehir / @Model.Ulke</dd>
                 <dt>İletişim</dt><dd>@Model.Telefon · @Model.Eposta</dd>
-                <dt>Özellikler</dt><dd>@(Model.YurtDisiMi ? "Yurt dışı (SGK üniversiteye ait değil)" : "Yurt içi") @(Model.UniversiteKurumuMu ? "· Üniversite kurumu" : "")</dd>
+                <dt>Özellikler</dt><dd>@Model.KurumTuru.GorunenAd() · @(Model.YurtDisiMi ? "Yurt dışı (SGK üniversiteye ait değil)" : "Yurt içi")</dd>
                 @if (!string.IsNullOrEmpty(Model.OnayAciklamasi))
                 {
                     <dt>Komisyon Notu</dt><dd>@Model.OnayAciklamasi</dd>

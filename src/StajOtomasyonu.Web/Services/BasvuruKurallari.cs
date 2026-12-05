@@ -248,7 +248,7 @@ public class BasvuruKurallari(StajDbContext db)
             hatalar.Add("Staj 1 ve Staj 2 aynı iş yerinde yapılabilir ancak farklı departmanlarda olmalıdır (Staj Rehberi Madde 1).");
 
         // Yönerge 7-d: stajlardan yalnızca biri üniversite kurumlarında yapılabilir
-        if (firma.UniversiteKurumuMu && digerleri.Any(x => x.Firma.UniversiteKurumuMu))
+        if (firma.KurumTuru == KurumTuru.Universite && digerleri.Any(x => x.Firma.KurumTuru == KurumTuru.Universite))
             hatalar.Add("Stajlardan yalnızca biri üniversite veya üniversiteye bağlı kurumlarda yapılabilir (Yönerge Madde 7-d).");
 
         if (digerleri.Any(x => x.BaslangicTarihi <= b.BitisTarihi && b.BaslangicTarihi <= x.BitisTarihi))

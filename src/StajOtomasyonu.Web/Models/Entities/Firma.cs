@@ -17,8 +17,8 @@ public class Firma
     // SSS: yurt dışı stajlarda SGK üniversite tarafından karşılanmaz
     public bool YurtDisiMi { get; set; }
 
-    // Fakülte Yönergesi 7-d: stajlardan yalnızca biri üniversite kurumunda yapılabilir
-    public bool UniversiteKurumuMu { get; set; }
+    // Özel / Devlet / Üniversite. Fakülte Yönergesi 7-d: stajlardan yalnızca biri üniversite kurumunda yapılabilir
+    public KurumTuru KurumTuru { get; set; } = KurumTuru.Ozel;
 
     public string? Telefon { get; set; }
     public string? Eposta { get; set; }

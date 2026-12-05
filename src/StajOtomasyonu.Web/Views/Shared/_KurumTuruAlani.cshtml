@@ -1,0 +1,14 @@
+@model KurumTuru?
+@* Kurum türü seçimi (zorunlu): Özel / Devlet / Üniversite. Admin kurum formu ve öğrencinin "yeni kurum ekle" alanında kullanılır. *@
+<fieldset>
+    <legend class="form-label fs-6 mb-1">Kurum Türü</legend>
+    @foreach (var t in Enum.GetValues<KurumTuru>())
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="KurumTuru" id="KurumTuru_@t" value="@t" checked="@(Model == t)" />
+            <label class="form-check-label" for="KurumTuru_@t">@t.GorunenAd()</label>
+        </div>
+    }
+    <div class="form-text">Üniversite veya üniversiteye bağlı kurumlarda stajlardan yalnızca biri yapılabilir.</div>
+    @Html.ValidationMessage("KurumTuru", null, new { @class = "text-danger small d-block" })
+</fieldset>

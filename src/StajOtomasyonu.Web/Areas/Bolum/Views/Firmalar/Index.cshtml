@@ -69,7 +69,7 @@
                     <tr>
                         <td data-etiket="Kurum">
                             <div class="fw-medium">@f.FirmaAdi</div>
-                            <small class="text-secondary">@f.Sehir · @f.Alan.GorunenAd()@(f.YurtDisi ? " · Yurt dışı" : "")@(f.UniversiteKurumu ? " · Üniversite kurumu" : "") · @f.SorumluSayisi sorumlu</small>
+                            <small class="text-secondary">@f.Sehir · @f.Tur.GorunenAd() · @f.Alan.GorunenAd()@(f.YurtDisi ? " · Yurt dışı" : "") · @f.SorumluSayisi sorumlu</small>
                         </td>
                         <td data-etiket="Uygunluk" class="mobil-satir"><span class="rozet @OnayRozeti(f.Onay)">@f.Onay.GorunenAd()</span></td>
                         <td data-etiket="Stajyer" class="mobil-satir text-md-center fw-semibold">@f.StajyerSayisi</td>

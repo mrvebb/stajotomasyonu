@@ -33,6 +33,14 @@ public enum FaaliyetAlani
     [Display(Name = "Diğer")] Diger
 }
 
+// Kurumun türü. "Üniversite" ise Yönerge 7-d uygulanır: stajlardan yalnızca biri üniversite kurumlarında yapılabilir.
+public enum KurumTuru
+{
+    [Display(Name = "Özel")] Ozel,
+    [Display(Name = "Devlet")] Devlet,
+    [Display(Name = "Üniversite")] Universite
+}
+
 public enum FirmaOnayDurumu
 {
     [Display(Name = "İncelenmedi")] Beklemede,

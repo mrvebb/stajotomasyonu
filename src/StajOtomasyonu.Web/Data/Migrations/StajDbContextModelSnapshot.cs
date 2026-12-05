@@ -516,6 +516,11 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("KurumTuru")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("OnayAciklamasi")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -542,9 +547,6 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
-
-                    b.Property<bool>("UniversiteKurumuMu")
-                        .HasColumnType("bit");
 
                     b.Property<bool>("YurtDisiMi")
                         .HasColumnType("bit");

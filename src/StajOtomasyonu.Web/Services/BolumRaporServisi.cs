@@ -131,7 +131,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     public async Task<List<FirmaRaporSatiri>> FirmaSatirlariAsync(string? yil, int? firmaId = null)
     {
         var firmalar = await db.Firmalar.Where(f => firmaId == null || f.FirmaID == firmaId)
-            .Select(f => new { f.FirmaID, f.FirmaAdi, f.Sehir, f.FaaliyetAlani, f.OnayDurumu, f.YurtDisiMi, f.UniversiteKurumuMu, SorumluSayisi = f.Sorumlular.Count })
+            .Select(f => new { f.FirmaID, f.FirmaAdi, f.Sehir, f.FaaliyetAlani, f.OnayDurumu, f.YurtDisiMi, f.KurumTuru, SorumluSayisi = f.Sorumlular.Count })
             .AsNoTracking().ToListAsync();
         var stajlar = (await Basvurular(yil).Where(b => firmaId == null || b.FirmaID == firmaId)
             .Select(b => new { b.FirmaID, b.Durum, b.UcretAliyorMu, Puan = PuanIfadesi(b.IsyeriDegerlendirmesi) })
@@ -140,7 +140,7 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
         return firmalar.Select(f =>
         {
             var s = stajlar[f.FirmaID].ToList();
-            return new FirmaRaporSatiri(f.FirmaID, f.FirmaAdi, f.Sehir, f.FaaliyetAlani, f.OnayDurumu, f.YurtDisiMi, f.UniversiteKurumuMu,
+            return new FirmaRaporSatiri(f.FirmaID, f.FirmaAdi, f.Sehir, f.FaaliyetAlani, f.OnayDurumu, f.YurtDisiMi, f.KurumTuru,
                 f.SorumluSayisi,
                 s.Count(x => IstatistikServisi.StajaBaslamis.Contains(x.Durum)),
                 s.Count(x => x.Durum == BasvuruDurumu.DevamEdiyor),
@@ -386,10 +386,10 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     {
         var x = new ExcelTablosu("Staj Yerleri")
             .Aciklama($"Staj Yerleri Başarı Raporu - {YilAdi(vm.Yil)} - {DateTime.Now:dd.MM.yyyy}")
-            .Basliklar("Kurum", "Şehir", "Faaliyet Alanı", "Uygunluk", "Yurt Dışı", "İş Yeri Sorumlusu", "Başvuru", "Stajyer", "Devam Eden",
+            .Basliklar("Kurum", "Kurum Türü", "Şehir", "Faaliyet Alanı", "Uygunluk", "Yurt Dışı", "İş Yeri Sorumlusu", "Başvuru", "Stajyer", "Devam Eden",
                 "Sonuçlanan", "Başarılı", "Başarısız", "Başarı Oranı (%)", "Form 4 Ortalaması (1-5)", "Ücretli Staj");
         foreach (var f in vm.Satirlar)
-            x.Ekle(f.FirmaAdi, f.Sehir, f.Alan.GorunenAd(), f.Onay.GorunenAd(), f.YurtDisi, f.SorumluSayisi,
+            x.Ekle(f.FirmaAdi, f.Tur.GorunenAd(), f.Sehir, f.Alan.GorunenAd(), f.Onay.GorunenAd(), f.YurtDisi, f.SorumluSayisi,
                 f.Basari.Toplam, f.StajyerSayisi, f.DevamEden, f.Basari.Sonuclanan, f.Basari.Basarili, f.Basari.Basarisiz,
                 f.Basari.BasariOrani, f.OrtalamaPuan, f.UcretliStaj);
         return x.Olustur();

@@ -33,7 +33,7 @@
         <dd>
             @Model.Firma.FirmaAdi
             <span class="rozet @(Model.Firma.OnayDurumu == FirmaOnayDurumu.Uygun ? "rozet-yesil" : Model.Firma.OnayDurumu == FirmaOnayDurumu.UygunDegil ? "rozet-kirmizi" : "rozet-sari") ms-1">@Model.Firma.OnayDurumu.GorunenAd()</span>
-            <div class="small text-secondary">@Model.Firma.FaaliyetAlaniAdi() · @Model.Firma.Sehir / @Model.Firma.Ulke @(Model.Firma.YurtDisiMi ? "· Yurt dışı" : "") @(Model.Firma.UniversiteKurumuMu ? "· Üniversite kurumu" : "")</div>
+            <div class="small text-secondary">@Model.Firma.KurumTuru.GorunenAd() · @Model.Firma.FaaliyetAlaniAdi() · @Model.Firma.Sehir / @Model.Firma.Ulke @(Model.Firma.YurtDisiMi ? "· Yurt dışı" : "")</div>
         </dd>
 
         <dt>Departman</dt>

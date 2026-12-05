@@ -20,6 +20,7 @@ public static class TakipSorgusu
         if (f.Asama is StajAsamasi asama) q = q.Where(b => b.StajAsamasi == asama);
         if (!string.IsNullOrWhiteSpace(f.Sehir)) q = q.Where(b => b.Firma.Sehir == f.Sehir);
         if (f.FirmaID is int firma) q = q.Where(b => b.FirmaID == firma);
+        if (f.KurumTuru is KurumTuru tur) q = q.Where(b => b.Firma.KurumTuru == tur);
         if (!string.IsNullOrWhiteSpace(f.Arama))
         {
             var a = f.Arama.Trim();
@@ -96,7 +97,7 @@ public static class TakipSorgusu
 
     // Komisyonun başarılı bulduğu stajlar (yıl/dönem/aşama/arama filtresine göre). Durum filtresi yok sayılır.
     public static Task<List<StajBasvurusu>> BasarililarAsync(StajDbContext db, TakipFiltre f) =>
-        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Sehir = f.Sehir, FirmaID = f.FirmaID, Durum = BasvuruDurumu.Basarili })
+        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Sehir = f.Sehir, FirmaID = f.FirmaID, KurumTuru = f.KurumTuru, Durum = BasvuruDurumu.Basarili })
             .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
             .Include(b => b.Firma).Include(b => b.Donem)
             .Include(b => b.Sorumlu).ThenInclude(s => s!.Kullanici)

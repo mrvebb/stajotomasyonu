@@ -131,7 +131,7 @@ public static class DemoVeriYukleyici
         var suBilgiIslem = new Firma
         {
             FirmaAdi = "Selçuk Üniversitesi Bilgi İşlem Daire Başkanlığı", FaaliyetAlani = FaaliyetAlani.BilgiIslem, Sektor = "Üniversite Bilgi İşlem",
-            Adres = "Alaeddin Keykubat Yerleşkesi, Selçuklu", Sehir = "Konya", UniversiteKurumuMu = true,
+            Adres = "Alaeddin Keykubat Yerleşkesi, Selçuklu", Sehir = "Konya", KurumTuru = KurumTuru.Universite,
             OnayDurumu = FirmaOnayDurumu.Uygun, OnayAciklamasi = "Üniversite kurumu: stajlardan yalnızca biri burada yapılabilir."
         };
         db.Firmalar.AddRange(konyaYazilim, baskentBilisim, egeAg, bogaziciBulut, uludagElektronik, suBilgiIslem);

@@ -20,7 +20,7 @@
         @if (!string.IsNullOrEmpty(f.Eposta)) { <dt>E-posta</dt><dd><a href="mailto:@f.Eposta">@f.Eposta</a></dd> }
         <dt>Bölümden stajyer</dt><dd>@Model.StajyerSayisi öğrenci (@Model.BasariliSayisi başarılı)</dd>
         @if (Model.Departmanlar.Count > 0) { <dt>Staj yapılan birimler</dt><dd>@string.Join(", ", Model.Departmanlar)</dd> }
-        @if (f.UniversiteKurumuMu) { <dt>Not</dt><dd>Üniversite kurumudur; stajlardan yalnızca biri üniversite kurumlarında yapılabilir.</dd> }
+        @if (f.KurumTuru == KurumTuru.Universite) { <dt>Not</dt><dd>Üniversite kurumudur; stajlardan yalnızca biri üniversite kurumlarında yapılabilir.</dd> }
         @if (f.YurtDisiMi) { <dt>Not</dt><dd>Yurt dışı stajlarda SGK primi üniversite tarafından karşılanmaz.</dd> }
     </dl>
 </div>

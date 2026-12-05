@@ -121,8 +121,7 @@
             <div class="col-md-6"><label asp-for="FirmaEposta" class="form-label"></label><input asp-for="FirmaEposta" class="form-control" /><span asp-validation-for="FirmaEposta" class="text-danger small"></span></div>
             <div class="col-md-6 form-check ms-2"><input asp-for="YurtDisiMi" class="form-check-input" /><label asp-for="YurtDisiMi" class="form-check-label small"></label>
                 <div class="form-text">Yurt dışı stajlarda sigorta üniversite tarafından karşılanmaz.</div></div>
-            <div class="col-md-5 form-check ms-2"><input asp-for="UniversiteKurumuMu" class="form-check-input" /><label asp-for="UniversiteKurumuMu" class="form-check-label small"></label>
-                <div class="form-text">Stajlardan yalnızca biri üniversite kurumlarında yapılabilir.</div></div>
+            <div class="col-12"><partial name="_KurumTuruAlani" model="Model.KurumTuru" /></div>
             <div class="col-12"><div class="alert alert-info small mb-0"><i class="bi bi-info-circle"></i> Yeni eklenen kurumun staj yeri olarak uygunluğuna staj komisyonu karar verecektir.</div></div>
         </div>
     </div>

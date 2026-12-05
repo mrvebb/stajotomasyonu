@@ -64,8 +64,8 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "Kurum yurt dışında")]
     public bool YurtDisiMi { get; set; }
 
-    [Display(Name = "Üniversite veya üniversiteye bağlı bir kurum")]
-    public bool UniversiteKurumuMu { get; set; }
+    [Display(Name = "Kurum Türü")]
+    public KurumTuru? KurumTuru { get; set; }
 
     [Display(Name = "Kurum Telefonu"), StringLength(20)]
     public string? FirmaTelefon { get; set; }
@@ -156,6 +156,7 @@ public class BasvuruFormViewModel : IValidatableObject
             if (FaaliyetAlani is null) yield return new("Kurumun faaliyet alanını seçiniz.", [nameof(FaaliyetAlani)]);
             else if (FaaliyetAlani == Enums.FaaliyetAlani.Diger && string.IsNullOrWhiteSpace(FaaliyetAlaniDiger))
                 yield return new("\"Diğer\" seçtiyseniz faaliyet alanını yazınız.", [nameof(FaaliyetAlaniDiger)]);
+            if (KurumTuru is null) yield return new("Kurum türünü seçiniz.", [nameof(KurumTuru)]);
             if (string.IsNullOrWhiteSpace(Adres)) yield return new("Kurum adresi zorunludur.", [nameof(Adres)]);
             if (string.IsNullOrWhiteSpace(Sehir)) yield return new("Şehir zorunludur.", [nameof(Sehir)]);
             else if (!YurtDisiMi && Infrastructure.Iller.Bul(Sehir) is null) yield return new("Listeden bir il seçiniz.", [nameof(Sehir)]);

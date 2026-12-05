@@ -33,6 +33,7 @@ public class TakipFiltre
     public string? Arama { get; set; }
     public string? Sehir { get; set; }
     public int? FirmaID { get; set; }
+    public KurumTuru? KurumTuru { get; set; }
 }
 
 public record YilOzeti(string Yil, int Toplam, int Bekleyen, int Devam, int Basarili, int Basarisiz, int Iptal, int KabulGun);

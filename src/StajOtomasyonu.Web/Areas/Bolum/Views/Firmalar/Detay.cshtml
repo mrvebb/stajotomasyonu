@@ -28,9 +28,10 @@
                 <dt>Faaliyet alanı</dt><dd>@f.FaaliyetAlaniAdi()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</dd>
                 <dt>Adres</dt><dd>@f.Adres, @f.Sehir / @f.Ulke</dd>
                 <dt>İletişim</dt><dd>@(f.Telefon ?? "—") · @(f.Eposta ?? "—")</dd>
+                <dt>Kurum türü</dt><dd>@f.KurumTuru.GorunenAd()</dd>
                 <dt>Uygunluk</dt><dd>@f.OnayDurumu.GorunenAd()@(string.IsNullOrEmpty(f.OnayAciklamasi) ? "" : $" · {f.OnayAciklamasi}")</dd>
                 @if (f.YurtDisiMi) { <dt>Not</dt><dd>Yurt dışı staj yeri: SGK üniversite tarafından yapılmaz.</dd> }
-                @if (f.UniversiteKurumuMu) { <dt>Not</dt><dd>Üniversite kurumu: stajlardan yalnızca biri burada yapılabilir.</dd> }
+                @if (f.KurumTuru == KurumTuru.Universite) { <dt>Not</dt><dd>Üniversite kurumu: stajlardan yalnızca biri burada yapılabilir.</dd> }
             </dl>
         </div>
     </div>

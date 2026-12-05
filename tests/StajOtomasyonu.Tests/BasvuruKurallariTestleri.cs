@@ -206,6 +206,20 @@ public class BasvuruKurallariTestleri : IDisposable
         Assert.Contains(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60), firmaB)), h => h.Contains("uygun bulunmamıştır"));
     }
 
+    [Theory]
+    [InlineData(KurumTuru.Universite, KurumTuru.Universite, true)]
+    [InlineData(KurumTuru.Universite, KurumTuru.Devlet, false)]
+    [InlineData(KurumTuru.Devlet, KurumTuru.Devlet, false)]
+    [InlineData(KurumTuru.Ozel, KurumTuru.Universite, false)]
+    public async Task Stajlardan_yalnizca_biri_universite_kurumunda_yapilabilir(KurumTuru staj1Kurumu, KurumTuru staj2Kurumu, bool reddedilir)
+    {
+        firmaA.KurumTuru = staj1Kurumu;
+        firmaB.KurumTuru = staj2Kurumu;
+        GecmisStaj(StajAsamasi.Staj1, BasvuruDurumu.Basarili, firmaA);
+        var hatalar = await Kontrol(Basvuru(StajAsamasi.Staj2, Bugun.AddDays(60), firmaB));
+        Assert.Equal(reddedilir, hatalar.Any(h => h.Contains("Madde 7-d")));
+    }
+
     // ---------------- Dönem tarihleri ----------------
 
     [Fact]

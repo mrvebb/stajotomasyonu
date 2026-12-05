@@ -104,8 +104,8 @@ public class FirmaFormViewModel
     [Display(Name = "Yurt dışında")]
     public bool YurtDisiMi { get; set; }
 
-    [Display(Name = "Üniversite / üniversiteye bağlı kurum")]
-    public bool UniversiteKurumuMu { get; set; }
+    [Required(ErrorMessage = "Kurum türünü seçiniz."), Display(Name = "Kurum Türü")]
+    public KurumTuru? KurumTuru { get; set; }
 
     [StringLength(20), Display(Name = "Telefon")]
     public string? Telefon { get; set; }
