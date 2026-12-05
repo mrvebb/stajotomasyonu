@@ -56,7 +56,9 @@
         .kapak .kurum { font-weight: bold; font-size: 13pt; line-height: 1.5; }
 
         .arac { position: sticky; top: 0; background: #0f1e45; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; font-family: Arial, sans-serif; font-size: 14px; z-index: 5; }
-        .arac button { background: #ffc20e; color: #0f1e45; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: bold; cursor: pointer; }
+        .arac .dugmeler { display: flex; gap: 8px; flex-shrink: 0; }
+        .arac button, .arac a { background: #ffc20e; color: #0f1e45; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 14px; font-family: Arial, sans-serif; }
+        .arac a { background: #fff; }
 
         /* Örnek rapor sayfalarında çapraz "ÖRNEK" damgası */
         .ornek .sayfa::after {
@@ -80,7 +82,10 @@
         {
             <span>Staj raporu · @gunler.Count gün · e-İmzalı sayfalar @(site)/EImza/Dogrula adresinden doğrulanabilir.</span>
         }
-        <button onclick="window.print()">Yazdır / PDF olarak kaydet</button>
+        <div class="dugmeler">
+            <button type="button" onclick="window.print()">Yazdır</button>
+            <a href="@(ornek ? "/Rapor/OrnekPdf" : $"/Rapor/Pdf/{Model.BasvuruID}")" download>PDF olarak indir</a>
+        </div>
     </div>
 
     @* ---------- Kapak ---------- *@
@@ -149,7 +154,7 @@
             </table>
 
             <div class="icerik">
-                <h3>Çalışma Konusu: @g.CalismaKonusu @(g.DevamDurumu != DevamDurumu.Geldi ? $"({g.DevamDurumu.GorunenAd()})" : "")</h3>
+                <h3>@g.GunNo. GÜN – Çalışma Konusu: @g.CalismaKonusu @(g.DevamDurumu != DevamDurumu.Geldi ? $"({g.DevamDurumu.GorunenAd()})" : "")</h3>
                 <div class="metin">@g.Icerik</div>
                 @if (g.SayfaDosyaYolu is not null)
                 {

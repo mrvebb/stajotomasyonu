@@ -12,7 +12,7 @@ namespace StajOtomasyonu.Web.Controllers;
 // (Arial 12, iki yana hizalı, girintisiz, tek satır aralıklı, her gün en az bir sayfa) hazırlanır;
 // öğrenci bu çıktıyı yazdırıp her sayfayı iş yerine imzalatıp kaşeletir.
 [Authorize]
-public class RaporController(StajDbContext db) : Controller
+public class RaporController(StajDbContext db, Services.RaporPdfServisi pdf) : Controller
 {
     public async Task<IActionResult> Cikti(int id)
     {
@@ -22,10 +22,31 @@ public class RaporController(StajDbContext db) : Controller
         return View(b);
     }
 
+    // Aynı raporun PDF dosyası olarak indirilmesi (yazdırma penceresi açılmadan)
+    public async Task<IActionResult> Pdf(int id)
+    {
+        var b = await db.StajBasvurulari.DetayliBasvuru().AsNoTracking().FirstOrDefaultAsync(x => x.BasvuruID == id);
+        if (b is null) return NotFound();
+        if (!User.ErisebilirMi(b) || User.Rol() == Rol.Kpto) return Forbid();
+        var ad = $"staj-raporu-{b.Ogrenci.OgrenciNo}-{(b.StajAsamasi == StajAsamasi.Staj1 ? "staj1" : "staj2")}.pdf";
+        return File(pdf.Rapor(b, Site), "application/pdf", ad);
+    }
+
+    private string Site => $"{Request.Scheme}://{Request.Host}";
+
     // Öğrencilerin raporun nasıl doldurulacağını görmesi için kurgusal bir örnek (giriş gerekmez).
     // Veritabanına dokunmaz; örnek staj bellekte oluşturulur.
     [AllowAnonymous]
     public IActionResult Ornek()
+    {
+        ViewData["Ornek"] = true;
+        return View("Cikti", OrnekStaj());
+    }
+
+    [AllowAnonymous]
+    public IActionResult OrnekPdf() => File(pdf.Rapor(OrnekStaj(), Site, ornek: true), "application/pdf", "staj-raporu-ornek.pdf");
+
+    private static StajBasvurusu OrnekStaj()
     {
         var baslangic = new DateOnly(2026, 7, 6);
         var tarihler = Services.IsGunuHesaplayici.IsGunleri(baslangic, baslangic.AddDays(10), false, new HashSet<DateOnly>()).Take(5).ToList();
@@ -53,8 +74,7 @@ public class RaporController(StajDbContext db) : Controller
                 Icerik = DemoVeriYukleyici.OrnekGunler[i].Detay + "\n\n" + OrnekAciklama
             }).ToList()
         };
-        ViewData["Ornek"] = true;
-        return View("Cikti", b);
+        return b;
     }
 
     private const string OrnekAciklama =

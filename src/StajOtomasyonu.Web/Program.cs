@@ -41,6 +41,11 @@ builder.Services.AddScoped<IPasswordHasher<Kullanici>, PasswordHasher<Kullanici>
 // Uygulama servisleri (iş kuralları, dosya ve bildirim işlemleri)
 builder.Services.AddScoped<AyarServisi>();
 builder.Services.AddScoped<IslemGunlugu>();
+builder.Services.AddScoped<RaporPdfServisi>();
+// QuestPDF: topluluk lisansı (akademik / küçük ölçekli kullanım için ücretsiz)
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+// Rapor, staj defteri biçimindeki gibi Times New Roman / Arial ile yazılır (Windows'ta yüklü sistem yazı tipleri)
+QuestPDF.Settings.UseSystemFonts = true;
 builder.Services.AddScoped<BasvuruKurallari>();
 builder.Services.AddScoped<BildirimServisi>();
 builder.Services.AddSingleton<DosyaServisi>();
@@ -144,6 +149,9 @@ using (var scope = app.Services.CreateScope())
     await BelgeYukleyici.YukleAsync(db, dosyaServisi, Path.Combine(app.Environment.ContentRootPath, "Belgeler"));
     await Iller.FirmaSehirleriniDuzeltAsync(db);
     await YazimStandardi.UygulaAsync(db);
+    // Demo staj defterlerinin günlük metinleri öğrencinin alanına uygun gerçekçi metinlerle güncellenir (imzalar yenilenir)
+    await DefterMetinleri.UygulaAsync(db, scope.ServiceProvider.GetRequiredService<EImzaServisi>(), dosyaServisi,
+        scope.ServiceProvider.GetRequiredService<RaporPdfServisi>());
 }
 
 if (!app.Environment.IsDevelopment())
