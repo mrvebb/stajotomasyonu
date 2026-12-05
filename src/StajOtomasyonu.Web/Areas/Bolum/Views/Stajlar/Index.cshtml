@@ -38,9 +38,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
         <h2 class="su-kart-baslik kucuk">Stajlar (@Model.Basvurular.Count)</h2>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-sm btn-success" asp-action="BasariliExcel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"
+            <a class="btn btn-sm btn-success" asp-action="BasariliExcel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama" asp-route-Sehir="@f.Sehir" asp-route-FirmaID="@f.FirmaID"
                title="Seçili yıl/dönem/aşamadaki başarılı stajlar (durum filtresinden bağımsız)"><i class="bi bi-award me-1"></i> Başarılı Stajlar (Excel)</a>
-            <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"><i class="bi bi-file-earmark-excel me-1"></i> Listeyi Excel'e Aktar</a>
+            <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama" asp-route-Sehir="@f.Sehir" asp-route-FirmaID="@f.FirmaID"><i class="bi bi-file-earmark-excel me-1"></i> Listeyi Excel'e Aktar</a>
         </div>
     </div>
     <div class="mb-3"><partial name="_TakipFiltresi" model="Model" /></div>

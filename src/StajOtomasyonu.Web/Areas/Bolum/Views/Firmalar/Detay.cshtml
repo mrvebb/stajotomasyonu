@@ -25,7 +25,7 @@
             <h2 class="su-kart-baslik kucuk">Firma Bilgileri</h2>
             <dl class="su-bilgi">
                 <dt>Firma</dt><dd>@f.FirmaAdi</dd>
-                <dt>Faaliyet alanı</dt><dd>@f.FaaliyetAlani.GorunenAd()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</dd>
+                <dt>Faaliyet alanı</dt><dd>@f.FaaliyetAlaniAdi()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</dd>
                 <dt>Adres</dt><dd>@f.Adres, @f.Sehir / @f.Ulke</dd>
                 <dt>İletişim</dt><dd>@(f.Telefon ?? "—") · @(f.Eposta ?? "—")</dd>
                 <dt>Uygunluk</dt><dd>@f.OnayDurumu.GorunenAd()@(string.IsNullOrEmpty(f.OnayAciklamasi) ? "" : $" · {f.OnayAciklamasi}")</dd>

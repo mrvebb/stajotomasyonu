@@ -124,7 +124,7 @@
                 <tr><th>Adresi</th><td>@Model.Firma.Adres, @Model.Firma.Sehir / @Model.Firma.Ulke</td></tr>
                 <tr><th>Telefonu</th><td>@Model.Firma.Telefon</td></tr>
                 <tr><th>E-posta</th><td>@Model.Firma.Eposta</td></tr>
-                <tr><th>Faaliyet Alanı</th><td>@Model.Firma.FaaliyetAlani.GorunenAd() @(string.IsNullOrEmpty(Model.Firma.Sektor) ? "" : $"– {Model.Firma.Sektor}")</td></tr>
+                <tr><th>Faaliyet Alanı</th><td>@Model.Firma.FaaliyetAlaniAdi() @(string.IsNullOrEmpty(Model.Firma.Sektor) ? "" : $"– {Model.Firma.Sektor}")</td></tr>
                 <tr><th>Stajın Yapıldığı Birim</th><td>@Model.Departman</td></tr>
             </table>
             <p style="margin-top:12pt" class="not">İdari yapı, personel sayısı ve personel tanıtımı bölümün "Rapor Kapağı" şablonundaki tabloda ayrıntılı olarak verilir.</p>

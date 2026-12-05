@@ -6,7 +6,7 @@
 <div class="su-kart">
     <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
         <h2 class="su-kart-baslik kucuk">Tüm Staj Başvuruları (@Model.Basvurular.Count)</h2>
-        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
+        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-route-Yil="@f.Yil" asp-route-DonemID="@f.DonemID" asp-route-Durum="@f.Durum" asp-route-Asama="@f.Asama" asp-route-Arama="@f.Arama" asp-route-Sehir="@f.Sehir" asp-route-FirmaID="@f.FirmaID"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
     </div>
     <div class="mb-3"><partial name="_TakipFiltresi" model="Model" /></div>
     <div class="table-responsive">

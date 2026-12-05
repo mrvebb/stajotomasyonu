@@ -507,6 +507,10 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("FaaliyetAlaniDiger")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("FirmaAdi")
                         .IsRequired()
                         .HasMaxLength(200)

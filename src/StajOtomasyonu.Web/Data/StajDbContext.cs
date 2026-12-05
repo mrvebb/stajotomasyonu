@@ -84,6 +84,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.HasKey(x => x.FirmaID);
             e.Property(x => x.FirmaAdi).HasMaxLength(200).IsRequired();
             e.Property(x => x.Sektor).HasMaxLength(100);
+            e.Property(x => x.FaaliyetAlaniDiger).HasMaxLength(100);
             e.Property(x => x.Adres).HasMaxLength(500).IsRequired();
             e.Property(x => x.Sehir).HasMaxLength(50).IsRequired();
             e.Property(x => x.Ulke).HasMaxLength(50).IsRequired();

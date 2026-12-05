@@ -36,6 +36,20 @@
         </select>
     </div>
     <div class="col-md-3">
+        <label class="form-label small" for="Sehir">Şehir</label>
+        <select class="form-select form-select-sm" id="Sehir" name="Sehir">
+            <option value="">Tümü</option>
+            @foreach (var s in Model.Sehirler)
+            {
+                <option value="@s" selected="@(s == Model.Filtre.Sehir)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <label class="form-label small" for="FirmaID">Kurum</label>
+        <select class="form-select form-select-sm" id="FirmaID" name="FirmaID" asp-items="Model.Firmalar"><option value="">Tümü</option></select>
+    </div>
+    <div class="col-md-4">
         <label class="form-label small" for="Arama">Öğrenci / no / firma</label>
         <div class="input-group input-group-sm">
             <input class="form-control" id="Arama" name="Arama" value="@Model.Filtre.Arama" />

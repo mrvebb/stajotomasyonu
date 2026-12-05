@@ -1,0 +1,32 @@
+@model SehirAlaniModel
+@* Firma şehri: yurt içi firmada 81 il listesinden seçilir, "Yurt dışında" işaretlenince serbest yazılır.
+   Yalnızca görünen alan gönderilir (diğeri disabled). Formda id="YurtDisiMi" kutucuğu ve id="Ulke" alanı bulunmalıdır. *@
+@{
+    var il = Iller.Bul(Model.Sehir);
+}
+<label class="form-label" for="@(Model.YurtDisiMi ? "SehirYabanci" : "SehirIl")">Şehir</label>
+<select id="SehirIl" name="Sehir" class="form-select" disabled="@Model.YurtDisiMi" hidden="@Model.YurtDisiMi">
+    <option value="">İl seçiniz…</option>
+    @foreach (var s in Iller.Liste)
+    {
+        <option value="@s" selected="@(s == il)">@s</option>
+    }
+</select>
+<input id="SehirYabanci" name="Sehir" class="form-control" maxlength="50" placeholder="Yurt dışındaki şehir"
+       value="@(Model.YurtDisiMi ? Model.Sehir : null)" disabled="@(!Model.YurtDisiMi)" hidden="@(!Model.YurtDisiMi)" />
+@Html.ValidationMessage("Sehir", null, new { @class = "text-danger small" })
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const yurtDisi = document.getElementById("YurtDisiMi"), il = document.getElementById("SehirIl"),
+              yabanci = document.getElementById("SehirYabanci"), ulke = document.getElementById("Ulke");
+        if (!yurtDisi) return;
+        const uygula = function () {
+            const d = yurtDisi.checked;
+            il.hidden = il.disabled = d;
+            yabanci.hidden = yabanci.disabled = !d;
+            if (ulke) { if (!d) ulke.value = "Türkiye"; ulke.readOnly = !d; }
+        };
+        yurtDisi.addEventListener("change", uygula);
+        uygula();
+    });
+</script>

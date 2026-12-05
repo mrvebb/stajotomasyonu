@@ -18,6 +18,8 @@ public static class TakipSorgusu
         if (f.DonemID is int donem) q = q.Where(b => b.DonemID == donem);
         if (f.Durum is BasvuruDurumu durum) q = q.Where(b => b.Durum == durum);
         if (f.Asama is StajAsamasi asama) q = q.Where(b => b.StajAsamasi == asama);
+        if (!string.IsNullOrWhiteSpace(f.Sehir)) q = q.Where(b => b.Firma.Sehir == f.Sehir);
+        if (f.FirmaID is int firma) q = q.Where(b => b.FirmaID == firma);
         if (!string.IsNullOrWhiteSpace(f.Arama))
         {
             var a = f.Arama.Trim();
@@ -39,6 +41,14 @@ public static class TakipSorgusu
         vm.Yillar = await db.AkademikDonemler.Select(d => d.AkademikYil).Distinct().OrderByDescending(y => y).ToListAsync();
         var donemler = await db.AkademikDonemler.OrderByDescending(d => d.BaslangicTarihi).AsNoTracking().ToListAsync();
         vm.Donemler = donemler.Select(d => new SelectListItem($"{d.AkademikYil} {d.DonemTipi.GorunenAd()}", d.DonemID.ToString(), d.DonemID == f.DonemID)).ToList();
+
+        // Şehir ve kurum filtreleri: yalnızca başvurusu olan firmalar listelenir
+        var tr = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: false);
+        var stajFirmalari = await db.Firmalar.Where(x => x.Basvurular.Any(b => b.Durum != BasvuruDurumu.Taslak))
+            .Select(x => new { x.FirmaID, x.FirmaAdi, x.Sehir }).ToListAsync();
+        vm.Sehirler = stajFirmalari.Select(x => x.Sehir).Distinct().Order(tr).ToList();
+        vm.Firmalar = stajFirmalari.OrderBy(x => x.FirmaAdi, tr)
+            .Select(x => new SelectListItem(x.FirmaAdi, x.FirmaID.ToString(), x.FirmaID == f.FirmaID)).ToList();
 
         // Akademik yıllara göre özet
         var hepsi = await db.StajBasvurulari.Where(b => b.Durum != BasvuruDurumu.Taslak)
@@ -86,7 +96,7 @@ public static class TakipSorgusu
 
     // Komisyonun başarılı bulduğu stajlar (yıl/dönem/aşama/arama filtresine göre). Durum filtresi yok sayılır.
     public static Task<List<StajBasvurusu>> BasarililarAsync(StajDbContext db, TakipFiltre f) =>
-        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Durum = BasvuruDurumu.Basarili })
+        db.StajBasvurulari.Filtrele(new TakipFiltre { Yil = f.Yil, DonemID = f.DonemID, Asama = f.Asama, Arama = f.Arama, Sehir = f.Sehir, FirmaID = f.FirmaID, Durum = BasvuruDurumu.Basarili })
             .Include(b => b.Ogrenci).ThenInclude(o => o.Kullanici)
             .Include(b => b.Firma).Include(b => b.Donem)
             .Include(b => b.Sorumlu).ThenInclude(s => s!.Kullanici)

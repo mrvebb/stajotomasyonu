@@ -46,6 +46,9 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "Faaliyet Alanı")]
     public FaaliyetAlani? FaaliyetAlani { get; set; }
 
+    [StringLength(100), Display(Name = "Faaliyet alanı (elle)")]
+    public string? FaaliyetAlaniDiger { get; set; }
+
     [Display(Name = "Sektör"), StringLength(100)]
     public string? Sektor { get; set; }
 
@@ -151,8 +154,11 @@ public class BasvuruFormViewModel : IValidatableObject
         {
             if (string.IsNullOrWhiteSpace(FirmaAdi)) yield return new("Firma adı zorunludur.", [nameof(FirmaAdi)]);
             if (FaaliyetAlani is null) yield return new("Firmanın faaliyet alanını seçiniz.", [nameof(FaaliyetAlani)]);
+            else if (FaaliyetAlani == Enums.FaaliyetAlani.Diger && string.IsNullOrWhiteSpace(FaaliyetAlaniDiger))
+                yield return new("\"Diğer\" seçtiyseniz faaliyet alanını yazınız.", [nameof(FaaliyetAlaniDiger)]);
             if (string.IsNullOrWhiteSpace(Adres)) yield return new("Firma adresi zorunludur.", [nameof(Adres)]);
             if (string.IsNullOrWhiteSpace(Sehir)) yield return new("Şehir zorunludur.", [nameof(Sehir)]);
+            else if (!YurtDisiMi && Infrastructure.Iller.Bul(Sehir) is null) yield return new("Listeden bir il seçiniz.", [nameof(Sehir)]);
         }
         else if (FirmaID is null)
             yield return new("Firma seçiniz veya yeni firma bilgisi giriniz.", [nameof(FirmaID)]);

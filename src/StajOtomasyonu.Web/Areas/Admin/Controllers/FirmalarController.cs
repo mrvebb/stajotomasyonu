@@ -29,6 +29,7 @@ public class FirmalarController(StajDbContext db) : Controller
     {
         if (await db.Firmalar.AnyAsync(f => f.FirmaAdi == (vm.FirmaAdi ?? "").Trim()))
             ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir firma zaten kayıtlı.");
+        FirmaFormuDogrula(vm);
         if (!ModelState.IsValid) return View("Form", vm);
 
         var firma = new Firma { OnayDurumu = FirmaOnayDurumu.Beklemede };
@@ -45,7 +46,7 @@ public class FirmalarController(StajDbContext db) : Controller
         if (f is null) return NotFound();
         return View("Form", new FirmaFormViewModel
         {
-            FirmaID = id, FirmaAdi = f.FirmaAdi, FaaliyetAlani = f.FaaliyetAlani, Sektor = f.Sektor, Adres = f.Adres, Sehir = f.Sehir,
+            FirmaID = id, FirmaAdi = f.FirmaAdi, FaaliyetAlani = f.FaaliyetAlani, FaaliyetAlaniDiger = f.FaaliyetAlaniDiger, Sektor = f.Sektor, Adres = f.Adres, Sehir = f.Sehir,
             Ulke = f.Ulke, YurtDisiMi = f.YurtDisiMi, UniversiteKurumuMu = f.UniversiteKurumuMu, Telefon = f.Telefon, Eposta = f.Eposta,
             OnayDurumu = f.OnayDurumu
         });
@@ -60,6 +61,7 @@ public class FirmalarController(StajDbContext db) : Controller
         vm.OnayDurumu = f.OnayDurumu;
         if (await db.Firmalar.AnyAsync(x => x.FirmaAdi == (vm.FirmaAdi ?? "").Trim() && x.FirmaID != id))
             ModelState.AddModelError(nameof(vm.FirmaAdi), "Bu isimde bir firma zaten kayıtlı.");
+        FirmaFormuDogrula(vm);
         if (!ModelState.IsValid) return View("Form", vm);
 
         Aktar(vm, f);
@@ -68,10 +70,23 @@ public class FirmalarController(StajDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // "Diğer" faaliyet alanı yazılmalıdır. Yurt içi firmanın şehri 81 il listesinden olmalıdır (doğru yazımına çevrilir); ülke Türkiye'dir
+    private void FirmaFormuDogrula(FirmaFormViewModel vm)
+    {
+        if (vm.FaaliyetAlani == FaaliyetAlani.Diger && string.IsNullOrWhiteSpace(vm.FaaliyetAlaniDiger))
+            ModelState.AddModelError(nameof(vm.FaaliyetAlaniDiger), "\"Diğer\" seçtiyseniz faaliyet alanını yazınız.");
+        if (vm.YurtDisiMi) return;
+        vm.Ulke = "Türkiye";
+        ModelState.Remove(nameof(vm.Ulke));
+        if (Iller.Bul(vm.Sehir) is string il) vm.Sehir = il;
+        else if (!string.IsNullOrWhiteSpace(vm.Sehir)) ModelState.AddModelError(nameof(vm.Sehir), "Listeden bir il seçiniz.");
+    }
+
     private static void Aktar(FirmaFormViewModel vm, Firma f)
     {
         f.FirmaAdi = vm.FirmaAdi.Trim();
         f.FaaliyetAlani = vm.FaaliyetAlani;
+        f.FaaliyetAlaniDiger = vm.FaaliyetAlani == FaaliyetAlani.Diger ? vm.FaaliyetAlaniDiger?.Trim() : null;
         f.Sektor = vm.Sektor?.Trim();
         f.Adres = vm.Adres.Trim();
         f.Sehir = vm.Sehir.Trim();

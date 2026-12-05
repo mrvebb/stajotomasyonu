@@ -188,7 +188,9 @@ public class BasvuruController(
                 firma = new Firma
                 {
                     FirmaAdi = ad, FaaliyetAlani = vm.FaaliyetAlani!.Value, Sektor = vm.Sektor?.Trim(), Adres = vm.Adres!.Trim(),
-                    Sehir = vm.Sehir!.Trim(), Ulke = string.IsNullOrWhiteSpace(vm.Ulke) ? "Türkiye" : vm.Ulke.Trim(),
+                    FaaliyetAlaniDiger = vm.FaaliyetAlani == FaaliyetAlani.Diger ? vm.FaaliyetAlaniDiger?.Trim() : null,
+                    Sehir = vm.YurtDisiMi ? vm.Sehir!.Trim() : Iller.Bul(vm.Sehir)!,
+                    Ulke = vm.YurtDisiMi && !string.IsNullOrWhiteSpace(vm.Ulke) ? vm.Ulke.Trim() : "Türkiye",
                     YurtDisiMi = vm.YurtDisiMi, UniversiteKurumuMu = vm.UniversiteKurumuMu,
                     Telefon = vm.FirmaTelefon?.Trim(), Eposta = vm.FirmaEposta?.Trim(), OnayDurumu = FirmaOnayDurumu.Beklemede
                 };

@@ -11,7 +11,7 @@
             </div>
             <dl class="su-bilgi">
                 <dt>Firma</dt><dd>@Model.FirmaAdi</dd>
-                <dt>Faaliyet Alanı</dt><dd>@Model.FaaliyetAlani.GorunenAd() @(string.IsNullOrEmpty(Model.Sektor) ? "" : $"· {Model.Sektor}")</dd>
+                <dt>Faaliyet Alanı</dt><dd>@Model.FaaliyetAlaniAdi() @(string.IsNullOrEmpty(Model.Sektor) ? "" : $"· {Model.Sektor}")</dd>
                 <dt>Adres</dt><dd>@Model.Adres, @Model.Sehir / @Model.Ulke</dd>
                 <dt>İletişim</dt><dd>@Model.Telefon · @Model.Eposta</dd>
                 <dt>Özellikler</dt><dd>@(Model.YurtDisiMi ? "Yurt dışı (SGK üniversiteye ait değil)" : "Yurt içi") @(Model.UniversiteKurumuMu ? "· Üniversite kurumu" : "")</dd>

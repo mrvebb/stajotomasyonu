@@ -22,13 +22,15 @@ public enum KomisyonGorevi
     [Display(Name = "Üye")] Uye
 }
 
-// Form-5 3/II: Stajların yapılabileceği yerler
+// Form-5 3/II: Stajların yapılabileceği yerler. Listede olmayan alan "Diğer" seçilip elle yazılır
+// (Firma.FaaliyetAlaniDiger); uygunluğuna staj komisyonu karar verir.
 public enum FaaliyetAlani
 {
     [Display(Name = "Yazılım")] Yazilim,
     [Display(Name = "Donanım")] Donanim,
     [Display(Name = "Ağ")] Ag,
-    [Display(Name = "Bilgi İşlem Birimi")] BilgiIslem
+    [Display(Name = "Bilgi İşlem Birimi")] BilgiIslem,
+    [Display(Name = "Diğer")] Diger
 }
 
 public enum FirmaOnayDurumu

@@ -31,6 +31,8 @@ public class TakipFiltre
     public BasvuruDurumu? Durum { get; set; }
     public StajAsamasi? Asama { get; set; }
     public string? Arama { get; set; }
+    public string? Sehir { get; set; }
+    public int? FirmaID { get; set; }
 }
 
 public record YilOzeti(string Yil, int Toplam, int Bekleyen, int Devam, int Basarili, int Basarisiz, int Iptal, int KabulGun);
@@ -43,6 +45,8 @@ public class TakipViewModel
     public List<BasvuruSatiri> Basvurular { get; set; } = [];
     public List<string> Yillar { get; set; } = [];
     public List<SelectListItem> Donemler { get; set; } = [];
+    public List<string> Sehirler { get; set; } = [];
+    public List<SelectListItem> Firmalar { get; set; } = [];
     public List<YilOzeti> YilOzetleri { get; set; } = [];
     public List<OgrenciStajOzeti> Ogrenciler { get; set; } = [];
     public int GerekenToplamGun { get; set; }

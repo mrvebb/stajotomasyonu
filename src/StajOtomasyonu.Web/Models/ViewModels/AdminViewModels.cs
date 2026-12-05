@@ -86,6 +86,9 @@ public class FirmaFormViewModel
     [Display(Name = "Faaliyet Alanı")]
     public FaaliyetAlani FaaliyetAlani { get; set; }
 
+    [StringLength(100), Display(Name = "Faaliyet alanı (elle)")]
+    public string? FaaliyetAlaniDiger { get; set; }
+
     [StringLength(100), Display(Name = "Sektör")]
     public string? Sektor { get; set; }
 

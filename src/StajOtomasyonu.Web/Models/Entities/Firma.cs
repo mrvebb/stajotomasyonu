@@ -7,6 +7,8 @@ public class Firma
     public int FirmaID { get; set; }
     public string FirmaAdi { get; set; } = null!;
     public FaaliyetAlani FaaliyetAlani { get; set; }
+    // FaaliyetAlani "Diğer" ise elle yazılan alan (ör. Yapay Zekâ); ekranlarda FaaliyetAlaniAdi() ile gösterilir
+    public string? FaaliyetAlaniDiger { get; set; }
     public string? Sektor { get; set; }
     public string Adres { get; set; } = null!;
     public string Sehir { get; set; } = null!;

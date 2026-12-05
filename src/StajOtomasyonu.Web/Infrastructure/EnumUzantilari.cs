@@ -11,6 +11,12 @@ public static class EnumUzantilari
         deger.GetType().GetField(deger.ToString())?.GetCustomAttribute<DisplayAttribute>()?.GetName()
         ?? deger.ToString();
 
+    // Faaliyet alanı "Diğer" ise elle yazılan metin, değilse listedeki adı
+    public static string FaaliyetAdi(FaaliyetAlani alan, string? diger) =>
+        alan == FaaliyetAlani.Diger && !string.IsNullOrWhiteSpace(diger) ? diger : alan.GorunenAd();
+
+    public static string FaaliyetAlaniAdi(this Models.Entities.Firma f) => FaaliyetAdi(f.FaaliyetAlani, f.FaaliyetAlaniDiger);
+
     // Durum rozetlerinin renk sınıfı (site.css içindeki .rozet-*)
     public static string RozetSinifi(this BasvuruDurumu d) => d switch
     {

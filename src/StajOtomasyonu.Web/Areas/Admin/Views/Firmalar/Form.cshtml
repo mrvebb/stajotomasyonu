@@ -12,9 +12,10 @@
         <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
         <div class="row g-3">
             <div class="col-md-8"><label asp-for="FirmaAdi" class="form-label"></label><input asp-for="FirmaAdi" class="form-control" /><span asp-validation-for="FirmaAdi" class="text-danger small"></span></div>
-            <div class="col-md-4"><label asp-for="FaaliyetAlani" class="form-label"></label><select asp-for="FaaliyetAlani" asp-items="Html.GetEnumSelectList<FaaliyetAlani>()" class="form-select"></select></div>
+            <div class="col-md-4"><label asp-for="FaaliyetAlani" class="form-label"></label><select asp-for="FaaliyetAlani" asp-items="Html.GetEnumSelectList<FaaliyetAlani>()" class="form-select"></select>
+                <partial name="_FaaliyetDigerAlani" model="Model.FaaliyetAlaniDiger" /></div>
             <div class="col-md-6"><label asp-for="Sektor" class="form-label"></label><input asp-for="Sektor" class="form-control" /></div>
-            <div class="col-md-3"><label asp-for="Sehir" class="form-label"></label><input asp-for="Sehir" class="form-control" /><span asp-validation-for="Sehir" class="text-danger small"></span></div>
+            <div class="col-md-3"><partial name="_SehirAlani" model="new SehirAlaniModel(Model.Sehir, Model.YurtDisiMi)" /></div>
             <div class="col-md-3"><label asp-for="Ulke" class="form-label"></label><input asp-for="Ulke" class="form-control" /><span asp-validation-for="Ulke" class="text-danger small"></span></div>
             <div class="col-12"><label asp-for="Adres" class="form-label"></label><input asp-for="Adres" class="form-control" /><span asp-validation-for="Adres" class="text-danger small"></span></div>
             <div class="col-md-6"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /></div>

@@ -19,7 +19,7 @@
                 {
                     <tr>
                         <td><div class="fw-medium">@f.FirmaAdi</div><small class="text-secondary">@f.Eposta</small></td>
-                        <td>@f.FaaliyetAlani.GorunenAd()</td>
+                        <td>@f.FaaliyetAlaniAdi()</td>
                         <td>@f.Sehir @(f.YurtDisiMi ? $"/ {f.Ulke}" : "")</td>
                         <td>@f.Sorumlular.Count</td>
                         <td>@f.Basvurular.Count(b => b.Durum != BasvuruDurumu.Taslak)</td>

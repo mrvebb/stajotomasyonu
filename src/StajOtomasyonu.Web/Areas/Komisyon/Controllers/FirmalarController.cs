@@ -26,7 +26,7 @@ public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Co
         ViewBag.Sayilar = await db.Firmalar.GroupBy(f => f.OnayDurumu).ToDictionaryAsync(g => g.Key, g => g.Count());
 
         var firmalar = await q.OrderBy(f => f.FirmaAdi)
-            .Select(f => new FirmaSatiri(f.FirmaID, f.FirmaAdi, f.FaaliyetAlani, f.Sehir, f.OnayDurumu, f.Sorumlular.Count, f.Basvurular.Count(b => b.Durum != BasvuruDurumu.Taslak)))
+            .Select(f => new FirmaSatiri(f.FirmaID, f.FirmaAdi, f.FaaliyetAlani, f.Sehir, f.OnayDurumu, f.Sorumlular.Count, f.Basvurular.Count(b => b.Durum != BasvuruDurumu.Taslak), f.FaaliyetAlaniDiger))
             .ToListAsync();
         return View(firmalar);
     }
@@ -76,4 +76,4 @@ public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Co
     }
 }
 
-public record FirmaSatiri(int FirmaID, string FirmaAdi, FaaliyetAlani FaaliyetAlani, string Sehir, FirmaOnayDurumu OnayDurumu, int SorumluSayisi, int StajSayisi);
+public record FirmaSatiri(int FirmaID, string FirmaAdi, FaaliyetAlani FaaliyetAlani, string Sehir, FirmaOnayDurumu OnayDurumu, int SorumluSayisi, int StajSayisi, string? FaaliyetAlaniDiger = null);

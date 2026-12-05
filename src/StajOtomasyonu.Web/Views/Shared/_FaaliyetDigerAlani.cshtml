@@ -1,0 +1,15 @@
+@model string?
+@* Faaliyet alanı listesinde "Diğer" seçilince açılan elle yazma kutusu. Formda id="FaaliyetAlani" listesi bulunmalıdır. *@
+<input id="FaaliyetAlaniDiger" name="FaaliyetAlaniDiger" class="form-control mt-2" maxlength="100" value="@Model"
+       placeholder="Faaliyet alanını yazınız (ör. Yapay Zekâ)" aria-label="Faaliyet alanı (elle)" hidden />
+@Html.ValidationMessage("FaaliyetAlaniDiger", null, new { @class = "text-danger small" })
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const liste = document.getElementById("FaaliyetAlani"), kutu = document.getElementById("FaaliyetAlaniDiger");
+        if (!liste || !kutu) return;
+        const diger = "@((int)FaaliyetAlani.Diger)";
+        const uygula = function () { const d = liste.value === diger; kutu.hidden = !d; kutu.disabled = !d; kutu.required = d; };
+        liste.addEventListener("change", function () { uygula(); if (!kutu.hidden) kutu.focus(); });
+        uygula();
+    });
+</script>
