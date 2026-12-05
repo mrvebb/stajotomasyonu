@@ -44,8 +44,11 @@ else
                             }
                             @if (g.Imza is { } imza)
                             {
+                                var onaylayan = Model.Basvuru.Sorumlu is { } s && s.SorumluID == imza.SorumluID
+                                    ? s.Kullanici.AdSoyad + (string.IsNullOrEmpty(s.Unvan) ? "" : $", {s.Unvan}") : null;
+                                <span class="small text-success align-self-center"><i class="bi bi-check2-circle"></i> İş yeri tarafından incelendi ve onaylandı.</span>
                                 <a class="btn btn-sm btn-outline-success" href="/EImza/Dogrula?kod=@imza.KisaKod" target="_blank" title="e-İmzayı doğrula">
-                                    <i class="bi bi-patch-check-fill"></i> e-İmza @imza.ImzaTarihi.ToString("dd.MM.yyyy HH:mm") · <code>@imza.KisaKod</code>
+                                    <i class="bi bi-patch-check-fill"></i> @(onaylayan is null ? "e-İmza" : $"Onaylayan: {onaylayan}") · @imza.ImzaTarihi.ToString("dd.MM.yyyy HH:mm") · <code>@imza.KisaKod</code>
                                 </a>
                             }
                         </div>

@@ -55,6 +55,14 @@
                     </div>
                 </div>
 
+                @if (b.Durum == BasvuruDurumu.Basarili)
+                {
+                    <div class="alert alert-success py-2 mt-3 mb-0"><i class="bi bi-check-circle-fill me-1"></i> <strong>Stajınız kabul edildi</strong>@(b.KabulEdilenGunSayisi is int kg ? $" ({kg} gün)" : "").</div>
+                }
+                else if (b.Durum == BasvuruDurumu.Basarisiz)
+                {
+                    <div class="alert alert-danger py-2 mt-3 mb-0"><i class="bi bi-x-circle-fill me-1"></i> <strong>Stajınız kabul edilmedi.</strong></div>
+                }
                 @if (Durumlar.Sonuclanmis.Contains(b.Durum))
                 {
                     <div class="small mt-2">Sonuç ilan tarihi: @b.SonucIlanTarihi?.ToString("dd.MM.yyyy")

@@ -27,7 +27,7 @@
             <div class="small text-secondary">@b.Departman · @b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy") · <span class="rozet @b.Durum.RozetSinifi()">@b.Durum.GorunenAd()</span></div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-outline-primary" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank"><i class="bi bi-printer me-1"></i> Rapor Çıktısı</a>
+            <a class="btn btn-outline-primary" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank" title="Staj defterinin basılacak halini önizleyin"><i class="bi bi-eye me-1"></i> Ön İzleme</a>
             <a class="btn btn-outline-secondary" asp-controller="Basvuru" asp-action="Detay" asp-route-id="@b.BasvuruID">Başvuru Detayı</a>
         </div>
     </div>
@@ -89,7 +89,13 @@
                         <td class="mobil-satir mobil-gizle-bos" data-etiket="Devam">@if (k is not null) { <span class="small">@k.DevamDurumu.GorunenAd()</span> }</td>
                         <td data-etiket="Onay / e-İmza" class="@(g.Gelecek ? "d-none d-sm-table-cell" : null)">
                             @if (k is not null) { <span class="rozet @k.SorumluOnayi.RozetSinifi()">@k.SorumluOnayi.GorunenAd()</span> }
-                            @if (k?.Imza is { } imza) { <div class="small mt-1"><a href="/EImza/Dogrula?kod=@imza.KisaKod" target="_blank" title="e-İmza doğrula"><i class="bi bi-patch-check-fill text-success"></i> <code>@imza.KisaKod</code></a></div> }
+                            @if (k?.Imza is { } imza)
+                            {
+                                <div class="small mt-1">
+                                    @if (b.Sorumlu is { } onaylayan && onaylayan.SorumluID == imza.SorumluID) { <div class="text-secondary">Onaylayan: @onaylayan.Kullanici.AdSoyad@(string.IsNullOrEmpty(onaylayan.Unvan) ? "" : $", {onaylayan.Unvan}")</div> }
+                                    <a href="/EImza/Dogrula?kod=@imza.KisaKod" target="_blank" title="e-İmza doğrula"><i class="bi bi-patch-check-fill text-success"></i> <code>@imza.KisaKod</code></a>
+                                </div>
+                            }
                             else if (!g.Gelecek) { <span class="rozet rozet-gri">Boş</span> }
                         </td>
                         <td class="text-end mobil-eylem">

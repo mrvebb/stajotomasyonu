@@ -9,6 +9,7 @@
 <div class="alert alert-info small">
     <i class="bi bi-shield-lock me-1"></i>
     Onay verirken <strong>sorumlu kodunuzu</strong> onay alanına yazınız (birden fazla günü tek seferde onaylamak için "Tümünü Onayla"yı kullanabilirsiniz).
+    "Onayla" dediğiniz gün, staj defterinde ve rapor çıktısında <strong>"İş yeri tarafından incelendi ve onaylandı."</strong> ifadesi ve adınızla birlikte gösterilir.
     Sistem, onayladığınız günlük özeti ve rapor sayfası dosyasını onay kodu ile kayıt altına alır; böylece onayın sizin tarafınızdan verildiği ve belgenin sonradan değişmediği doğrulanabilir.
     <div class="mt-1"><i class="bi bi-person-check me-1"></i> Stajyerin <strong>devam durumunu</strong> (geldi / gelmedi / izinli / raporlu) siz belirlersiniz: onaylarken seçiniz. Stajyerin hiç yazmadığı günleri aşağıdan "Gelmedi" olarak işaretleyebilirsiniz.</div>
 </div>
@@ -91,7 +92,8 @@ else
                     <span class="rozet @g.SorumluOnayi.RozetSinifi()">@g.SorumluOnayi.GorunenAd()</span>
                     @if (g.Imza is { } imza)
                     {
-                        <div class="small mt-1"><i class="bi bi-patch-check-fill text-success"></i> <code>@imza.KisaKod</code></div>
+                        <div class="small mt-1 text-success">İş yeri tarafından incelendi ve onaylandı.</div>
+                        <div class="small"><i class="bi bi-patch-check-fill text-success"></i> @imza.ImzaTarihi.ToString("dd.MM.yyyy HH:mm") · <code>@imza.KisaKod</code></div>
                     }
                 </div>
             </div>

@@ -177,6 +177,7 @@
                         @if (g.Imza is { } imza)
                         {
                             <div class="eimza">
+                                <strong>✔ İş yeri tarafından incelendi ve onaylandı.</strong><br />
                                 e-İmza: @sorumlu?.Kullanici.AdSoyad@(string.IsNullOrEmpty(sorumlu?.Unvan) ? "" : $", {sorumlu.Unvan}") · @imza.ImzaTarihi.ToString("dd.MM.yyyy HH:mm")<br />
                                 İmza kodu: <code>@imza.KisaKod</code> · Doğrulama: @(site)/EImza/Dogrula?kod=@imza.KisaKod
                             </div>

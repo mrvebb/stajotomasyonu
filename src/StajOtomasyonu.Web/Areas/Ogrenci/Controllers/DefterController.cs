@@ -23,6 +23,7 @@ public class DefterController(StajDbContext db, AyarServisi ayarServisi, DosyaSe
         var stajlar = await db.StajBasvurulari
             .Where(b => b.OgrenciID == OgrenciID && Durumlar.DefterliDurumlar.Contains(b.Durum))
             .Include(b => b.Firma).Include(b => b.DefterGunleri).ThenInclude(g => g.Imza)
+            .Include(b => b.Sorumlu).ThenInclude(s => s!.Kullanici)
             .OrderByDescending(b => b.BaslangicTarihi)
             .AsNoTracking()
             .ToListAsync();
