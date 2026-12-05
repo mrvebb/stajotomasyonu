@@ -187,6 +187,7 @@ public class BasvuruDetayViewModel
     public List<EvrakTipi> YuklenebilirTipler { get; set; } = [];
     public List<string> GonderimEksikleri { get; set; } = [];
     public List<string> RaporEksikleri { get; set; } = [];
+    public DateTime? DefterGonderimTarihi { get; set; }   // işlem geçmişinden
     public bool StajBaslatilabilir { get; set; }
     public string? BaslatmaEngeli { get; set; }
     public int DoldurulanGun { get; set; }

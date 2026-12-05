@@ -214,7 +214,7 @@ public static class IslemAdlari
         ["Ogrenci/Basvuru/Gonder"] = _ => "Başvuru komisyona gönderildi",
         ["Ogrenci/Basvuru/Sil"] = _ => "Taslak başvuru silindi",
         ["Ogrenci/Basvuru/Baslat"] = _ => "Staja başlandı",
-        ["Ogrenci/Basvuru/RaporTeslim"] = _ => "Staj raporu teslim edildi",
+        ["Ogrenci/Basvuru/RaporTeslim"] = _ => "Staj defteri komisyona gönderildi (ön izleme onaylandı)",
         ["Ogrenci/Basvuru/Iptal"] = _ => "Staj iptal edildi",
         ["Ogrenci/Defter/Gun"] = _ => "Defter günü kaydedildi",
         ["Ogrenci/Defter/EkYukle"] = _ => "Defter gününe ek yüklendi",

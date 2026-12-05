@@ -99,11 +99,11 @@
                     <div class="su-ilerleme mb-3"><div style="width:@(Math.Min(100, Model.DoldurulanGun * 100 / Math.Max(1, b.DefterGunSayisi)))%"></div></div>
                     <a class="btn btn-su w-100 mb-3" asp-controller="Defter" asp-action="Index" asp-route-basvuruId="@b.BasvuruID"><i class="bi bi-journal-text me-1"></i> Staj Defterini Aç</a>
                 }
-                <div class="fw-semibold small mb-1">Rapor teslimi için:</div>
+                <div class="fw-semibold small mb-1">Staj defterini göndermek için:</div>
                 <ul class="su-kontrol mb-3">
                     @if (Model.RaporEksikleri.Count == 0)
                     {
-                        <li><i class="bi bi-check-circle-fill text-success"></i> Raporunuz teslime hazır.</li>
+                        <li><i class="bi bi-check-circle-fill text-success"></i> Staj defteriniz gönderilmeye hazır.</li>
                     }
                     @foreach (var e in Model.RaporEksikleri)
                     {
@@ -111,13 +111,53 @@
                     }
                 </ul>
                 <a class="btn btn-outline-primary w-100 mb-2" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank"><i class="bi bi-printer me-1"></i> Rapor Çıktısı Al (imza/kaşe için)</a>
-                <form asp-action="RaporTeslim" asp-route-id="@b.BasvuruID" method="post" class="d-grid">
-                    <button class="btn btn-su-sari" @(Model.RaporEksikleri.Count > 0 ? "disabled" : null)><i class="bi bi-send-check me-1"></i> Raporu Teslim Et</button>
-                </form>
+                <div class="d-grid">
+                    <button type="button" class="btn btn-su-sari" data-bs-toggle="modal" data-bs-target="#defterGonderModal" @(Model.RaporEksikleri.Count > 0 ? "disabled" : null)>
+                        <i class="bi bi-send-check me-1"></i> Staj Defterini Komisyona Gönder
+                    </button>
+                </div>
+                @* Gönderme onayı: defter birime gönderilmeden önce ön izlenir ve öğrenci onaylar *@
+                <div class="modal fade" id="defterGonderModal" tabindex="-1" aria-labelledby="defterGonderBaslik" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form class="modal-content" asp-action="RaporTeslim" asp-route-id="@b.BasvuruID" method="post">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5" id="defterGonderBaslik"><i class="bi bi-send-check me-1"></i> Staj Defterini Gönder</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="small mb-2">Defteriniz gönderildikten sonra komisyon değerlendirmesine geçer ve <strong>değiştirilemez</strong>. Göndermeden önce ön izlemesini inceleyiniz:</p>
+                                <ul class="small mb-3">
+                                    <li>@Model.DoldurulanGun / @b.DefterGunSayisi gün dolduruldu, @Model.OnaylananGun gün iş yeri tarafından onaylandı</li>
+                                    <li>@b.Firma.FirmaAdi · @b.BaslangicTarihi.ToString("dd.MM.yyyy") – @b.BitisTarihi.ToString("dd.MM.yyyy")</li>
+                                </ul>
+                                <a class="btn btn-outline-primary w-100 mb-3" asp-area="" asp-controller="Rapor" asp-action="Cikti" asp-route-id="@b.BasvuruID" target="_blank" id="defterOnizlemeBaglantisi">
+                                    <i class="bi bi-eye me-1"></i> Ön İzlemeyi Aç (yeni sekmede)
+                                </a>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="onizlemeOnayi" name="onizlemeOnayi" value="true" required />
+                                    <label class="form-check-label small" for="onizlemeOnayi">
+                                        Staj defterimin ön izlemesini inceledim; günlük kayıtlar, iş yeri onayı ve imza bilgileri doğrudur.
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                                <button class="btn btn-su-sari" id="defterGonderButonu" disabled><i class="bi bi-send-check me-1"></i> Gönder</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <script>
+                    (() => {
+                        const kutu = document.getElementById("onizlemeOnayi"), buton = document.getElementById("defterGonderButonu");
+                        kutu?.addEventListener("change", () => buton.disabled = !kutu.checked);
+                    })();
+                </script>
             }
             else if (b.Durum is BasvuruDurumu.RaporTeslimEdildi or BasvuruDurumu.Degerlendirmede)
             {
-                <p class="mb-0"><i class="bi bi-clipboard-check text-primary me-1"></i> Raporunuz komisyon tarafından değerlendiriliyor.
+                <p class="mb-0"><i class="bi bi-clipboard-check text-primary me-1"></i>
+                    Staj defteriniz @(Model.DefterGonderimTarihi is DateTime gt ? $"{gt:dd.MM.yyyy HH:mm} tarihinde " : "")komisyona gönderildi ve değerlendiriliyor.
                     @if (b.MulakatTarihi is null) { <span>Mülakat tarihi belirlendiğinde bildirim alacaksınız.</span> }</p>
             }
             else if (Durumlar.Sonuclanmis.Contains(b.Durum))

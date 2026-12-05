@@ -417,6 +417,9 @@ public class BasvuruController(
 
         if (b.Durum is BasvuruDurumu.DevamEdiyor or BasvuruDurumu.DuzeltmeIstendi)
             vm.RaporEksikleri = BasvuruKurallari.RaporTeslimEksikleri(b, tatiller, Bugun);
+        if (b.Durum is BasvuruDurumu.RaporTeslimEdildi or BasvuruDurumu.Degerlendirmede)
+            vm.DefterGonderimTarihi = await db.IslemKayitlari.Where(k => k.BasvuruID == b.BasvuruID && k.Kaynak == "Ogrenci/Basvuru/RaporTeslim")
+                .OrderByDescending(k => k.Tarih).Select(k => (DateTime?)k.Tarih).FirstOrDefaultAsync();
 
         return View(vm);
     }
@@ -656,8 +659,9 @@ public class BasvuruController(
         return RedirectToAction("Index", "Defter", new { basvuruId = id });
     }
 
+    // Staj defterinin komisyona gönderilmesi. Öğrenci göndermeden önce defterin ön izlemesini inceleyip onaylamalıdır.
     [HttpPost]
-    public async Task<IActionResult> RaporTeslim(int id)
+    public async Task<IActionResult> RaporTeslim(int id, bool onizlemeOnayi = false)
     {
         var b = await db.StajBasvurulari.DetayliBasvuru().FirstOrDefaultAsync(x => x.BasvuruID == id && x.OgrenciID == OgrenciID);
         if (b is null) return NotFound();
@@ -670,15 +674,20 @@ public class BasvuruController(
             TempData["Hatalar"] = string.Join('\n', eksikler);
             return RedirectToAction(nameof(Detay), new { id });
         }
+        if (!onizlemeOnayi)
+        {
+            TempData["Hata"] = "Staj defterini göndermeden önce ön izlemesini inceleyip onay kutusunu işaretleyiniz.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
 
         b.Durum = BasvuruDurumu.RaporTeslimEdildi;
         b.GuncellemeTarihi = DateTime.Now;
-        await bildirim.KomisyonaAsync("Staj raporu teslim edildi",
-            $"{b.Ogrenci.Kullanici.AdSoyad} – {b.StajAsamasi.GorunenAd()} raporunu teslim etti.",
+        await bildirim.KomisyonaAsync("Staj defteri gönderildi",
+            $"{b.Ogrenci.Kullanici.AdSoyad} – {b.StajAsamasi.GorunenAd()} staj defterini komisyona gönderdi.",
             $"/Komisyon/Degerlendirme/Detay/{id}");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = "Staj raporunuz teslim edildi. Komisyon değerlendirmesini ve olası mülakat tarihini bildirimlerden takip ediniz.";
+        TempData["Basari"] = "Staj defteriniz komisyona gönderildi. Komisyon değerlendirmesini ve olası mülakat tarihini bildirimlerden takip ediniz.";
         return RedirectToAction(nameof(Detay), new { id });
     }
 
