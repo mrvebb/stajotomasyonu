@@ -54,3 +54,5 @@
         <partial name="_DefterGunleri" model="new DefterListesiModel(Model)" />
     </div>
 }
+
+@await Component.InvokeAsync("StajGecmisi", new { basvuruId = Model.BasvuruID })

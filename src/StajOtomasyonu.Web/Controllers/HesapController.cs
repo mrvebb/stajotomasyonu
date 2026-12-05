@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +26,7 @@ public class HesapController(
     SsoAyarlari sso,
     GirisKilidi girisKilidi,
     IConfiguration config,
+    IslemGunlugu islemGunlugu,
     ILogger<HesapController> log) : Controller
 {
     // Kayıt ve kod gönderimi gibi e-posta gönderen istekler için IP başına sınır (Program.cs)
@@ -55,6 +56,7 @@ public class HesapController(
         // Çok sayıda hatalı denemeden sonra hesap bir süre kilitlenir (şifre deneme saldırılarına karşı)
         if (girisKilidi.KalanKilit(email, DateTime.Now) is TimeSpan kalan)
         {
+            await islemGunlugu.GirisAsync(HttpContext, null, email, basarili: false, "hesap kilitli");
             ModelState.AddModelError("", KilitMesaji(kalan));
             return View(model);
         }
@@ -65,7 +67,10 @@ public class HesapController(
         if (kullanici is null
             || hasher.VerifyHashedPassword(kullanici, kullanici.SifreHash, model.Sifre) == PasswordVerificationResult.Failed)
         {
-            if (girisKilidi.HataliDeneme(email, DateTime.Now))
+            var kilitlendi = girisKilidi.HataliDeneme(email, DateTime.Now);
+            await islemGunlugu.GirisAsync(HttpContext, kullanici, email, basarili: false,
+                kullanici is null ? "kayıtlı olmayan e-posta" : kilitlendi ? "şifre hatalı, hesap geçici olarak kilitlendi" : "şifre hatalı");
+            if (kilitlendi)
             {
                 log.LogWarning("Çok sayıda hatalı giriş denemesi, hesap geçici olarak kilitlendi: {Email}", email);
                 ModelState.AddModelError("", KilitMesaji(GirisKilidi.KilitSuresi));
@@ -84,6 +89,7 @@ public class HesapController(
 
         if (!kullanici.AktifMi)
         {
+            await islemGunlugu.GirisAsync(HttpContext, kullanici, email, basarili: false, "hesap pasif");
             ModelState.AddModelError("", "Hesabınız pasif durumdadır. Staj komisyonu ile iletişime geçiniz.");
             return View(model);
         }
@@ -560,6 +566,7 @@ public class HesapController(
         var kimlik = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(kimlik),
             new AuthenticationProperties { IsPersistent = kalici });
+        await islemGunlugu.GirisAsync(HttpContext, kullanici, kullanici.Email, basarili: true);
     }
 
     private IActionResult PanelineYonlendir(Rol rol) =>

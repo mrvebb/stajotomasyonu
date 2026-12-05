@@ -1,0 +1,139 @@
+@model IslemGecmisiViewModel
+@* İşlem geçmişi (Komisyon ve Bölüm Başkanı ortak). Kayıtlar arka planda tutulur; silinemez ve değiştirilemez. *@
+@{
+    var f = Model.Filtre;
+    string StajDetayKontrolcusu = Model.Alan == "Bolum" ? "Stajlar" : "Basvurular";
+}
+<div class="su-kart mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h2 class="su-kart-baslik kucuk mb-1">İşlem Geçmişi</h2>
+            <p class="small text-secondary mb-0">
+                Sistemde yapılan her işlem (başvuru, onay, defter, e-imza, karar, kullanıcı işlemleri) ile giriş / çıkış denemeleri
+                arka planda kaydedilir: işlemi yapan kişi, rolü, tarih-saat ve IP adresi. Kayıtlar silinemez ve değiştirilemez.
+                Şifreler, onay kodları ve form içerikleri kaydedilmez.
+            </p>
+        </div>
+        <a class="btn btn-sm btn-outline-success" asp-action="Excel" asp-all-route-data="@RotaSozluk(null)"><i class="bi bi-file-earmark-excel me-1"></i> Excel'e Aktar</a>
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mt-2">
+        <div class="col-md-3">
+            <label class="form-label small" for="Kisi">İşlemi yapan (ad / e-posta)</label>
+            <input class="form-control form-control-sm" id="Kisi" name="Kisi" value="@f.Kisi" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="Rol">Rol</label>
+            <select class="form-select form-select-sm" id="Rol" name="Rol">
+                <option value="">Tümü</option>
+                @foreach (var r in Enum.GetValues<Rol>())
+                {
+                    <option value="@r" selected="@(r == f.Rol)">@r.GorunenAd()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small" for="Islem">İşlem</label>
+            <input class="form-control form-control-sm" id="Islem" name="Islem" value="@f.Islem" list="islemTurleri" placeholder="ör. Defter günü onaylandı" />
+            <datalist id="islemTurleri">
+                @foreach (var i in Model.IslemTurleri) { <option value="@i"></option> }
+            </datalist>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="Hedef">İlgili kayıt (öğrenci / no / kurum)</label>
+            <input class="form-control form-control-sm" id="Hedef" name="Hedef" value="@f.Hedef" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="Baslangic">Başlangıç</label>
+            <input type="date" class="form-control form-control-sm" id="Baslangic" name="Baslangic" value="@f.Baslangic?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="Bitis">Bitiş</label>
+            <input type="date" class="form-control form-control-sm" id="Bitis" name="Bitis" value="@f.Bitis?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="Ip">IP adresi</label>
+            <input class="form-control form-control-sm" id="Ip" name="Ip" value="@f.Ip" />
+        </div>
+        <div class="col-md-3">
+            <div class="form-check mb-1">
+                <input class="form-check-input" type="checkbox" id="SadeceBasarisiz" name="SadeceBasarisiz" value="true" checked="@f.SadeceBasarisiz" />
+                <label class="form-check-label small" for="SadeceBasarisiz">Yalnızca hatalı giriş denemeleri</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-su"><i class="bi bi-funnel me-1"></i>Filtrele</button>
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Temizle</a>
+        </div>
+    </form>
+</div>
+
+<div class="su-kart">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="su-kart-baslik kucuk mb-0">Kayıtlar (@Model.Toplam)</h3>
+        @if (Model.SayfaSayisi > 1) { <small class="text-secondary">Sayfa @f.Sayfa / @Model.SayfaSayisi</small> }
+    </div>
+    @if (Model.Kayitlar.Count == 0)
+    {
+        <div class="bos-durum"><i class="bi bi-clock-history"></i>Filtreye uyan işlem kaydı yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Tarih</th><th>İşlemi yapan</th><th>Rol</th><th>İşlem</th><th>İlgili kayıt</th><th>IP adresi</th></tr></thead>
+                <tbody>
+                    @foreach (var k in Model.Kayitlar)
+                    {
+                        <tr>
+                            <td data-etiket="Tarih" class="small text-nowrap">@k.Tarih.ToString("dd.MM.yyyy")<div class="text-secondary">@k.Tarih.ToString("HH:mm:ss")</div></td>
+                            <td data-etiket="İşlemi yapan">@k.AdSoyad<div><small class="text-secondary">@k.Eposta</small></div></td>
+                            <td data-etiket="Rol" class="small">@(k.Rol?.GorunenAd() ?? IslemGunlugu.Ziyaretci)</td>
+                            <td data-etiket="İşlem">
+                                @if (!k.Basarili) { <span class="rozet rozet-kirmizi me-1">Başarısız</span> }
+                                @k.Islem
+                            </td>
+                            <td data-etiket="İlgili kayıt" class="small">
+                                @if (k.BasvuruID is int bid)
+                                {
+                                    <a asp-area="@Model.Alan" asp-controller="@StajDetayKontrolcusu" asp-action="Detay" asp-route-id="@bid">@(k.Hedef ?? $"Staj #{bid}")</a>
+                                }
+                                else
+                                {
+                                    @(k.Hedef ?? "—")
+                                }
+                            </td>
+                            <td data-etiket="IP adresi" class="small">@k.IpAdresi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.SayfaSayisi > 1)
+        {
+            <nav class="d-flex justify-content-center gap-2 mt-3" aria-label="Sayfalar">
+                @if (f.Sayfa > 1)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-all-route-data="@RotaSozluk(f.Sayfa - 1)"><i class="bi bi-chevron-left"></i> Önceki</a>
+                }
+                @if (f.Sayfa < Model.SayfaSayisi)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-all-route-data="@RotaSozluk(f.Sayfa + 1)">Sonraki <i class="bi bi-chevron-right"></i></a>
+                }
+            </nav>
+        }
+    }
+</div>
+@functions {
+    Dictionary<string, string> RotaSozluk(int? sayfa)
+    {
+        var f = Model.Filtre;
+        var d = new Dictionary<string, string?>
+        {
+            ["Kisi"] = f.Kisi, ["Rol"] = f.Rol?.ToString(), ["Islem"] = f.Islem, ["Hedef"] = f.Hedef,
+            ["Baslangic"] = f.Baslangic?.ToString("yyyy-MM-dd"), ["Bitis"] = f.Bitis?.ToString("yyyy-MM-dd"), ["Ip"] = f.Ip,
+            ["SadeceBasarisiz"] = f.SadeceBasarisiz ? "true" : null, ["Sayfa"] = sayfa?.ToString()
+        };
+        return d.Where(x => !string.IsNullOrEmpty(x.Value)).ToDictionary(x => x.Key, x => x.Value!);
+    }
+}

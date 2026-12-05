@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using System.Threading.RateLimiting;
@@ -40,6 +40,7 @@ builder.Services.AddScoped<IPasswordHasher<Kullanici>, PasswordHasher<Kullanici>
 
 // Uygulama servisleri (iş kuralları, dosya ve bildirim işlemleri)
 builder.Services.AddScoped<AyarServisi>();
+builder.Services.AddScoped<IslemGunlugu>();
 builder.Services.AddScoped<BasvuruKurallari>();
 builder.Services.AddScoped<BildirimServisi>();
 builder.Services.AddSingleton<DosyaServisi>();
@@ -127,6 +128,7 @@ builder.Services.AddControllersWithViews(o =>
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     o.Filters.Add<SifreDegistirmeFiltresi>();
     o.Filters.Add<MezunFiltresi>();
+    o.Filters.Add<IslemKaydiFiltresi>();   // en içte: yalnızca gerçekten çalışan işlemler kaydedilir
 });
 
 var app = builder.Build();

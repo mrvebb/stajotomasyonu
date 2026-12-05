@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using StajOtomasyonu.Web.Models.Entities;
 using StajOtomasyonu.Web.Models.Enums;
 
@@ -32,6 +32,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     public DbSet<BasvuruDuzenlemesi> BasvuruDuzenlemeleri => Set<BasvuruDuzenlemesi>();
     public DbSet<StajIzni> StajIzinleri => Set<StajIzni>();
     public DbSet<SgkListesi> SgkListeleri => Set<SgkListesi>();
+    public DbSet<IslemKaydi> IslemKayitlari => Set<IslemKaydi>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -120,6 +121,21 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.Property(x => x.Anahtar).HasMaxLength(50);
             e.Property(x => x.Deger).HasMaxLength(200).IsRequired();
             e.Property(x => x.Aciklama).HasMaxLength(300);
+        });
+
+        b.Entity<IslemKaydi>(e =>
+        {
+            e.ToTable("IslemKayitlari");
+            e.HasKey(x => x.IslemKaydiID);
+            e.Property(x => x.AdSoyad).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Eposta).HasMaxLength(150);
+            e.Property(x => x.IpAdresi).HasMaxLength(45);
+            e.Property(x => x.Islem).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Hedef).HasMaxLength(250);
+            e.Property(x => x.Kaynak).HasMaxLength(120);
+            e.HasIndex(x => x.Tarih);
+            e.HasIndex(x => x.BasvuruID);
+            e.HasIndex(x => x.KullaniciID);
         });
 
         b.Entity<ResmiTatil>(e =>

@@ -39,6 +39,11 @@ public class BasvurularController(StajDbContext db, AyarServisi ayarServisi) : C
     {
         var e = await db.StajEvraklari.Include(x => x.EvrakTipi).FirstOrDefaultAsync(x => x.EvrakID == evrakId);
         if (e is null) return NotFound();
+        if (!EvrakKodlari.AsilNushaGerekir(e.EvrakTipi.Kod))
+        {
+            TempData["Hata"] = $"{e.EvrakTipi.Ad} için asıl nüsha istenmez; sistemdeki dosya yeterlidir.";
+            return RedirectToAction(nameof(Detay), new { id = e.BasvuruID });
+        }
         e.AsilTeslimAlindiMi = !e.AsilTeslimAlindiMi;
         e.AsilTeslimTarihi = e.AsilTeslimAlindiMi ? DateTime.Now : null;
         await db.SaveChangesAsync();

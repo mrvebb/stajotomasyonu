@@ -612,6 +612,67 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.ToTable("IlanBasvurulari", (string)null);
                 });
 
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IslemKaydi", b =>
+                {
+                    b.Property<long>("IslemKaydiID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("IslemKaydiID"));
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("Basarili")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("BasvuruID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Eposta")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Hedef")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("IpAdresi")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("Islem")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Kaynak")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int?>("KullaniciID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Rol")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("IslemKaydiID");
+
+                    b.HasIndex("BasvuruID");
+
+                    b.HasIndex("KullaniciID");
+
+                    b.HasIndex("Tarih");
+
+                    b.ToTable("IslemKayitlari", (string)null);
+                });
+
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriDegerlendirmesi", b =>
                 {
                     b.Property<int>("DegerlendirmeID")

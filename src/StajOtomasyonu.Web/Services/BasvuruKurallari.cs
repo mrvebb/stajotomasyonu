@@ -21,6 +21,11 @@ public static class EvrakKodlari
     public const string Dekont = "DEKONT";
     public const string Izin = "IZIN";
 
+    // Islak imzalı asıl nüshası komisyona elden teslim edilen evraklar (Form 2'nin 2 nüshası, kapalı zarfta Form 3 / Form 4,
+    // imzalı-kaşeli staj raporu). Diğerleri (Form 1, e-Devlet'ten alınan SPAS ve SGK belgesi vb.) için sistemdeki dosya yeterlidir.
+    public static readonly string[] AsilNushaGerekenler = [Form2, Form3, Form4, Rapor];
+    public static bool AsilNushaGerekir(string kod) => AsilNushaGerekenler.Contains(kod);
+
     // Aynı türden birden fazla yüklenebilen evraklar (her ödeme / her izin için ayrı belge); yenisi eskisinin yerine geçmez
     public static readonly string[] Coklu = [Dekont, Izin];
 

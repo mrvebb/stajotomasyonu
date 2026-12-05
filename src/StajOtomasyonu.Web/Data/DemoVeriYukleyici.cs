@@ -56,6 +56,7 @@ public static class DemoVeriYukleyici
             await db.Bildirimler.Where(b => b.Mesaj.Contains("fakülte sekreterliği tarafından"))
                 .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mesaj, b => b.Mesaj.Replace("fakülte sekreterliği tarafından", "KPTO tarafından")));
             await MezunOgrencileriEkleAsync(db, dosyalar, eImza);
+            await DemoIslemGecmisi.EkleAsync(db);
             return;
         }
 
@@ -302,6 +303,7 @@ public static class DemoVeriYukleyici
         await db.SaveChangesAsync();
 
         await MezunOgrencileriEkleAsync(db, dosyalar, eImza);
+        await DemoIslemGecmisi.EkleAsync(db);
     }
 
     // Mezun öğrenci örnekleri (sunum: mezun erişimi ve geçmiş yılların staj arşivi). İki stajı da BAŞARILI; hesapları salt okunurdur.

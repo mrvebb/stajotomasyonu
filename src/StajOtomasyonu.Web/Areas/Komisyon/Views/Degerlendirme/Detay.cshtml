@@ -92,6 +92,8 @@
     </div>
 </div>
 
+@await Component.InvokeAsync("StajGecmisi", new { basvuruId = Model.Basvuru.BasvuruID })
+
 @section Scripts {
     <script>
         document.querySelectorAll("input[name=sonuc]").forEach(r => r.addEventListener("change", () => {
