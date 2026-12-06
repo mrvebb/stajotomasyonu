@@ -13,9 +13,9 @@ public class BasvuruKurallariTestleri : IDisposable
     private static readonly DateOnly Bugun = DateOnly.FromDateTime(DateTime.Today);
     private static readonly HashSet<DateOnly> TatilYok = [];
 
-    private static StajAyarlari Ayar(int minBasvuruOnceHafta = 4, int minYariyil = 4) =>
+    private static StajAyarlari Ayar(int minBasvuruOnceHafta = 4, int minYariyil = 4, int stajMaxGun = 30) =>
         new(Staj1Gun: 20, Staj2Gun: 20, MinYariyil: minYariyil, MinBasvuruOnceHafta: minBasvuruOnceHafta, DersDonemiMinHaftalikGun: 3,
-            IptalSuresiGun: 7, ItirazSuresiGun: 7, DefterMinKarakter: 50, MaxDosyaMB: 10, Uzantilar: [".pdf"]);
+            IptalSuresiGun: 7, ItirazSuresiGun: 7, DefterMinKarakter: 50, MaxDosyaMB: 10, Uzantilar: [".pdf"], StajMaxGun: stajMaxGun);
 
     private readonly StajDbContext db;
     private readonly Ogrenci ogrenci;
@@ -181,6 +181,48 @@ public class BasvuruKurallariTestleri : IDisposable
         var hatalar = await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60), gun: 15));
         Assert.Contains(hatalar, h => h.Contains("en az 20 iş günü"));
     }
+
+    [Theory]
+    [InlineData(31)]
+    [InlineData(45)]
+    public async Task Otuz_is_gununden_uzun_staj_reddedilir(int gun)
+    {
+        var hatalar = await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60), gun: gun));
+        Assert.Contains(hatalar, h => h.Contains("en fazla 30 iş günü"));
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(30)]
+    public async Task Yirmi_ile_otuz_is_gunu_arasi_staj_kabul_edilir(int gun) =>
+        Assert.DoesNotContain(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60), gun: gun)), h => h.Contains("iş günü"));
+
+    [Fact]
+    public async Task Ust_sinir_ayardan_degistirilebilir() =>
+        Assert.DoesNotContain(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60), gun: 35), Ayar(stajMaxGun: 40)), h => h.Contains("en fazla"));
+
+    // ---------------- Dönem tutarlılığı (komisyon dönem açarken) ----------------
+
+    private static AkademikDonem Donem(DateOnly bitis, DateOnly basvuruSon) => new()
+    {
+        AkademikYil = "2026-2027", DonemTipi = DonemTipi.Guz, BaslangicTarihi = new(2026, 9, 21), BitisTarihi = bitis, BasvuruSonTarihi = basvuruSon
+    };
+
+    [Fact]
+    public void Son_basvurudan_sonra_staj_sigmayan_donem_reddedilir()
+    {
+        // 18.12.2026 son başvuru + 4 hafta = 15.01.2027 en erken başlangıç; 22.01.2027'ye kadar 20 iş günü sığmaz
+        var hata = BasvuruKurallari.DonemSigmazsaHata(Donem(new(2027, 1, 22), new(2026, 12, 18)), Ayar(), TatilYok);
+        Assert.NotNull(hata);
+        Assert.Contains("15.01.2027", hata);
+        Assert.Contains("en az 20 iş günü", hata);
+    }
+
+    [Theory]
+    [InlineData(2027, 2, 26, 2026, 12, 18)] // düzeltilmiş demo Güz dönemi
+    [InlineData(2027, 1, 22, 2026, 11, 20)] // son başvuru öne çekilirse de sığar
+    public void Staj_sigan_donem_kabul_edilir(int y, int m, int d, int by, int bm, int bd) =>
+        Assert.Null(BasvuruKurallari.DonemSigmazsaHata(Donem(new(y, m, d), new(by, bm, bd)), Ayar(), TatilYok));
 
     [Fact]
     public async Task Yeterli_yariyil_tamamlanmadan_basvuru_reddedilir()

@@ -16,10 +16,11 @@ public record StajAyarlari(
     int DefterMinKarakter,
     int MaxDosyaMB,
     string[] Uzantilar,
-    string OgrenciNoOneki = Dogrulama.VarsayilanOgrenciNoOneki,
+    string BolumKodu = Dogrulama.VarsayilanBolumKodu,
     int SgkHatirlatmaGun = 3,
     int SgkCikisSuresiGun = 10,
-    int Staj2MinYariyil = 6)
+    int Staj2MinYariyil = 6,
+    int StajMaxGun = 30)
 {
     public int GerekenGun(StajAsamasi a) => a == StajAsamasi.Staj1 ? Staj1Gun : Staj2Gun;
     public int ToplamGerekenGun => Staj1Gun + Staj2Gun;
@@ -49,10 +50,11 @@ public class AyarServisi(StajDbContext db)
             Sayi("DefterMinKarakter", 200),
             Sayi("MaxDosyaBoyutuMB", 10),
             uzantilar,
-            d.GetValueOrDefault("OgrenciNoOneki") is { Length: > 0 } onek ? onek : Dogrulama.VarsayilanOgrenciNoOneki,
+            d.GetValueOrDefault("BolumKodu") is { Length: > 0 } kod ? kod : Dogrulama.VarsayilanBolumKodu,
             Sayi("SgkHatirlatmaGun", 3),
             Sayi("SgkCikisSuresiGun", 10),
-            Sayi("Staj2MinTamamlananYariyil", 6));
+            Sayi("Staj2MinTamamlananYariyil", 6),
+            Sayi("StajMaxGun", 30));
     }
 
     public async Task<HashSet<DateOnly>> TatillerAsync() =>

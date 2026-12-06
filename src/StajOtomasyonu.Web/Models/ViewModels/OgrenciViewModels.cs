@@ -146,6 +146,7 @@ public class BasvuruFormViewModel : IValidatableObject
     public string DonemlerJson { get; set; } = "[]";
     public int Staj1Gun { get; set; }
     public int Staj2Gun { get; set; }
+    public int StajMaxGun { get; set; } = 30;
     public int MinBasvuruOnceHafta { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

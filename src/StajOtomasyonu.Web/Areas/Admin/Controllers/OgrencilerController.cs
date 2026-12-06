@@ -100,7 +100,7 @@ public class OgrencilerController(StajDbContext db, IPasswordHasher<Kullanici> h
         // Numara kuralı yalnızca yeni kayıtta veya numara değiştirildiğinde uygulanır (eski kayıtlar düzenlenebilsin)
         if (ModelState.GetFieldValidationState(nameof(vm.OgrenciNo)) != Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid
             && (mevcut is null || mevcut.OgrenciNo != vm.OgrenciNo?.Trim())
-            && Dogrulama.OgrenciNoHatasi(vm.OgrenciNo, (await ayarServisi.GetirAsync()).OgrenciNoOneki) is string noHatasi)
+            && Dogrulama.OgrenciNoHatasi(vm.OgrenciNo, (await ayarServisi.GetirAsync()).BolumKodu) is string noHatasi)
             ModelState.AddModelError(nameof(vm.OgrenciNo), noHatasi);
         if (!Dogrulama.TcknGecerliMi(vm.TCKN?.Trim()))
             ModelState.AddModelError(nameof(vm.TCKN), "Geçerli bir T.C. Kimlik No giriniz.");

@@ -83,7 +83,7 @@ Giriş sayfasındaki "Demo Hesaplar" listesinde bir isme tıklayınca bilgiler f
 | Öğrenci | Merve Biçer | 233301047@ogr.selcuk.edu.tr | Staj 1 başarılı, tüm defter günleri e-imzalı; Staj 2 başvurusu yapabilir |
 | Öğrenci | Emre Yıldız | 233301012@ogr.selcuk.edu.tr | Staj 1 sürüyor; Staj 2 aynı firmada farklı departmanda arka arkaya onaylı |
 
-Bölümün öğrenci numaraları 9 hanelidir ve **233301** ile başlar. Bu önek **Sistem Ayarları → OgrenciNoOneki** alanından değiştirilebilir; hem öğrencinin kendi kaydında hem komisyonun öğrenci eklemesinde kontrol edilir.
+Bölümün öğrenci numaraları 9 hanelidir: ilk 2 hane giriş yılı (ör. 24 = 2024), ardından bölüm kodu **3301**, sonra sıra numarası (ör. 243301001). Giriş yılı serbesttir; bölüm kodu **Sistem Ayarları → BolumKodu** alanından değiştirilebilir; hem öğrencinin kendi kaydında hem komisyonun öğrenci eklemesinde kontrol edilir.
 
 Demo verisinde 6 firma vardır (Konya, Ankara, İzmir, İstanbul, Bursa; biri Selçuk Üniversitesi Bilgi İşlem Daire Başkanlığı). Bursa'daki firma komisyonun uygunluk kararını bekler; diğerleri uygundur.
 

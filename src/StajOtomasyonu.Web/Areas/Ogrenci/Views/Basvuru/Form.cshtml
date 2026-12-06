@@ -274,6 +274,7 @@
             const sorumlular = @Html.Raw(Model.SorumlularJson);
             const donemler = @Html.Raw(Model.DonemlerJson);
             const gunSayisi = { "0": @Model.Staj1Gun, "1": @Model.Staj2Gun, "Staj1": @Model.Staj1Gun, "Staj2": @Model.Staj2Gun };
+            const enFazlaGun = @Model.StajMaxGun;
             const $ = id => document.getElementById(id);
 
             // Kurum / sorumlu bölümlerinde "listeden seç" ve "yeni ekle" alanlarını değiştirir
@@ -361,8 +362,16 @@
                 if (bitisOner) $("BitisTarihi").value = v.bitis;
                 $("isGunuSayisi").textContent = v.isGunu;
                 const gereken = gunSayisi[$("StajAsamasi").value] ?? 20;
-                $("isGunuSayisi").className = "deger " + (v.isGunu >= gereken ? "text-success" : "text-danger");
-                $("tarihBilgi").innerHTML = (v.isGunu >= gereken ? "✓ " : "⚠ En az " + gereken + " iş günü gerekir. ")
+                // Dönem aralığı dışına taşan bitiş: staj bu döneme sığmıyor (serbest stajda sınır yoktur)
+                const sinir = $("BitisTarihi").max;
+                const sigmiyor = !!sinir && v.bitis > sinir;
+                const uygun = !sigmiyor && v.isGunu >= gereken && v.isGunu <= enFazlaGun;
+                $("isGunuSayisi").className = "deger " + (uygun ? "text-success" : "text-danger");
+                $("tarihBilgi").innerHTML = (uygun ? "✓ "
+                        : sigmiyor ? "⚠ Bu dönemin staj aralığı " + tarihYaz(sinir) + " tarihinde bitiyor; " + tarihYaz(bas) + " tarihinden başlayan "
+                            + gereken + " iş günlük staj sığmıyor. Daha erken bir başlangıç ya da başka bir dönem seçiniz. "
+                        : v.isGunu > enFazlaGun ? "⚠ Bir staj en fazla " + enFazlaGun + " iş günü olabilir; bitiş tarihini öne alınız. "
+                        : "⚠ En az " + gereken + " iş günü gerekir. ")
                     + (v.tatiller.length ? "Aradaki resmi tatiller: " + v.tatiller.join(", ") + ". " : "")
                     + "Pazar günleri" + ($("CumartesiDahilMi").checked ? "" : " ve Cumartesiler") + " sayılmaz.";
             }

@@ -407,6 +407,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
         b.Entity<SistemAyari>().HasData(
             new SistemAyari { Anahtar = "Staj1GunSayisi", Deger = "20", Aciklama = "Staj 1 için gereken iş günü (Bölüm Esasları 2-c)" },
             new SistemAyari { Anahtar = "Staj2GunSayisi", Deger = "20", Aciklama = "Staj 2 için gereken iş günü (Bölüm Esasları 2-c)" },
+            new SistemAyari { Anahtar = "StajMaxGun", Deger = "30", Aciklama = "Bir stajın (Staj 1 / Staj 2) en fazla kaç iş günü olabileceği" },
             new SistemAyari { Anahtar = "MinTamamlananYariyil", Deger = "4", Aciklama = "Staj 1'e başlamak için tamamlanması gereken yarıyıl (Yönerge 5-c)" },
             new SistemAyari { Anahtar = "MinBasvuruOnceHafta", Deger = "4", Aciklama = "Başvurunun staj başlangıcından en az kaç hafta önce yapılacağı (Yönerge 7-h)" },
             new SistemAyari { Anahtar = "HaftalikMaxGun", Deger = "6", Aciklama = "Haftada en fazla çalışılabilecek gün (Yönerge 5-d)" },
@@ -416,7 +417,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             new SistemAyari { Anahtar = "DefterMinKarakter", Deger = "50", Aciklama = "Staj defterindeki günlük özet için en az karakter (ayrıntılı anlatım yüklenen rapor sayfasındadır)" },
             new SistemAyari { Anahtar = "MaxDosyaBoyutuMB", Deger = "10", Aciklama = "Yüklenebilecek en büyük dosya boyutu" },
             new SistemAyari { Anahtar = "IzinVerilenUzantilar", Deger = ".pdf,.jpg,.jpeg,.png", Aciklama = "Yüklenebilecek dosya türleri" },
-            new SistemAyari { Anahtar = "OgrenciNoOneki", Deger = "233301", Aciklama = "Bölüm öğrenci numaralarının başladığı rakamlar (kayıtta kontrol edilir)" },
+            new SistemAyari { Anahtar = "BolumKodu", Deger = "3301", Aciklama = "Bölüm kodu: öğrenci numarasında giriş yılından sonra gelen rakamlar (ör. 243301001; kayıtta kontrol edilir)" },
             new SistemAyari { Anahtar = "SgkHatirlatmaGun", Deger = "3", Aciklama = "Staj başlangıcına kaç gün kala SGK girişi yapılmamışsa KPTO'ya hatırlatma gider" },
             new SistemAyari { Anahtar = "SgkCikisSuresiGun", Deger = "10", Aciklama = "Stajın bitiminden sonra SGK işten ayrılış bildirgesi için süre (gün); fakülte uygulamasına göre güncelleyiniz" },
             new SistemAyari { Anahtar = "Staj2MinTamamlananYariyil", Deger = "6", Aciklama = "Staj 2 için tamamlanması gereken yarıyıl (Staj 1 en erken 2. sınıf, Staj 2 en erken 3. sınıf sonunda)" });

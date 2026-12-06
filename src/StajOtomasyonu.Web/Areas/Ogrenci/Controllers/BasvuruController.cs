@@ -815,6 +815,7 @@ public class BasvuruController(
     {
         vm.Staj1Gun = ayar.Staj1Gun;
         vm.Staj2Gun = ayar.Staj2Gun;
+        vm.StajMaxGun = ayar.StajMaxGun;
 
         var bugun = Bugun;
         var donemler = await db.AkademikDonemler.Where(d => d.AktifMi).OrderBy(d => d.BaslangicTarihi).AsNoTracking().ToListAsync();

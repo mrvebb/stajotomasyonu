@@ -7,16 +7,22 @@ namespace StajOtomasyonu.Tests;
 
 public class OgrenciNoVeTcknTestleri
 {
+    // Numara: 2 hane giriş yılı + bölüm kodu (3301) + sıra; giriş yılı serbesttir
     [Theory]
     [InlineData("233301047")]
     [InlineData(" 233301001 ")]
-    public void Bolum_numarasi_kabul_edilir(string no) => Assert.Null(Dogrulama.OgrenciNoHatasi(no, "233301"));
+    [InlineData("243301001")] // 2024 girişli
+    [InlineData("263301120")] // 2026 girişli
+    [InlineData("223301058")] // 2022 girişli
+    [InlineData("123301015")] // 2012 girişli
+    public void Her_giris_yilindan_bolum_numarasi_kabul_edilir(string no) => Assert.Null(Dogrulama.OgrenciNoHatasi(no, "3301"));
 
     [Theory]
     [InlineData("213311001")] // başka bölüm
-    [InlineData("243301001")] // önek farklı
-    public void Onek_uymayan_numara_reddedilir(string no) =>
-        Assert.Contains("233301 ile başlar", Dogrulama.OgrenciNoHatasi(no, "233301"));
+    [InlineData("243401001")] // başka fakülte
+    [InlineData("330100123")] // bölüm kodu yanlış yerde
+    public void Bolum_kodu_uymayan_numara_reddedilir(string no) =>
+        Assert.Contains("giriş yılından sonra 3301 gelir", Dogrulama.OgrenciNoHatasi(no, "3301"));
 
     [Theory]
     [InlineData("23330104")]   // 8 hane
@@ -25,13 +31,22 @@ public class OgrenciNoVeTcknTestleri
     [InlineData("")]
     [InlineData(null)]
     public void Dokuz_haneli_olmayan_numara_reddedilir(string? no) =>
-        Assert.Contains("9 haneli", Dogrulama.OgrenciNoHatasi(no, "233301"));
+        Assert.Contains("9 haneli", Dogrulama.OgrenciNoHatasi(no, "3301"));
 
     [Fact]
-    public void Onek_ayardan_degistirilebilir()
+    public void Bolum_kodu_ayardan_degistirilebilir()
     {
-        Assert.Null(Dogrulama.OgrenciNoHatasi("243301001", "243301"));
-        Assert.NotNull(Dogrulama.OgrenciNoHatasi("233301001", "243301"));
+        Assert.Null(Dogrulama.OgrenciNoHatasi("243302001", "3302"));
+        Assert.NotNull(Dogrulama.OgrenciNoHatasi("243301001", "3302"));
+    }
+
+    [Fact]
+    public void Ornek_numara_bu_yilin_girisi_ve_bolum_koduyla_uretilir()
+    {
+        var ornek = Dogrulama.OrnekOgrenciNo("3301");
+        Assert.Equal(9, ornek.Length);
+        Assert.Equal($"{DateTime.Today.Year % 100:00}3301001", ornek);
+        Assert.Null(Dogrulama.OgrenciNoHatasi(ornek, "3301"));
     }
 
     [Fact]

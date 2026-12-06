@@ -62,17 +62,23 @@ public static class Dogrulama
     public const string OgrenciEpostaAlani = "ogr.selcuk.edu.tr";
     public static string OgrenciEpostasi(string ogrenciNo) => $"{ogrenciNo.Trim()}@{OgrenciEpostaAlani}";
 
-    // Bölümün öğrenci numaraları 9 hanelidir ve bu rakamlarla başlar (Sistem Ayarları'ndan değiştirilebilir)
-    public const string VarsayilanOgrenciNoOneki = "233301";
+    // Öğrenci numarası 9 hanelidir: ilk 2 hane giriş yılı (ör. 24 = 2024), ardından bölüm kodu (3301), sonra sıra numarası.
+    // Giriş yılı serbesttir; yalnızca bölüm kodu kontrol edilir (Sistem Ayarları'ndan değiştirilebilir).
+    public const string VarsayilanBolumKodu = "3301";
     public const int OgrenciNoUzunlugu = 9;
+    private const int GirisYiliHanesi = 2;
 
-    public static string? OgrenciNoHatasi(string? no, string onek)
+    // Hata mesajlarındaki örnek numara: bu yılın girişi, bölüm kodu, 001
+    public static string OrnekOgrenciNo(string bolumKodu) =>
+        $"{DateTime.Today.Year % 100:00}{bolumKodu}".PadRight(OgrenciNoUzunlugu - 1, '0') + "1";
+
+    public static string? OgrenciNoHatasi(string? no, string bolumKodu)
     {
         no = no?.Trim();
         if (string.IsNullOrEmpty(no) || no.Length != OgrenciNoUzunlugu || !no.All(char.IsAsciiDigit))
             return $"Öğrenci numarası {OgrenciNoUzunlugu} haneli olmalı ve yalnızca rakam içermelidir.";
-        if (!no.StartsWith(onek, StringComparison.Ordinal))
-            return $"Bölümümüzün öğrenci numaraları {onek} ile başlar (ör. {onek}{new string('0', Math.Max(0, OgrenciNoUzunlugu - onek.Length - 1))}1).";
+        if (string.CompareOrdinal(no, GirisYiliHanesi, bolumKodu, 0, bolumKodu.Length) != 0)
+            return $"Bölümümüzün öğrenci numaralarında giriş yılından sonra {bolumKodu} gelir (ör. {OrnekOgrenciNo(bolumKodu)}).";
         return null;
     }
 

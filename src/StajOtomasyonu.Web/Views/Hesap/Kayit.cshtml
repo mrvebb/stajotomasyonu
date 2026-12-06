@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Öğrenci Kaydı";
     ViewData["BaslikGizle"] = true;
-    var onek = (string)ViewBag.Onek;
+    var bolumKodu = (string)ViewBag.BolumKodu;
+    var ornekNo = Dogrulama.OrnekOgrenciNo(bolumKodu);
 }
 <div class="su-giris su-kayit">
     <div class="su-kart">
@@ -26,9 +27,9 @@
                 </div>
                 <div class="col-sm-6">
                     <label asp-for="OgrenciNo" class="form-label"></label>
-                    <input asp-for="OgrenciNo" class="form-control" inputmode="numeric" maxlength="9" placeholder="@(onek)047" autocomplete="off" />
+                    <input asp-for="OgrenciNo" class="form-control" inputmode="numeric" maxlength="9" placeholder="@ornekNo" autocomplete="off" />
                     <span asp-validation-for="OgrenciNo" class="text-danger small"></span>
-                    <div class="form-text">Bölüm numaraları <strong>@onek</strong> ile başlar.</div>
+                    <div class="form-text">Bölüm numaralarında giriş yılından sonra <strong>@bolumKodu</strong> gelir (ör. @ornekNo).</div>
                 </div>
                 <div class="col-sm-6">
                     <label asp-for="TCKN" class="form-label"></label>

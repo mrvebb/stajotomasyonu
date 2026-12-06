@@ -55,6 +55,7 @@ public static class DemoVeriYukleyici
             // Sigorta işlemleri KPTO'ya geçmeden önce oluşan demo bildirimleri
             await db.Bildirimler.Where(b => b.Mesaj.Contains("fakülte sekreterliği tarafından"))
                 .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mesaj, b => b.Mesaj.Replace("fakülte sekreterliği tarafından", "KPTO tarafından")));
+            await GuzDonemiTarihleriniDuzeltAsync(db);
             await MezunOgrencileriEkleAsync(db, dosyalar, eImza);
             await DemoIslemGecmisi.EkleAsync(db);
             return;
@@ -74,8 +75,8 @@ public static class DemoVeriYukleyici
         var guz2026 = new AkademikDonem
         {
             AkademikYil = "2026-2027", DonemTipi = DonemTipi.Guz,
-            BaslangicTarihi = new(2026, 9, 21), BitisTarihi = new(2027, 1, 22),
-            BasvuruSonTarihi = new(2026, 12, 18), EvrakSonTarihi = new(2026, 12, 25), RaporSonTarihi = new(2027, 2, 26), AktifMi = true
+            BaslangicTarihi = new(2026, 9, 21), BitisTarihi = GuzBitis,
+            BasvuruSonTarihi = new(2026, 12, 18), EvrakSonTarihi = new(2026, 12, 25), RaporSonTarihi = GuzRaporSon, AktifMi = true
         };
         var yaz2027 = new AkademikDonem
         {
@@ -570,6 +571,17 @@ public static class DemoVeriYukleyici
             });
         }
     }
+
+    // Demo 2026-2027 Güz dönemi ilk sürümde staj aralığı 22.01.2027'de bitecek şekilde açılmıştı; son başvuru (18.12.2026)
+    // ve 4 hafta kuralıyla en erken başlangıç 15.01.2027 olduğundan döneme 20 günlük staj sığmıyordu. Staj bitişi 26.02.2027'ye,
+    // rapor son teslimi 12.03.2027'ye alınır. Yalnızca tarihler hâlâ ilk sürümdeki gibiyse (komisyon değiştirmediyse) çalışır.
+    private static readonly DateOnly GuzBitis = new(2027, 2, 26), GuzRaporSon = new(2027, 3, 12);
+
+    private static Task GuzDonemiTarihleriniDuzeltAsync(StajDbContext db) =>
+        db.AkademikDonemler
+            .Where(d => d.AkademikYil == "2026-2027" && d.DonemTipi == DonemTipi.Guz && d.BaslangicTarihi == new DateOnly(2026, 9, 21)
+                        && d.BitisTarihi == new DateOnly(2027, 1, 22) && d.BasvuruSonTarihi == new DateOnly(2026, 12, 18) && d.RaporSonTarihi == new DateOnly(2027, 2, 26))
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.BitisTarihi, GuzBitis).SetProperty(d => d.RaporSonTarihi, GuzRaporSon));
 
     // Bölüm sekreteri rolü kaldırıldı: eski demo veritabanlarında kalan pasif sekreter hesabı (ör. sekreter@selcuk.edu.tr)
     // duyuruların yazarı ve komisyon listesinde görünmesin diye silinir; duyuruları komisyon başkanına aktarılır.

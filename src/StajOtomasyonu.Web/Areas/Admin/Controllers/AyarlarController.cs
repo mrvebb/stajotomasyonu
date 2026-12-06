@@ -13,7 +13,7 @@ public class AyarlarController(StajDbContext db) : Controller
 {
     // Sayı olmayan tek ayar
     private const string UzantiAnahtari = "IzinVerilenUzantilar";
-    private const string OnekAnahtari = "OgrenciNoOneki";
+    private const string BolumKoduAnahtari = "BolumKodu";
     private static readonly string[] DesteklenenUzantilar = [".pdf", ".jpg", ".jpeg", ".png"];
 
     public async Task<IActionResult> Index() =>
@@ -40,10 +40,11 @@ public class AyarlarController(StajDbContext db) : Controller
                 }
                 a.Deger = string.Join(',', liste);
             }
-            else if (a.Anahtar == OnekAnahtari)
+            else if (a.Anahtar == BolumKoduAnahtari)
             {
-                if (yeni.Length is < 1 or > 8 || !yeni.All(char.IsAsciiDigit))
-                    hatalar.Add($"{a.Aciklama}: 1-8 haneli, yalnızca rakamlardan oluşmalıdır.");
+                // 9 haneli numarada ilk 2 hane giriş yılı; bölüm kodu ondan sonra en fazla 7 hane olabilir
+                if (yeni.Length is < 1 or > 7 || !yeni.All(char.IsAsciiDigit))
+                    hatalar.Add($"Bölüm kodu 1-7 haneli olmalı ve yalnızca rakamlardan oluşmalıdır.");
                 else
                     a.Deger = yeni;
             }
@@ -56,6 +57,11 @@ public class AyarlarController(StajDbContext db) : Controller
                 a.Deger = sayi.ToString();
             }
         }
+
+        // Bir stajın en fazla gün sayısı, Staj 1 / Staj 2 için gereken günden az olamaz
+        int Deger(string anahtar) => int.TryParse(ayarlar.FirstOrDefault(a => a.Anahtar == anahtar)?.Deger, out var d) ? d : 0;
+        if (ayarlar.Any(a => a.Anahtar == "StajMaxGun") && Deger("StajMaxGun") < Math.Max(Deger("Staj1GunSayisi"), Deger("Staj2GunSayisi")))
+            hatalar.Add("Bir stajın en fazla iş günü, Staj 1 / Staj 2 için gereken iş gününden az olamaz.");
 
         if (hatalar.Count > 0)
         {

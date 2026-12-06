@@ -17,7 +17,7 @@ namespace StajOtomasyonu.Web.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.22")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1292,6 +1292,12 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         },
                         new
                         {
+                            Anahtar = "StajMaxGun",
+                            Aciklama = "Bir stajın (Staj 1 / Staj 2) en fazla kaç iş günü olabileceği",
+                            Deger = "30"
+                        },
+                        new
+                        {
                             Anahtar = "MinTamamlananYariyil",
                             Aciklama = "Staj 1'e başlamak için tamamlanması gereken yarıyıl (Yönerge 5-c)",
                             Deger = "4"
@@ -1346,9 +1352,9 @@ namespace StajOtomasyonu.Web.Data.Migrations
                         },
                         new
                         {
-                            Anahtar = "OgrenciNoOneki",
-                            Aciklama = "Bölüm öğrenci numaralarının başladığı rakamlar (kayıtta kontrol edilir)",
-                            Deger = "233301"
+                            Anahtar = "BolumKodu",
+                            Aciklama = "Bölüm kodu: öğrenci numarasında giriş yılından sonra gelen rakamlar (ör. 243301001; kayıtta kontrol edilir)",
+                            Deger = "3301"
                         },
                         new
                         {

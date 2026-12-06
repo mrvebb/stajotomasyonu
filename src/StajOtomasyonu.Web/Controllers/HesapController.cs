@@ -140,7 +140,7 @@ public class HesapController(
         if (User.Identity?.IsAuthenticated == true)
             return PanelineYonlendir(User.Rol());
 
-        ViewBag.Onek = (await ayarServisi.GetirAsync()).OgrenciNoOneki;
+        ViewBag.BolumKodu = (await ayarServisi.GetirAsync()).BolumKodu;
         return View(new OgrenciKayitViewModel());
     }
 
@@ -149,14 +149,14 @@ public class HesapController(
     [EnableRateLimiting(HizSiniriPolitikasi)]
     public async Task<IActionResult> Kayit(OgrenciKayitViewModel vm)
     {
-        var onek = (await ayarServisi.GetirAsync()).OgrenciNoOneki;
-        ViewBag.Onek = onek;
+        var bolumKodu = (await ayarServisi.GetirAsync()).BolumKodu;
+        ViewBag.BolumKodu = bolumKodu;
 
         var no = vm.OgrenciNo?.Trim() ?? "";
         var tckn = vm.TCKN?.Trim() ?? "";
         var email = Dogrulama.OgrenciEpostasi(no);
 
-        if (Dogrulama.OgrenciNoHatasi(no, onek) is string noHatasi)
+        if (Dogrulama.OgrenciNoHatasi(no, bolumKodu) is string noHatasi)
             ModelState.AddModelError(nameof(vm.OgrenciNo), noHatasi);
         if (!Dogrulama.TcknGecerliMi(tckn))
             ModelState.AddModelError(nameof(vm.TCKN), "Geçerli bir T.C. Kimlik No giriniz.");

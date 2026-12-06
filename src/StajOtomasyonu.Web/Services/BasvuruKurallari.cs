@@ -114,6 +114,20 @@ public class BasvuruKurallari(StajDbContext db)
         return sinirlar.Max();
     }
 
+    // Dönemin tutarlılığı: son başvuru tarihinde başvuran bir öğrencinin bile en az bir stajı (gereken iş günü)
+    // staj aralığının içinde tamamlayabilmesi gerekir; aksi halde döneme kimse başvuramaz. Sığıyorsa null döner.
+    public static string? DonemSigmazsaHata(AkademikDonem donem, StajAyarlari ayar, ISet<DateOnly> tatiller)
+    {
+        var gereken = Math.Max(ayar.Staj1Gun, ayar.Staj2Gun);
+        var enErken = EnErkenBaslangic(donem, ayar, donem.BasvuruSonTarihi);
+        var enErkenBitis = IsGunuHesaplayici.BitisTarihiHesapla(enErken, gereken, false, tatiller);
+        if (enErkenBitis <= donem.BitisTarihi) return null;
+        var kalan = enErken > donem.BitisTarihi ? 0 : IsGunuHesaplayici.IsGunuSay(enErken, donem.BitisTarihi, false, tatiller);
+        return $"Son başvuru tarihinde ({donem.BasvuruSonTarihi:dd.MM.yyyy}) başvuran öğrenci staja en erken {enErken:dd.MM.yyyy} tarihinde başlayabilir. "
+             + $"Bu tarihten staj bitişine ({donem.BitisTarihi:dd.MM.yyyy}) kadar {kalan} iş günü var; bir staj için en az {gereken} iş günü gerekir "
+             + $"(en erken {enErkenBitis:dd.MM.yyyy} tarihinde biter). Staj bitiş tarihini ileri alınız veya son başvuru tarihini öne çekiniz.";
+    }
+
     // b.Evraklar ve EvrakTipi yüklü olmalıdır
     public static List<string> EksikEvraklar(StajBasvurusu b, IEnumerable<string> gerekenKodlar, IEnumerable<EvrakTipi> tipler) =>
         gerekenKodlar
@@ -193,6 +207,9 @@ public class BasvuruKurallari(StajDbContext db)
         var gereken = ayar.GerekenGun(b.StajAsamasi);
         if (b.ToplamIsGunu < gereken)
             hatalar.Add($"{b.StajAsamasi.GorunenAd()} en az {gereken} iş günü olmalıdır. Seçtiğiniz tarihler {b.ToplamIsGunu} iş günü ediyor (Pazar ve resmi tatiller sayılmaz).");
+        // Bir staj en fazla StajMaxGun (varsayılan 30) iş günü olabilir
+        else if (b.ToplamIsGunu > ayar.StajMaxGun)
+            hatalar.Add($"{b.StajAsamasi.GorunenAd()} en fazla {ayar.StajMaxGun} iş günü olabilir. Seçtiğiniz tarihler {b.ToplamIsGunu} iş günü ediyor; bitiş tarihini öne alınız.");
 
         if (firma.OnayDurumu == FirmaOnayDurumu.UygunDegil)
             hatalar.Add($"\"{firma.FirmaAdi}\" staj komisyonu tarafından staj yeri olarak uygun bulunmamıştır.");
