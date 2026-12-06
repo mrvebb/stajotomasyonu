@@ -475,3 +475,6 @@ main { flex: 1; }
     .su-istatistik.py-2 .deger { font-size: 1.15rem; }
     .su-istatistik.py-2 .etiket { font-size: .72rem; }
 }
+
+/* Hata yokken boş doğrulama özeti (kırmızı kutu) gösterilmez */
+.validation-summary-valid { display: none !important; }
