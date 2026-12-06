@@ -37,6 +37,18 @@ public static class TakipSorgusu
         if (!await db.AkademikDonemler.AnyAsync(d => d.DonemID == donem && d.AkademikYil == f.Yil)) f.DonemID = null;
     }
 
+    // Şehir ve kurum filtre seçenekleri: 81 il (+ yurt dışı) ve başvurusu olan kurumlar
+    public static async Task<(List<string> Sehirler, List<SelectListItem> Firmalar)> SehirVeKurumSecenekleriAsync(StajDbContext db, int? seciliFirma)
+    {
+        var tr = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: false);
+        var stajFirmalari = await db.Firmalar.Where(x => x.Basvurular.Any(b => b.Durum != BasvuruDurumu.Taslak))
+            .Select(x => new { x.FirmaID, x.FirmaAdi, x.Sehir }).ToListAsync();
+        var sehirler = Iller.FiltreListesi(stajFirmalari.Select(x => x.Sehir));
+        var firmalar = stajFirmalari.OrderBy(x => x.FirmaAdi, tr)
+            .Select(x => new SelectListItem(x.FirmaAdi, x.FirmaID.ToString(), x.FirmaID == seciliFirma)).ToList();
+        return (sehirler, firmalar);
+    }
+
     public static async Task<TakipViewModel> HazirlaAsync(StajDbContext db, TakipFiltre f, int gerekenToplamGun)
     {
         await DonemiYilaUydurAsync(db, f);
@@ -53,13 +65,7 @@ public static class TakipSorgusu
         var gruplar = donemler.Select(d => d.AkademikYil).Distinct().ToDictionary(y => y, y => new SelectListGroup { Name = y });
         vm.Donemler = donemler.Select(d => new SelectListItem($"{d.AkademikYil} {d.DonemTipi.GorunenAd()}", d.DonemID.ToString(), d.DonemID == f.DonemID) { Group = gruplar[d.AkademikYil] }).ToList();
 
-        // Şehir ve kurum filtreleri: yalnızca başvurusu olan firmalar listelenir
-        var tr = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: false);
-        var stajFirmalari = await db.Firmalar.Where(x => x.Basvurular.Any(b => b.Durum != BasvuruDurumu.Taslak))
-            .Select(x => new { x.FirmaID, x.FirmaAdi, x.Sehir }).ToListAsync();
-        vm.Sehirler = Iller.FiltreListesi(stajFirmalari.Select(x => x.Sehir));
-        vm.Firmalar = stajFirmalari.OrderBy(x => x.FirmaAdi, tr)
-            .Select(x => new SelectListItem(x.FirmaAdi, x.FirmaID.ToString(), x.FirmaID == f.FirmaID)).ToList();
+        (vm.Sehirler, vm.Firmalar) = await SehirVeKurumSecenekleriAsync(db, f.FirmaID);
 
         // Akademik yıllara göre özet
         var hepsi = await db.StajBasvurulari.Where(b => b.Durum != BasvuruDurumu.Taslak)

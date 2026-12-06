@@ -5,13 +5,62 @@
     var sekmeler = (Dictionary<string, string>)ViewBag.Sekmeler;
     var sayilar = (Dictionary<BasvuruDurumu, int>)ViewBag.Sayilar;
     var durumlar = (Dictionary<string, BasvuruDurumu[]>)ViewBag.Durumlar;
+    var f = (TakipFiltre)ViewBag.Filtre;
+    var sehirler = (List<string>)ViewBag.Sehirler;
+    var firmalar = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Firmalar;
+    var filtreVar = !string.IsNullOrWhiteSpace(f.Arama) || !string.IsNullOrWhiteSpace(f.Sehir) || f.FirmaID is not null || f.KurumTuru is not null;
+    // Sekme bağlantılarında seçili filtreler korunur
+    var filtreRotasi = new Dictionary<string, string?>
+    {
+        ["Arama"] = f.Arama, ["Sehir"] = f.Sehir, ["FirmaID"] = f.FirmaID?.ToString(), ["KurumTuru"] = f.KurumTuru?.ToString()
+    }.Where(x => !string.IsNullOrWhiteSpace(x.Value)).ToDictionary(x => x.Key, x => x.Value!);
 }
+<div class="su-kart mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="sekme" value="@sekme" />
+        <div class="col-md-3">
+            <label class="form-label small" for="Arama">Öğrenci (ad / no)</label>
+            <input class="form-control form-control-sm" id="Arama" name="Arama" value="@f.Arama" placeholder="Ad, soyad veya öğrenci no" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="Sehir">Şehir</label>
+            <select class="form-select form-select-sm" id="Sehir" name="Sehir">
+                <option value="">Tümü</option>
+                @foreach (var s in sehirler)
+                {
+                    <option value="@s" selected="@(s == f.Sehir)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="FirmaID">Kurum</label>
+            <select class="form-select form-select-sm" id="FirmaID" name="FirmaID" asp-items="firmalar"><option value="">Tümü</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small" for="KurumTuru">Kurum türü</label>
+            <select class="form-select form-select-sm" id="KurumTuru" name="KurumTuru">
+                <option value="">Tümü</option>
+                @foreach (var t in Enum.GetValues<KurumTuru>())
+                {
+                    <option value="@t" selected="@(t == f.KurumTuru)">@t.GorunenAd()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button class="btn btn-sm btn-su flex-fill"><i class="bi bi-funnel me-1"></i>Filtrele</button>
+            @if (filtreVar)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-route-sekme="@sekme" title="Filtreleri temizle"><i class="bi bi-x-lg"></i></a>
+            }
+        </div>
+    </form>
+</div>
 <ul class="nav su-sekmeler mb-3">
     @foreach (var (anahtar, baslik) in sekmeler)
     {
         var sayi = durumlar[anahtar].Sum(d => sayilar.GetValueOrDefault(d));
         <li class="nav-item">
-            <a class="nav-link @(anahtar == sekme ? "active" : null)" asp-route-sekme="@anahtar">@baslik <span class="sayi">@sayi</span></a>
+            <a class="nav-link @(anahtar == sekme ? "active" : null)" asp-all-route-data="@(new Dictionary<string, string>(filtreRotasi) { ["sekme"] = anahtar })">@baslik <span class="sayi">@sayi</span></a>
         </li>
     }
 </ul>
@@ -20,7 +69,7 @@
     <h2 class="su-kart-baslik kucuk">@sekmeler[sekme]</h2>
     @if (Model.Count == 0)
     {
-        <div class="bos-durum"><i class="bi bi-inbox"></i>Bu listede başvuru yok.</div>
+        <div class="bos-durum"><i class="bi bi-inbox"></i>@(filtreVar ? "Seçilen filtrelere uyan başvuru yok." : "Bu listede başvuru yok.")</div>
     }
     else
     {

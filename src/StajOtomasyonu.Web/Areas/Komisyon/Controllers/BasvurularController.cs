@@ -23,18 +23,25 @@ public class BasvurularController(StajDbContext db, AyarServisi ayarServisi, Bas
         ["reddedilen"] = ("Reddedilen", [BasvuruDurumu.Reddedildi]),
     };
 
-    public async Task<IActionResult> Index(string sekme = "bekleyen")
+    // Öğrenci / şehir / kurum / kurum türü filtreleri (Staj Takibi ile aynı sorgu); sekme sayıları da filtreye göre
+    public async Task<IActionResult> Index(string sekme = "bekleyen", string? Arama = null, string? Sehir = null, int? FirmaID = null, KurumTuru? KurumTuru = null)
     {
         if (!Sekmeler.ContainsKey(sekme)) sekme = "bekleyen";
         var durumlar = Sekmeler[sekme].Durumlar;
+        var filtre = new TakipFiltre { Arama = Arama, Sehir = Sehir, FirmaID = FirmaID, KurumTuru = KurumTuru };
+        var filtreli = db.StajBasvurulari.Filtrele(filtre);
 
         ViewBag.Sekme = sekme;
         ViewBag.Sekmeler = Sekmeler.ToDictionary(s => s.Key, s => s.Value.Baslik);
-        ViewBag.Sayilar = await db.StajBasvurulari.GroupBy(b => b.Durum).Select(g => new { g.Key, Sayi = g.Count() })
+        ViewBag.Sayilar = await filtreli.GroupBy(b => b.Durum).Select(g => new { g.Key, Sayi = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Sayi);
         ViewBag.Durumlar = Sekmeler.ToDictionary(s => s.Key, s => s.Value.Durumlar);
+        ViewBag.Filtre = filtre;
+        var (sehirler, firmalar) = await TakipSorgusu.SehirVeKurumSecenekleriAsync(db, FirmaID);
+        ViewBag.Sehirler = sehirler;
+        ViewBag.Firmalar = firmalar;
 
-        var liste = await db.StajBasvurulari.Where(b => durumlar.Contains(b.Durum))
+        var liste = await filtreli.Where(b => durumlar.Contains(b.Durum))
             .OrderBy(b => b.GonderimTarihi)
             .SatiraDonustur()
             .ToListAsync();
