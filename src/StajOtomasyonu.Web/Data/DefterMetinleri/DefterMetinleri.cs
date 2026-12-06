@@ -74,6 +74,46 @@ public static partial class DefterMetinleri
             }
         }
         await db.SaveChangesAsync();
+        await OnayBekleyenGunEkleAsync(db, dosyalar, pdf, stajlar);
+    }
+
+    // Sunumda iş yeri sorumlusunun kodla onayı gösterilebilsin diye: Emre'nin devam eden Staj 1 defterinde onay bekleyen
+    // gün kalmadıysa, henüz yazılmamış ilk geçmiş iş günü onay bekleyen gün olarak eklenir (staj gün sayısı aşılmaz).
+    private static async Task OnayBekleyenGunEkleAsync(StajDbContext db, DosyaServisi dosyalar, RaporPdfServisi pdf, List<StajBasvurusu> stajlar)
+    {
+        var b = stajlar.FirstOrDefault(s => s.Ogrenci.OgrenciNo == "233301012" && s.StajAsamasi == StajAsamasi.Staj1 && s.Durum == BasvuruDurumu.DevamEdiyor);
+        if (b is null || b.DefterGunleri.Any(g => g.SorumluOnayi == GunOnayDurumu.Bekliyor) || Bul(b.Ogrenci.OgrenciNo, b.StajAsamasi) is not { } metinler)
+            return;
+
+        var tatiller = (await db.ResmiTatiller.Select(t => t.Tarih).ToListAsync()).ToHashSet();
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var isGunleri = IsGunuHesaplayici.IsGunleri(b.BaslangicTarihi, b.BitisTarihi, b.CumartesiDahilMi, tatiller).ToList();
+        var yazilan = b.DefterGunleri.Select(g => g.Tarih).ToHashSet();
+        var sira = isGunleri.FindIndex(t => t <= bugun && !yazilan.Contains(t));
+        if (sira < 0 || sira >= b.ToplamIsGunu) return;
+
+        var tarih = isGunleri[sira];
+        var (konu, metin) = metinler[sira % metinler.Length];
+        var gun = new StajDefteriGunu
+        {
+            BasvuruID = b.BasvuruID, GunNo = sira + 1, Tarih = tarih, CalismaKonusu = konu, Icerik = metin,
+            DevamDurumu = DevamDurumu.Geldi, SorumluOnayi = GunOnayDurumu.Bekliyor,
+            OlusturmaTarihi = DateTime.Now
+        };
+        try
+        {
+            var sayfa = await dosyalar.KaydetAsync(pdf.GunSayfasi(gun), $"defter/demo-{b.Ogrenci.OgrenciNo}", $"rapor-sayfasi-{gun.GunNo:00}.pdf");
+            gun.SayfaDosyaAdi = sayfa.DosyaAdi;
+            gun.SayfaDosyaYolu = sayfa.DosyaYolu;
+            gun.SayfaDosyaBoyutu = sayfa.Boyut;
+        }
+        catch (Exception)
+        {
+            // Örnek sayfa üretilemezse gün sayfasız eklenmez; uygulamanın açılışı engellenmez
+            return;
+        }
+        db.StajDefteriGunleri.Add(gun);
+        await db.SaveChangesAsync();
     }
 
     // Merve Biçer · Staj 1 · Konya Yazılım Teknolojileri A.Ş. · Yazılım Geliştirme (2026)
