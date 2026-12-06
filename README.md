@@ -4,10 +4,10 @@ Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü i
 
 Sistemde beş panel bulunur (komisyon, öğrenci, KPTO, işyeri sorumlusu, bölüm başkanı). Her panelde şu işlemler yapılır:
 
-- **Bölüm başkanı:** tüm sistemi **salt okunur** izler. Genel bakışta başarı oranları, bekleyen işler ve gecikmiş işlemler (SGK, inceleme, değerlendirme, defter onayı, itiraz); ayrıca tüm stajlar ve staj dosyaları, öğrenciler ve mezuniyet durumu, SGK takibi (KPTO'nun zamanında giriş oranı dahil), staj yerlerinin (firmaların) başarı oranı ve Form 4 puanları, komisyon üyelerinin karar sayıları ve ortalama inceleme süresi, işyeri sorumlularının defter onay süreleri ve dönem istatistikleri. Tüm raporlar Excel'e aktarılabilir. Hesabı komisyon **Yönetim → Bölüm Başkanı** sayfasından açar.
+- **Bölüm başkanı:** tüm sistemi **salt okunur** izler. Genel bakışta başarı oranları, bekleyen işler ve gecikmiş işlemler (SGK, inceleme, değerlendirme, defter onayı, itiraz); ayrıca tüm stajlar ve staj dosyaları, **staj arşivi**, **işlem geçmişi**, öğrenciler ve mezuniyet durumu, SGK takibi (KPTO'nun zamanında giriş oranı dahil), staj yerlerinin (firmaların) başarı oranı ve Form 4 puanları, komisyon üyelerinin karar sayıları ve ortalama inceleme süresi, işyeri sorumlularının defter onay süreleri ve dönem istatistikleri. Tüm raporlar Excel'e aktarılabilir. Hesabı komisyon **Yönetim → Bölüm Başkanı** sayfasından açar.
 
 - **Öğrenci:** kendi hesabını açar (e-posta doğrulamalı), firma havuzundan staj yeri bulur, başvuru yapar, evrak yükler, staj defterini doldurur ve sonucunu görür.
-- **Staj komisyonu:** başvuruları ve firmaların uygunluğunu onaylar (onaylanan başvuru **KPTO'ya gönderilir**), stajları değerlendirir, itirazları sonuçlandırır, başarılı stajları Excel'e kaydeder. Bölümde ayrı bir sekreter yoktur; dönem, kullanıcı, firma, duyuru, belge ve sistem ayarlarını da komisyon **Yönetim** menüsünden yapar.
+- **Staj komisyonu:** başvuruları ve firmaların uygunluğunu onaylar (onaylanan başvuru **KPTO'ya gönderilir**), stajları değerlendirir, itirazları sonuçlandırır, başarılı stajları Excel'e kaydeder, **staj arşivini** ve **işlem geçmişini** inceler. Bölümde ayrı bir sekreter yoktur; dönem, kullanıcı, firma, duyuru, belge ve sistem ayarlarını da komisyon **Yönetim** menüsünden yapar.
 - **KPTO:** tüm sigorta işlemleri KPTO'dadır. Komisyonun gönderdiği stajyerlerin SGK işe giriş ve işten ayrılış bildirgelerini işler, öğrencilerin sonradan yaptığı düzenlemeleri ve izin uzatmalarını görür, staj ücreti dekontlarını kontrol eder.
 - **İşyeri sorumlusu (mühendis):** staj ilanı yayınlar, staj defteri günlerini onaylar ve değerlendirme formunu (Form 4) doldurur.
 
@@ -82,6 +82,11 @@ Giriş sayfasındaki "Demo Hesaplar" listesinde bir isme tıklayınca bilgiler f
 | İşyeri sorumlusu | Elif Şahin | muhendis@baskentbilisim.example | Emre'nin stajları; son 3 defter günü onay bekliyor |
 | Öğrenci | Merve Biçer | 233301047@ogr.selcuk.edu.tr | Staj 1 başarılı, tüm defter günleri e-imzalı; Staj 2 başvurusu yapabilir |
 | Öğrenci | Emre Yıldız | 233301012@ogr.selcuk.edu.tr | Staj 1 sürüyor; Staj 2 aynı firmada farklı departmanda arka arkaya onaylı |
+| İşyeri sorumlusu | Mehmet Demir | muhendis@egeag.example | Ahmet'in Staj 2 sorumlusu (2017, İzmir) |
+| Mezun öğrenci | Zeynep Arslan | 223301058@ogr.selcuk.edu.tr | 2025 mezunu; Staj 1 (2024) ve Staj 2 (2025) arşivde, hesabı salt okunur |
+| Mezun öğrenci | Ahmet Kaya | 123301015@ogr.selcuk.edu.tr | 2018 mezunu; 10 yıl önceki stajlar (2016, 2017) arşivde |
+
+Demo staj defterlerinin her günü, öğrencinin departmanına uygun 2-3 paragraflık gerçekçi bir metinle doldurulmuştur (yazılım, mobil, siber güvenlik, ağ yönetimi).
 
 Bölümün öğrenci numaraları 9 hanelidir: ilk 2 hane giriş yılı (ör. 24 = 2024), ardından bölüm kodu **3301**, sonra sıra numarası (ör. 243301001). Giriş yılı serbesttir; bölüm kodu **Sistem Ayarları → BolumKodu** alanından değiştirilebilir; hem öğrencinin kendi kaydında hem komisyonun öğrenci eklemesinde kontrol edilir.
 
@@ -106,15 +111,15 @@ Anasayfadaki **Dosyalar** bölümünde şunlar bulunur ve giriş yapmadan indiri
 
 ## İşyeri sorumlusunun e-imzası
 
-İşyeri sorumlusu defter günlerini ve Form 4'ü onaylarken **e-postasına gönderilen doğrulama kodunu** girer:
+İşyeri sorumlusu defter günlerini ve Form 4'ü onaylarken **sorumlu kodunu** girer. Sorumlu kodu e-imza yerine geçer:
 
-1. Onay ekranında **"E-postama doğrulama kodu gönder"** düğmesine basar. Sistem 6 haneli bir kod üretir, **OnayKodlari** tablosuna kaydeder ve sorumlunun e-posta adresine gönderir.
-2. Sorumlu kodu onay alanına yazar. Girilen kod, o sorumluya **en son gönderilen** kayıtla eşleştirilir; eşleşmezse onay verilmez.
-3. Eşleşen kod kullanılmış olarak işaretlenir (**tek kullanımlıktır**) ve oluşan e-imza kaydı `OnayKoduID` ile bu koda bağlanır. Birden fazla günü tek kodla onaylamak için "Tümünü Onayla" kullanılır.
+1. Sorumlu, defter onay ekranında devam durumunu (geldi / izinli / raporlu / gelmedi) seçer ve sorumlu kodunu yazar. Birden fazla gün için "Tümünü Onayla" kullanılır.
+2. Kod doğruysa gün onaylanır ve her gün için bir **e-imza kaydı** ile kısa bir **onay kodu** (`XXXX-XXXX-XXXX-XXXX`) oluşur. Kod yanlışsa onay verilmez.
+3. Onaylanan gün, staj defterinde, rapor çıktısında ve PDF'te **"İş yeri tarafından incelendi ve onaylandı."** ifadesiyle ve imzalayanın **adı, unvanı ve imza tarihiyle** gösterilir.
 
-Kod **10 dakika** geçerlidir, **5 hatalı denemeden** sonra iptal olur, yeni kod **60 saniyede bir** istenebilir; yeni kod gönderilince öncekiler geçersiz olur. Kod veritabanına açık yazılmaz, şifreler gibi özeti (hash) saklanır; gönderim ve kullanım zamanı ile deneme sayısı da kaydedilir. Böylece oturumu açık bırakılmış bir bilgisayarda, sorumlunun e-postasına erişimi olmayan biri onun yerine onay veremez.
+Sorumlu kodu `appsettings.json` dosyasındaki `SorumluKodu` alanında tutulur (demo: **1234**). Kullanılan her kodun özeti ve zamanı **OnayKodlari** tablosuna yazılır, e-imza kaydı bu kayda bağlanır.
 
-SMTP tanımlı değilse (demo) kod ekranda da gösterilir ve e-posta `App_Data/postakutusu/` klasörüne yazılır.
+> Sistemde e-postayla gönderilen tek kullanımlık doğrulama kodu altyapısı da hazırdır (10 dakika geçerlilik, 5 deneme hakkı); bölümün kararıyla sabit sorumlu kodu kullanılmaktadır.
 
 Her onayda sistem iki şey üretir:
 
@@ -134,7 +139,7 @@ Gizli anahtar veritabanında değil, `App_Data/anahtarlar/eimza.key` dosyasında
 
 Giriş sayfasındaki **Öğrenci Kaydı** bağlantısıyla öğrenci kendi hesabını açar:
 
-1. Ad, soyad, öğrenci no, T.C. Kimlik No, sınıf, tamamlanan yarıyıl ve şifresini girer. Numara 9 haneli olmalı ve **233301** ile başlamalıdır; T.C. Kimlik No algoritmayla kontrol edilir.
+1. Ad, soyad, öğrenci no, T.C. Kimlik No, sınıf, tamamlanan yarıyıl ve şifresini girer. Numara 9 haneli olmalı ve giriş yılından sonra bölüm kodu **3301** gelmelidir (ör. 243301001); T.C. Kimlik No algoritmayla kontrol edilir.
 2. Sistem hesabı **doğrulanmamış** olarak açar ve **numara@ogr.selcuk.edu.tr** adresine 6 haneli bir kod gönderir.
 3. Öğrenci kodu girene kadar giriş yapamaz. Kod **15 dakika** geçerlidir, **5 hatalı denemeden** sonra iptal olur, yeni kod **60 saniyede bir** istenebilir.
 4. Kod doğrulanınca öğrenci paneline girer ve staj komisyonuna "Yeni öğrenci kaydı" bildirimi gider (sınıf/yarıyıl beyanını kontrol etmesi için).
@@ -213,9 +218,57 @@ KPTO **Staj Ücreti Dekontları** sayfasından dekontları onaylar veya gerekçe
 
 Komisyon **Yıllara Göre Takip** sayfasındaki **Başarılı Olanları Excel'e Kaydet** düğmesiyle seçili yıl/dönem/aşamadaki başarılı stajları (öğrenci no, ad, T.C., firma, dönem, tarihler, kabul edilen gün, izinli gün, sonuç tarihi) Excel'de açılan bir dosya olarak indirir.
 
+## Staj süresi ve dönem kuralları
+
+- Bir staj **en az 20, en fazla 30 iş günü** olmalıdır. Pazar günleri ve resmi tatiller sayılmaz. Sınırlar **Sistem Ayarları**'ndaki `Staj1GunSayisi`, `Staj2GunSayisi` ve `StajMaxGun` alanlarından değiştirilebilir.
+- Başvuru formunda tarih seçilince iş günü hemen hesaplanır. Sınır aşılırsa veya staj dönemin staj aralığına sığmıyorsa uyarı çıkar; başvuru kaydedilemez ve gönderilemez.
+- Staj aralığını ve son tarihleri **komisyon** belirler (**Yönetim → Akademik Dönemler**). Dönem açılırken sistem, son başvuru tarihinde başvuran öğrencinin bile en az bir stajı aralığın içinde bitirebileceğini kontrol eder. Sığmıyorsa dönem kaydedilmez ve hangi tarihin değişmesi gerektiği açıklanır.
+
+## Staj defterinin gönderilmesi ve rapor çıktısı
+
+- Öğrenci staj defterini **"Staj Defterini Komisyona Gönder"** düğmesiyle gönderir. Açılan pencerede defterin **ön izlemesi** bağlantısı ve "Staj defterimin ön izlemesini inceledim" onay kutusu vardır. Kutu işaretlenmeden gönderim yapılamaz; bu kontrol sunucuda da yapılır.
+- Gönderimden sonra öğrenci, "Staj defteriniz … tarihinde komisyona gönderildi" bilgisini görür.
+- Rapor çıktısı sayfasında iki düğme vardır: **Yazdır** (tarayıcının yazdırma penceresi) ve **PDF olarak indir**. PDF; kapak, iş yeri sayfası ve her gün için ayrı bir sayfa içerir (başlık tablosu, çalışma konusu, iki yana yaslı metin, ekler ve e-imza kutusu). PDF, QuestPDF kütüphanesiyle sunucuda üretilir.
+
+## Filtreler
+
+Komisyonun **Başvuru İnceleme** ve **Yıllara Göre Takip** sayfalarında, Bölüm Başkanının **Stajlar** sayfasında ve **Staj Arşivi**'nde kayıtlar şunlara göre filtrelenir:
+
+- öğrenci (ad, soyad veya numara),
+- şehir (81 il ve yurt dışı şehirleri),
+- staj yapılan kurum,
+- kurum türü (**Özel / Devlet / Üniversite**),
+- akademik yıl ve dönem (dönem listesi seçilen yıla göre süzülür).
+
+## Staj arşivi
+
+İşlemi tamamlanan stajlar (Başarılı, Başarısız, İptal) kendiliğinden **Staj Arşivi**'ne geçer. Arşiv akademik yıllara göre gruplanır; öğrenci, yıl, şehir, kurum, kurum türü ve sonuca göre filtrelenir. Arşivdeki her stajın evrakları, defteri ve raporu açılabilir. 10 yıl öncesine ait kayıtlar da erişilebilir (demo: Ahmet Kaya, 2016 ve 2017). Arşiv komisyonda ve Bölüm Başkanı panelinde bulunur.
+
+## İşlem geçmişi
+
+Sistemde veri değiştiren her işlem ve her giriş denemesi (başarılı / hatalı) arka planda **IslemKayitlari** tablosuna yazılır:
+
+- işlemi yapan kişinin adı ve e-postası,
+- rolü (öğrenci, iş yeri sorumlusu, komisyon, KPTO, bölüm başkanı),
+- tarih ve saat,
+- IP adresi,
+- yapılan işlem ve ilgili staj.
+
+Kayıtlar Komisyon (**Yönetim → İşlem Geçmişi**) ve Bölüm Başkanı panelinden kişi, rol, işlem, IP ve tarihe göre filtrelenip Excel'e aktarılabilir. Her staj dosyasında ayrıca **"Bu staj dosyasının geçmişi"** kartı bulunur. Hata veren işlemler kaydedilmez.
+
+> Demo veritabanındaki ~590 örnek kayıt (Kaynak = "Demo") demo stajların tarihlerinden üretilmiştir; IP adresleri örnektir. Uygulama yerelde çalışırken gerçek kayıtlarda IP her zaman 127.0.0.1 görünür.
+
+## Mezun öğrenciler
+
+Komisyon öğrenci formundan öğrenciyi **mezun** olarak işaretler. Mezun öğrenci hesabına giriş yaparak geçmiş stajlarını, defterlerini, evraklarını ve sonuçlarını görebilir; hesabı **salt okunurdur**, yeni işlem yapamaz. Her öğrenci (mezun olsun ya da olmasın) yalnızca kendi kayıtlarını görebilir; başka bir öğrencinin dosyasına erişim engellenir.
+
+## Yazım standardı
+
+Ekranlardaki metinler tek tiptir: iş yeri için görünen metinlerde "İş yeri" ve "Kurum" kullanılır, kişi adları "Ahmet Yılmaz" biçimindedir (girilen ad ne olursa olsun bu biçime çevrilir). Önceden kaydedilmiş veriler uygulama açılırken bir kez bu standarda getirilir.
+
 ## Firma havuzu ve staj ilanları
 
-- Öğrenci panelindeki **Firma Havuzu ve İlanlar** sayfasında komisyonun **uygun** bulduğu firmalar listelenir: şehir, faaliyet alanı, bölümden kaç stajyer aldığı ve açık ilanları ile.
+- Öğrenci panelindeki **Kurum Havuzu ve İlanlar** sayfasında komisyonun **uygun** bulduğu firmalar listelenir: şehir, faaliyet alanı, bölümden kaç stajyer aldığı ve açık ilanları ile.
 - Öğrenci bir firmadan veya ilandan **"başvuru hazırla"** dediğinde başvuru formu firma ve departmanla dolu açılır.
 - İşyeri sorumlusu **Staj İlanlarım** sayfasından firması adına ilan yayınlar (başlık, departman, kontenjan, son başvuru tarihi). Firma henüz uygun bulunmadıysa ilan, firma onaylanana kadar öğrencilere görünmez.
 
@@ -239,16 +292,18 @@ Komisyon panelindeki **İstatistik ve Raporlar** sayfası (akademik yıla göre 
 
 ## Otomatik testler
 
-`tests/StajOtomasyonu.Tests` projesinde iş kuralları için 90 birim testi vardır:
+`tests/StajOtomasyonu.Tests` projesinde iş kuralları için 167 birim testi vardır:
 
 - iş günü hesabı (Pazar, Cumartesi, resmi tatil, bitiş tarihi),
 - Staj 1 → Staj 2 kuralı (arka arkaya staj ve 6 yarıyıl şartı dahil), aynı aşama için ikinci başvuru, aynı firmada aynı departman,
-- 4 hafta kuralı (ve ayardan değiştirildiğinde yeni değerin uygulanması), 20 iş günü, 4 yarıyıl,
-- öğrenci numarası öneki, T.C. Kimlik No ve şifre kuralları,
+- 4 hafta kuralı (ve ayardan değiştirildiğinde yeni değerin uygulanması), en az 20 / en fazla 30 iş günü, 4 yarıyıl, dönem tutarlılığı,
+- öğrenci numarası (giriş yılı + bölüm kodu), T.C. Kimlik No ve şifre kuralları,
 - e-posta doğrulama kodu (süre, deneme hakkı, tek kullanımlık olması, tekrar gönderim beklemesi),
 - işyeri sorumlusunun onay kodu (veritabanındaki son kodla eşleştirme, tek kullanımlık olması, süre ve deneme hakkı),
 - mezuniyet hesabı,
-- SGK giriş/çıkış kuralları ve hatırlatma servisi.
+- SGK giriş/çıkış kuralları ve hatırlatma servisi,
+- işlem geçmişi filtreleri, arşiv ve akademik yıl / şehir listeleri,
+- yazım standardı ve demo staj defteri metinleri.
 
 ```bash
 dotnet test
@@ -261,7 +316,7 @@ Yönergede bir değişiklik yapıldığında testler çalıştırılarak hiçbir
 1. **Öğrenci** yeni başvuru oluşturur. Bu adımda sistem şunları otomatik kontrol eder:
    - Staj 1 için en az 4 yarıyıl (2. sınıf sonu), Staj 2 için en az 6 yarıyıl (3. sınıf sonu) tamamlanmış mı?
    - Staj 2 için Staj 1 komisyonca onaylanmış mı ve Staj 2, Staj 1 bittikten sonra mı başlıyor? (İki staj arka arkaya yapılabilir.)
-   - Staj en az 20 iş günü mü? Pazar günleri ve resmi tatiller sayılmaz.
+   - Staj en az 20, en fazla 30 iş günü mü? Pazar günleri ve resmi tatiller sayılmaz.
    - Staj tarihleri dönemin staj aralığında mı?
    - Aynı firmada ikinci staj farklı bir departmanda mı?
    - Stajlardan yalnızca biri mi üniversite kurumunda yapılıyor?
@@ -275,16 +330,16 @@ Yönergede bir değişiklik yapıldığında testler çalıştırılarak hiçbir
    - O günün sayfasını bölümün **Rapor Sayfası** şablonuyla hazırlar ve **PDF** olarak yükler.
    - Sisteme kısa bir **günlük özet** yazar.
 
-   **İşyeri sorumlusu** her günü e-postasına gelen doğrulama koduyla **e-imza** ile onaylar ya da düzeltme ister. Bu günlük onay, Form 3'ün yerine geçer.
+   **İşyeri sorumlusu** her günü sorumlu koduyla **e-imza** ile onaylar ya da düzeltme ister. Bu günlük onay, Form 3'ün yerine geçer.
 6. Staj bitince sorumlu **Form 4**'ü doldurur. Bu form gizlidir; öğrenci göremez.
-7. Öğrenci rapor çıktısını alır ve her sayfayı işyerine imzalatıp kaşeletir. Taranmış raporu yükleyip **teslim eder**.
+7. Öğrenci rapor çıktısını alır (**Yazdır** veya **PDF olarak indir**) ve her sayfayı işyerine imzalatıp kaşeletir. Taranmış raporu yükler, ön izlemeyi onaylayıp **staj defterini komisyona gönderir**.
 8. Komisyon **mülakat planlar** ve şu kararlardan birini verir:
    - Başarılı
    - Başarısız
    - Rapor düzeltmesi isteme
 9. Başarısız sayılan öğrenci sonuca 7 gün içinde **itiraz** edebilir. Komisyon itirazı yazılı gerekçeyle sonuçlandırır; kabul edilen itirazda staj başarılı sayılır.
 
-Her adımda ilgili kişilere sistem içi bildirim gönderilir.
+Her adımda ilgili kişilere sistem içi bildirim gönderilir. Öğrenci sonucu **Sonuçlarım** sayfasında açıkça görür ("Stajınız kabul edildi" / ret gerekçesiyle). Sonuçlanan staj arşive geçer.
 
 ---
 
