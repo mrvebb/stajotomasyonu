@@ -27,6 +27,12 @@ ENV TZ=Europe/Istanbul \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     ASPNETCORE_URLS=http://+:8080
 
+# Staj raporu PDF'i için yazı tipleri: Linux'ta Arial / Times New Roman yoktur;
+# Liberation Sans / Serif aynı ölçülerdedir (Services/RaporPdfServisi.cs bunları seçer)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
 # Yüklenen dosyalar ve oturum anahtarları için klasörler (volume olarak bağlanır)
 RUN mkdir -p /app/App_Data/yuklemeler /app/App_Data/anahtarlar && chown -R app:app /app/App_Data
 

@@ -12,9 +12,21 @@ namespace StajOtomasyonu.Web.Services;
 // Bölüm Esasları 6-c: Arial 12 punto, iki yana hizalı, paragraf girintisiz, tek satır aralıklı.
 public class RaporPdfServisi(IWebHostEnvironment env, DosyaServisi dosyalar)
 {
-    private const string Yazi = "Arial";
-    private const string Baslik = "Times New Roman";
-    private const string Yedek = "Lato";   // Arial / Times yoksa (ör. Linux sunucu)
+    // Windows'ta Arial / Times New Roman kullanılır. Docker (Linux) imajında bunlar yoktur; orada aynı
+    // ölçülerdeki Liberation Sans / Liberation Serif (Dockerfile kurar), o da yoksa QuestPDF'in Lato'su kullanılır.
+    // QuestPDF 2026.9'dan beri yüklü olmayan bir yazı tipi adı PDF üretimini durdurduğu için ad önceden seçilir.
+    private const string Yedek = "Lato";
+    private static readonly string Yazi = IlkMevcutYaziTipi("Arial", "Liberation Sans");
+    private static readonly string Baslik = IlkMevcutYaziTipi("Times New Roman", "Liberation Serif");
+
+    private static string IlkMevcutYaziTipi(params string[] adlar)
+    {
+        var mevcut = QuestPDF.Drawing.FontManager.GetSystemFonts()
+            .Concat(QuestPDF.Drawing.FontManager.GetRegisteredFonts())
+            .Select(f => f.FamilyName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return adlar.FirstOrDefault(mevcut.Contains) ?? Yedek;
+    }
 
     private byte[]? logo;
     private byte[] Logo => logo ??= File.ReadAllBytes(Path.Combine(env.WebRootPath, "img", "selcuk-amblem.png"));
