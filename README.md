@@ -15,6 +15,27 @@ Sistemde beş panel bulunur (komisyon, öğrenci, KPTO, işyeri sorumlusu, böl�
 
 ---
 
+## Hızlı kurulum (3 adım)
+
+Bilgisayarda yalnızca **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** kurulu ve **açık** olmalıdır. Başka bir şey (SQL Server, .NET, ayar dosyası) kurmak gerekmez.
+
+1. Terminali (PowerShell) açın ve projeyi indirin:
+   ```bash
+   git clone https://github.com/mrvebb/stajotomasyonu.git
+   cd stajotomasyonu
+   ```
+   Git kurulu değilse GitHub sayfasında **Code → Download ZIP** ile indirip klasörü açın, klasörün içinde terminal açın.
+2. Sistemi başlatın:
+   ```bash
+   docker compose up -d --build
+   ```
+   İlk açılış birkaç dakika sürer (SQL Server ve .NET imajları indirilir, veritabanı ve demo verisi oluşturulur).
+3. Tarayıcıda **http://localhost:5026** adresini açın. Giriş sayfasındaki **"Demo Hesaplar"** listesinden bir hesaba tıklayın. Tüm demo hesapların şifresi **`Staj123!`** ([hesap listesi](#demo-hesaplar)).
+
+Kapatmak için: `docker compose down`
+
+---
+
 ## 1. Docker ile çalıştırma (sunum için önerilen)
 
 Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/). Başka bir şey kurmak gerekmez.
@@ -48,7 +69,7 @@ SSMS veya Azure Data Studio ile şu bilgilerle bağlanın:
 
 - Sunucu: `localhost,14330`
 - Kullanıcı: `sa`
-- Şifre: `.env` dosyasındaki `SA_SIFRE` değeri
+- Şifre: `.env` dosyasındaki `SA_SIFRE` değeri; `.env` yoksa `Staj.Otomasyon2026!`
 
 ---
 

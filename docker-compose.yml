@@ -6,7 +6,8 @@
 # Durdurma:     docker compose down
 # Sıfırlama:    docker compose down -v   (veritabanı ve yüklenen dosyalar silinir)
 #
-# Şifre ve portlar .env dosyasından okunur.
+# Şifre ve portlar .env dosyasından okunur. .env yoksa varsayılanlar kullanılır
+# (şifre: Staj.Otomasyon2026!, web: 5026, veritabanı: 14330); ek dosya gerekmez.
 # =========================================================
 
 services:
@@ -17,13 +18,13 @@ services:
     container_name: staj-veritabani
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${SA_SIFRE}
+      MSSQL_SA_PASSWORD: ${SA_SIFRE:-Staj.Otomasyon2026!}
       MSSQL_PID: "Express"
       TZ: Europe/Istanbul
     ports:
       # Sunumda SSMS / Azure Data Studio ile tabloları göstermek için:
-      # Sunucu: localhost,14330  Kullanıcı: sa  Şifre: .env içindeki SA_SIFRE
-      - "${VERITABANI_PORT}:1433"
+      # Sunucu: localhost,14330  Kullanıcı: sa  Şifre: .env içindeki SA_SIFRE (yoksa Staj.Otomasyon2026!)
+      - "${VERITABANI_PORT:-14330}:1433"
     volumes:
       - veritabani-verisi:/var/opt/mssql
     # Web uygulaması, SQL Server sorgu kabul etmeye başlayana kadar bekler
@@ -48,7 +49,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # appsettings.json'daki LocalDB bağlantısını ezer
-      ConnectionStrings__StajDb: "Server=veritabani,1433;Database=StajOtomasyonuDb;User Id=sa;Password=${SA_SIFRE};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      ConnectionStrings__StajDb: "Server=veritabani,1433;Database=StajOtomasyonuDb;User Id=sa;Password=${SA_SIFRE:-Staj.Otomasyon2026!};TrustServerCertificate=True;MultipleActiveResultSets=true"
       AnahtarKlasoru: /app/App_Data/anahtarlar
       DemoModu: "true"
       # Kayıt doğrulama kodları için SMTP. .env dosyasında SMTP_SUNUCU boşsa e-postalar gönderilmez,
@@ -59,7 +60,7 @@ services:
       Eposta__Sifre: ${SMTP_SIFRE:-}
       Eposta__GonderenAdres: ${SMTP_GONDEREN:-staj@selcuk.edu.tr}
     ports:
-      - "${WEB_PORT}:8080"
+      - "${WEB_PORT:-5026}:8080"
     volumes:
       - yuklenen-dosyalar:/app/App_Data/yuklemeler
       - oturum-anahtarlari:/app/App_Data/anahtarlar
