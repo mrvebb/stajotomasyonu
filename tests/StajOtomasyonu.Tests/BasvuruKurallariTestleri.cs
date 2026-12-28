@@ -140,7 +140,7 @@ public class BasvuruKurallariTestleri : IDisposable
     public async Task Ayni_asama_icin_ikinci_aktif_basvuru_reddedilir()
     {
         GecmisStaj(StajAsamasi.Staj1, BasvuruDurumu.Basarili);
-        Assert.Contains(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60))), h => h.Contains("zaten devam eden veya başarılı"));
+        Assert.Contains(await Kontrol(Basvuru(StajAsamasi.Staj1, Bugun.AddDays(60))), h => h.Contains("zaten bir başvurunuz var"));
     }
 
     // ---------------- 4 hafta kuralı (Yönerge 7-h) ----------------

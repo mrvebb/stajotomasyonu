@@ -22,8 +22,8 @@ public class StajBasvurusu
     // Öğrenci Beyan ve Taahhütnamesi: genel sağlık sigortası durumu (eski başvurularda boş olabilir)
     public SigortaBeyani? SigortaBeyani { get; set; }
 
-    // Öğrencinin "devam zorunluluğu olan dersim kalmadı" beyanı. 4. sınıf öğrencisi bu beyanla stajını
-    // dönem aralığına bağlı kalmadan istediği zaman yapabilir; komisyon beyanı transkriptten kontrol eder.
+    // Öğrencinin "alttan devam zorunluluğu olan dersim yok" beyanı. 4. sınıf öğrencisi bu beyanla, dönem açılmasını
+    // beklemeden istediği zaman staj yapabilir; transkript zorunludur ve komisyon beyanı transkriptten kontrol eder.
     public bool DevamZorunluDersYok { get; set; }
 
     // Rehber 1: Staj 1 ve Staj 2 aynı firmada ise farklı departmanda olmalı
@@ -76,6 +76,11 @@ public class StajBasvurusu
     public DateTime? SgkCikisKayitTarihi { get; set; }
     public int? SgkCikisYapanKullaniciID { get; set; }
 
+    // KPTO'nun yalnızca sigorta bitişine eklediği gün. Staj tarihlerini, iş gününü ve defteri ETKİLEMEZ;
+    // sigorta bitişi = BitisTarihi + SgkEkGun (staj izinle uzarsa sigorta da birlikte uzar).
+    public int SgkEkGun { get; set; }
+    public string? SgkEkGunNedeni { get; set; }
+
     // KPTO'nun sigorta girişini komisyona gönderdiği Excel listesi (null: henüz gönderilmedi)
     public int? SgkListesiID { get; set; }
 
@@ -90,6 +95,8 @@ public class StajBasvurusu
     public ICollection<StajEvraki> Evraklar { get; set; } = new List<StajEvraki>();
     public ICollection<StajDefteriGunu> DefterGunleri { get; set; } = new List<StajDefteriGunu>();
     public IsyeriDegerlendirmesi? IsyeriDegerlendirmesi { get; set; }
+    // Öğrencinin iş yerini puanladığı anket (iş yeri göremez)
+    public IsyeriAnketi? IsyeriAnketi { get; set; }
     public ICollection<KomisyonKarari> Kararlar { get; set; } = new List<KomisyonKarari>();
     public ICollection<Itiraz> Itirazlar { get; set; } = new List<Itiraz>();
     public ICollection<BasvuruDuzenlemesi> Duzenlemeler { get; set; } = new List<BasvuruDuzenlemesi>();

@@ -47,6 +47,7 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 // Rapor, staj defteri biçimindeki gibi Times New Roman / Arial ile yazılır (Windows'ta yüklü sistem yazı tipleri)
 QuestPDF.Settings.UseSystemFonts = true;
 builder.Services.AddScoped<BasvuruKurallari>();
+builder.Services.AddScoped<AnketServisi>();
 builder.Services.AddScoped<BildirimServisi>();
 builder.Services.AddSingleton<DosyaServisi>();
 builder.Services.AddSingleton<EImzaServisi>();
@@ -146,6 +147,7 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
     var dosyaServisi = scope.ServiceProvider.GetRequiredService<DosyaServisi>();
     await DemoVeriYukleyici.YukleAsync(db, dosyaServisi, scope.ServiceProvider.GetRequiredService<EImzaServisi>());
+    await DemoAnketleri.EkleAsync(db);
     await BelgeYukleyici.YukleAsync(db, dosyaServisi, Path.Combine(app.Environment.ContentRootPath, "Belgeler"));
     await Iller.FirmaSehirleriniDuzeltAsync(db);
     await YazimStandardi.UygulaAsync(db);

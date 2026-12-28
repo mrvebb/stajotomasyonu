@@ -19,6 +19,15 @@ public static class IsGunuHesaplayici
     public static int IsGunuSay(DateOnly baslangic, DateOnly bitis, bool cumartesiDahil, ISet<DateOnly> tatiller) =>
         IsGunleri(baslangic, bitis, cumartesiDahil, tatiller).Count();
 
+    // İstenen iş günü sayısının bitişe kadar sığdığı en geç başlangıç tarihi (takvimdeki üst sınır)
+    public static DateOnly SonBaslangicHesapla(DateOnly bitis, int gunSayisi, bool cumartesiDahil, ISet<DateOnly> tatiller)
+    {
+        var sayac = 0;
+        for (var t = bitis; ; t = t.AddDays(-1))
+            if (IsGunuMu(t, cumartesiDahil, tatiller) && ++sayac >= gunSayisi)
+                return t;
+    }
+
     // Başlangıçtan itibaren istenen iş günü sayısını dolduran bitiş tarihi
     public static DateOnly BitisTarihiHesapla(DateOnly baslangic, int gunSayisi, bool cumartesiDahil, ISet<DateOnly> tatiller)
     {

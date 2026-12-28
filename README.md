@@ -156,6 +156,22 @@ Gizli anahtar veritabanında değil, `App_Data/anahtarlar/eimza.key` dosyasında
 
 > Not: Bu, sistem içi bir elektronik onaydır. 5070 sayılı Elektronik İmza Kanunu kapsamındaki nitelikli elektronik imza (e-imza kartı) değildir. Raporun ıslak imzalı ve kaşeli nüshası yönergeye uygun olarak ayrıca teslim edilir.
 
+## Anket, dönemsiz staj ve sigorta uzatma
+
+- **İş yeri anketi:** Stajı biten öğrenci iş yerini 4 soruda 1-5 arası puanlar, isterse görüş yazar. İş yeri sonuçları göremez. Komisyon ve bölüm başkanı isimli, diğer öğrenciler Kurum Havuzu'nda ve başvuru formunda isimsiz görür.
+- **Tarih sınırları:** Başvuru formundaki takvimde yalnızca döneme ve iş günü sayısına (en az 20, en fazla 30) uyan tarihler seçilebilir.
+- **Dönem beklemeden staj:** Alttan devam zorunluluğu olan dersi bulunmayan 4. sınıf öğrencisi bunu beyan edip transkriptini yükler; dönem seçmeden istediği tarihte staja başlar. Başvuru yine en az 4 hafta önce yapılır. Beyanı komisyon transkriptten kontrol eder.
+- **Tek başvuru:** Aynı staj aşaması için aynı anda tek başvuru olabilir. Yenisi, önceki başvuru komisyonca reddedilirse (ya da staj iptal edilir veya başarısız sayılırsa) yapılır.
+- **Sigorta uzatma:** KPTO, nedenini yazarak sigorta bitişine en fazla 60 takvim günü ekler. Staj tarihleri, iş günü sayısı ve defter değişmez.
+
+## Excel'den öğrenci ekleme
+
+Komisyon, **Öğrenciler → Excel'den Ekle** sayfasından `.xlsx` listesini yükler; hesaplar kendiliğinden açılır. Boş şablon aynı sayfadadır.
+
+- Zorunlu sütunlar: Öğrenci No, Ad, Soyad, T.C. Kimlik No, Sınıf. Tamamlanan Yarıyıl ve Telefon isteğe bağlıdır.
+- Hatalı satırlar nedeniyle birlikte listelenir, kayıtlı öğrenciler değiştirilmez.
+- Geçici şifreler yalnızca sonuç sayfasında gösterilir ve oradan Excel olarak indirilir. Öğrenci ilk girişte şifresini değiştirir.
+
 ## Öğrenci kaydı ve e-posta doğrulama
 
 Giriş sayfasındaki **Öğrenci Kaydı** bağlantısıyla öğrenci kendi hesabını açar:

@@ -22,6 +22,12 @@
                     <span class="small text-secondary ms-1">staj başlangıcı @Model.BaslangicTarihi.ToString("dd.MM.yyyy")</span>
                 }
             </dd>
+            @if (Model.SgkEkGun > 0 && Model.Durum != BasvuruDurumu.IptalEdildi)
+            {
+                <dt>Sigorta bitişi</dt>
+                <dd>@SgkKurallari.SigortaBitisi(Model).ToString("dd.MM.yyyy")
+                    <span class="small text-secondary">(KPTO @Model.SgkEkGun gün ekledi: @Model.SgkEkGunNedeni · staj bitişi değişmedi: @Model.BitisTarihi.ToString("dd.MM.yyyy"))</span></dd>
+            }
             @if (!string.IsNullOrEmpty(Model.SgkBelgeNo))
             {
                 <dt>Belge no</dt><dd><code>@Model.SgkBelgeNo</code> · <a href="https://www.turkiye.gov.tr/belge-dogrulama" target="_blank" rel="noopener">e-Devlet'te doğrula</a></dd>

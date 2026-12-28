@@ -17,7 +17,7 @@ public class BasvuruFormViewModel : IValidatableObject
     // Firmanın kabul ettiği ilan başvurusundan hazırlanan başvuru (yalnızca yeni başvuruda kullanılır)
     public int? IlanBasvuruID { get; set; }
 
-    [Required(ErrorMessage = "Akademik dönem seçiniz.")]
+    // Alttan devam zorunlu dersi olmayan öğrenci dönem seçmez (bkz. Validate)
     [Display(Name = "Akademik Dönem")]
     public int? DonemID { get; set; }
 
@@ -27,10 +27,10 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "Staj Türü")]
     public StajTuru StajTuru { get; set; } = StajTuru.Zorunlu;
 
-    [Display(Name = "Devam zorunluluğu olan dersim kalmadı; stajımı dönem aralığından bağımsız, istediğim tarihlerde yapmak istiyorum.")]
+    [Display(Name = "Transkriptime göre alttan devam zorunluluğu olan dersim yok; staj dönemi açılmasını beklemeden, istediğim tarihte staja başlamak istiyorum.")]
     public bool DevamZorunluDersYok { get; set; }
 
-    // Öğrenci 4. sınıfsa beyan kutusu gösterilir; işaretlenirse tarih seçimi dönem aralığıyla sınırlanmaz
+    // Öğrenci 4. sınıfsa beyan kutusu gösterilir; işaretlenirse dönem seçilmez, tarihler dönemle sınırlanmaz
     public bool SerbestStajHakki { get; set; }
     public string SerbestEnErken { get; set; } = "";
 
@@ -113,6 +113,10 @@ public class BasvuruFormViewModel : IValidatableObject
     [Display(Name = "SPAS Müstehaklık Belgesi")]
     public IFormFile? SpasDosya { get; set; }
 
+    // Yalnızca alttan devam zorunlu dersi olmadığını beyan eden öğrenciden formda istenir
+    [Display(Name = "Transkript")]
+    public IFormFile? TranskriptDosya { get; set; }
+
     [Required(ErrorMessage = "Öğrenci Beyan ve Taahhütnamesi'nde sigorta durumunuzu seçiniz.")]
     [Display(Name = "Sigorta beyanı")]
     public SigortaBeyani? SigortaBeyani { get; set; }
@@ -120,6 +124,7 @@ public class BasvuruFormViewModel : IValidatableObject
     // Düzenlemede daha önce yüklenmiş evrakın adı (yeniden yüklemek isteğe bağlıdır)
     public string? MevcutForm2 { get; set; }
     public string? MevcutSpas { get; set; }
+    public string? MevcutTranskript { get; set; }
 
     // ---- Staj bilgileri ----
     [Required(ErrorMessage = "Departman / birim zorunludur.")]
@@ -142,6 +147,10 @@ public class BasvuruFormViewModel : IValidatableObject
     public List<SelectListItem> Firmalar { get; set; } = [];
     // Daha önce öğrencilerin staj yaptığı yerler (en çok stajyer alan önce)
     public List<GecmisStajYeri> GecmisStajYerleri { get; set; } = [];
+    // Öğrencinin aktif başvurusu olan aşamalar (yeniden seçilemez)
+    public List<StajAsamasi> DoluAsamalar { get; set; } = [];
+    // FirmaID → öğrenci anketi ortalaması ve sayısı
+    public string PuanlarJson { get; set; } = "{}";
     public string SorumlularJson { get; set; } = "[]";
     public string DonemlerJson { get; set; } = "[]";
     public int Staj1Gun { get; set; }
@@ -151,6 +160,8 @@ public class BasvuruFormViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (DonemID is null && !DevamZorunluDersYok) yield return new("Akademik dönem seçiniz.", [nameof(DonemID)]);
+
         if (YeniFirmaMi)
         {
             if (string.IsNullOrWhiteSpace(FirmaAdi)) yield return new("Kurum adı zorunludur.", [nameof(FirmaAdi)]);
@@ -199,6 +210,22 @@ public class BasvuruDetayViewModel
     public bool GonderimSonrasiDuzenlenebilir { get; set; }
     // Devam eden stajda hastalık/mazeret izni eklenebilir mi?
     public bool IzinEklenebilir { get; set; }
+    // Staj bittiyse öğrenci iş yerini puanlayabilir
+    public bool AnketDoldurulabilir { get; set; }
+}
+
+// İş yeri anketi: 4 soru, 1-5 puan (sorular: AnketServisi.Sorular)
+public class AnketFormViewModel
+{
+    private const string PuanHatasi = "Ankette her soruya 1-5 arası puan veriniz.";
+
+    [Range(1, 5, ErrorMessage = PuanHatasi)] public byte Ilgi { get; set; }
+    [Range(1, 5, ErrorMessage = PuanHatasi)] public byte Ogrenme { get; set; }
+    [Range(1, 5, ErrorMessage = PuanHatasi)] public byte Ortam { get; set; }
+    [Range(1, 5, ErrorMessage = PuanHatasi)] public byte Tavsiye { get; set; }
+
+    [StringLength(500, ErrorMessage = "Görüşünüz en fazla 500 karakter olabilir.")]
+    public string? Gorus { get; set; }
 }
 
 public class DefterGunuSatiri

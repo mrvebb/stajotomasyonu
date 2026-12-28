@@ -423,14 +423,14 @@ public class BolumRaporServisi(StajDbContext db, AyarServisi ayarServisi, Istati
     public static byte[] SgkExcel(SgkRaporViewModel vm)
     {
         var x = new ExcelTablosu("SGK")
-            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Kurum", "Aşama", "Dönem", "Staj Başlangıç", "Staj Bitiş", "Durum",
+            .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Kurum", "Aşama", "Dönem", "Staj Başlangıç", "Staj Bitiş", "Durum", "Sigorta Bitiş",
                 "SGK Giriş", "Giriş İşlenme", "Belge No", "SGK Çıkış", "Çıkış İşlenme", "Son Gün");
         foreach (var s in vm.Satirlar)
         {
             var b = s.Basvuru;
             x.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, b.Firma.FirmaAdi,
                 b.StajAsamasi.GorunenAd(), $"{b.Donem.AkademikYil} {b.Donem.DonemTipi.GorunenAd()}",
-                b.BaslangicTarihi, b.BitisTarihi, b.Durum.GorunenAd(),
+                b.BaslangicTarihi, b.BitisTarihi, b.Durum.GorunenAd(), SgkKurallari.OnerilenCikisTarihi(b),
                 b.SgkGirisTarihi, b.SgkGirisKayitTarihi, b.SgkBelgeNo, b.SgkCikisTarihi, b.SgkCikisKayitTarihi, s.SonGun);
         }
         return x.Olustur();

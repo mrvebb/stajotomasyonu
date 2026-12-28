@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Kurum Uygunluk";
     var secili = (FirmaOnayDurumu?)ViewBag.Durum;
+    var puanlar = (Dictionary<int, (int Sayi, double Ortalama)>)ViewBag.Puanlar;
     var sayilar = (Dictionary<FirmaOnayDurumu, int>)ViewBag.Sayilar;
 }
 <ul class="nav su-sekmeler mb-3">
@@ -29,7 +30,7 @@
     {
         <div class="table-responsive">
             <table class="table su-tablo">
-                <thead><tr><th>Kurum</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Durum</th><th></th></tr></thead>
+                <thead><tr><th>Kurum</th><th>Alan</th><th>Şehir</th><th>Sorumlu</th><th>Staj</th><th>Öğrenci Puanı</th><th>Durum</th><th></th></tr></thead>
                 <tbody>
                     @foreach (var f in Model)
                     {
@@ -39,6 +40,7 @@
                             <td>@f.Sehir</td>
                             <td>@f.SorumluSayisi</td>
                             <td>@f.StajSayisi</td>
+                            <td class="text-nowrap">@if (puanlar.TryGetValue(f.FirmaID, out var p)) { <span><i class="bi bi-star-fill text-warning"></i> @p.Ortalama.ToString("0.0") <span class="small text-secondary">(@p.Sayi)</span></span> } else { <span class="text-secondary">—</span> }</td>
                             <td><span class="rozet @(f.OnayDurumu == FirmaOnayDurumu.Uygun ? "rozet-yesil" : f.OnayDurumu == FirmaOnayDurumu.UygunDegil ? "rozet-kirmizi" : "rozet-sari")">@f.OnayDurumu.GorunenAd()</span></td>
                             <td class="text-end"><a class="btn btn-sm btn-su" asp-action="Detay" asp-route-id="@f.FirmaID">Aç</a></td>
                         </tr>

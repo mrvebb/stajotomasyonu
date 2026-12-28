@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Excel'den Öğrenci Ekle";
+}
+<a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Index"><i class="bi bi-arrow-left"></i> Öğrencilere dön</a>
+<div class="su-kart">
+    <h2 class="su-kart-baslik kucuk"><i class="bi bi-file-earmark-excel"></i> Öğrenci Listesini Yükle</h2>
+    <p>Listedeki öğrencilerin hesapları otomatik açılır; öğrencilerin ayrıca kayıt olması gerekmez.</p>
+    <ul class="small">
+        <li>Zorunlu sütunlar: <strong>Öğrenci No, Ad, Soyad, T.C. Kimlik No, Sınıf</strong>. Ad ve soyad tek sütunda (<strong>Ad Soyad</strong>) olabilir.</li>
+        <li>İsteğe bağlı sütunlar: <strong>Tamamlanan Yarıyıl</strong> (boşsa sınıfa göre hesaplanır) ve <strong>Telefon</strong>.</li>
+        <li>Sütun sırası önemli değildir. Yalnızca ilk sayfa okunur, tek seferde en fazla @OgrenciAktarimi.EnFazlaOgrenci öğrenci eklenir.</li>
+        <li>Zaten kayıtlı öğrenciler değiştirilmez. Hatalı satırlar atlanır ve nedeniyle listelenir.</li>
+    </ul>
+    <a class="btn btn-sm btn-outline-success mb-3" asp-action="ExcelSablonu"><i class="bi bi-download me-1"></i> Boş şablonu indir</a>
+    <form asp-action="ExcelYukle" method="post" enctype="multipart/form-data" id="excelFormu">
+        <div asp-validation-summary="All" class="alert alert-danger small"></div>
+        <label class="form-label" for="dosya">Excel dosyası (.xlsx)</label>
+        <input type="file" class="form-control mb-3" id="dosya" name="dosya" accept=".xlsx" required />
+        <button class="btn btn-su-sari"><i class="bi bi-upload me-1"></i> Yükle ve Öğrencileri Ekle</button>
+    </form>
+</div>
+@section Scripts {
+    <script>
+        document.getElementById("excelFormu").addEventListener("submit", e => {
+            const b = e.target.querySelector("button");
+            b.disabled = true;
+            b.textContent = "Öğrenciler ekleniyor…";
+        });
+    </script>
+}

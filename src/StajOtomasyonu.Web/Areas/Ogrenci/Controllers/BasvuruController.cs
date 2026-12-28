@@ -21,6 +21,7 @@ public class BasvuruController(
     DosyaServisi dosyalar,
     BasvuruKurallari kurallar,
     BildirimServisi bildirim,
+    AnketServisi anketServisi,
     IPasswordHasher<Kullanici> hasher) : Controller
 {
     private int OgrenciID => User.ProfilID();
@@ -53,9 +54,16 @@ public class BasvuruController(
             return RedirectToAction(nameof(Index));
         }
 
+        // Aynı staja aynı anda birden fazla başvuru yapılamaz: form doldurulmadan önce mevcut başvuruya yönlendirilir
+        var aktifler = await db.StajBasvurulari.Where(b => b.OgrenciID == OgrenciID && !Durumlar.Pasif.Contains(b.Durum)).AsNoTracking().ToListAsync();
+        if (BasvuruKurallari.YeniBasvuruyuEngelleyen(aktifler) is { } engel)
+        {
+            TempData["Hata"] = BasvuruKurallari.AyniAsamaMesaji(engel);
+            return RedirectToAction(nameof(Detay), new { id = engel.BasvuruID });
+        }
+
         // Staj 1 komisyonca onaylandıysa (devam ediyor veya bitti) varsayılan olarak Staj 2 önerilir
-        var staj1Onayli = await db.StajBasvurulari.AnyAsync(b => b.OgrenciID == OgrenciID && b.StajAsamasi == StajAsamasi.Staj1
-            && !Durumlar.Pasif.Contains(b.Durum) && b.Durum != BasvuruDurumu.Taslak && b.Durum != BasvuruDurumu.Gonderildi && b.Durum != BasvuruDurumu.EvrakEksik);
+        var staj1Onayli = aktifler.Any(b => b.StajAsamasi == StajAsamasi.Staj1);
         var vm = new BasvuruFormViewModel { StajAsamasi = staj1Onayli ? StajAsamasi.Staj2 : StajAsamasi.Staj1 };
         if (firmaId is int fid && await db.Firmalar.AnyAsync(f => f.FirmaID == fid && f.OnayDurumu != FirmaOnayDurumu.UygunDegil))
             vm.FirmaID = fid;
@@ -144,7 +152,11 @@ public class BasvuruController(
         }
 
         // ---- Form 2 ve SPAS: yeni başvuruda zorunlu, düzenlemede yüklenmemiş/reddedilmişse zorunlu ----
-        var basvuruTipleri = await db.EvrakTipleri.Where(t => t.Kod == EvrakKodlari.Form2 || t.Kod == EvrakKodlari.Spas).ToListAsync();
+        // Alttan devam zorunluluğu olmadığını beyan eden öğrencide transkript de zorunludur (beyan ondan kontrol edilir)
+        var ogrenci = await db.Ogrenciler.FirstAsync(o => o.OgrenciID == OgrenciID);
+        var serbest = vm.DevamZorunluDersYok && BasvuruKurallari.SerbestStajHakki(ogrenci);
+        var basvuruTipleri = await db.EvrakTipleri
+            .Where(t => t.Kod == EvrakKodlari.Form2 || t.Kod == EvrakKodlari.Spas || t.Kod == EvrakKodlari.Transkript).ToListAsync();
         List<string> mevcutKodlar = basvuru is null ? [] : await db.StajEvraklari
             .Where(e => e.BasvuruID == basvuru.BasvuruID && e.Durum != EvrakDurumu.Reddedildi)
             .Select(e => e.EvrakTipi.Kod).ToListAsync();
@@ -152,9 +164,11 @@ public class BasvuruController(
         foreach (var (kod, dosya, alan) in new[]
                  {
                      (EvrakKodlari.Form2, vm.Form2Dosya, nameof(vm.Form2Dosya)),
-                     (EvrakKodlari.Spas, vm.SpasDosya, nameof(vm.SpasDosya))
+                     (EvrakKodlari.Spas, vm.SpasDosya, nameof(vm.SpasDosya)),
+                     (EvrakKodlari.Transkript, vm.TranskriptDosya, nameof(vm.TranskriptDosya))
                  })
         {
+            if (kod == EvrakKodlari.Transkript && !serbest) continue;
             var tip = basvuruTipleri.First(t => t.Kod == kod);
             if (dosya is null || dosya.Length == 0)
             {
@@ -169,8 +183,10 @@ public class BasvuruController(
         if (!ModelState.IsValid)
             return await FormuTekrarGoster();
 
-        var ogrenci = await db.Ogrenciler.FirstAsync(o => o.OgrenciID == OgrenciID);
-        var donem = await db.AkademikDonemler.FirstOrDefaultAsync(d => d.DonemID == vm.DonemID && d.AktifMi);
+        // Serbest stajda dönem seçilmez ve açık dönem aranmaz; staj, başlangıç tarihinin dönemine kaydedilir
+        var donem = serbest
+            ? await kurallar.SerbestDonemAsync(vm.BaslangicTarihi!.Value)
+            : await db.AkademikDonemler.FirstOrDefaultAsync(d => d.DonemID == vm.DonemID && d.AktifMi);
         if (donem is null)
         {
             ModelState.AddModelError(nameof(vm.DonemID), "Seçilen dönem başvuruya açık değil.");
@@ -256,7 +272,7 @@ public class BasvuruController(
         var tatiller = await ayarServisi.TatillerAsync();
         var b = basvuru ?? new StajBasvurusu { OgrenciID = OgrenciID, Durum = BasvuruDurumu.Taslak };
         b.Donem = donem;
-        b.DonemID = donem.DonemID;
+        if (donem.DonemID != 0) b.DonemID = donem.DonemID;
         b.StajAsamasi = vm.StajAsamasi;
         b.StajTuru = vm.StajTuru;
         b.SigortaBeyani = vm.SigortaBeyani;
@@ -269,7 +285,7 @@ public class BasvuruController(
         b.CumartesiDahilMi = vm.CumartesiDahilMi;
         b.ToplamIsGunu = IsGunuHesaplayici.IsGunuSay(b.BaslangicTarihi, b.BitisTarihi, b.CumartesiDahilMi, tatiller);
         // Beyan yalnızca 4. sınıf öğrencisinde geçerlidir
-        b.DevamZorunluDersYok = vm.DevamZorunluDersYok && BasvuruKurallari.SerbestStajHakki(ogrenci);
+        b.DevamZorunluDersYok = serbest;
         b.StajDonemiTipi = BasvuruKurallari.DonemTipiBelirle(b, donem, BasvuruKurallari.SerbestStaj(ogrenci, b));
         b.GuncellemeTarihi = DateTime.Now;
 
@@ -346,7 +362,7 @@ public class BasvuruController(
     private static Dictionary<string, string> DuzenlemeOzeti(StajBasvurusu b, string? sorumluAdi) => new()
     {
         ["Staj türü"] = b.StajTuru.GorunenAd(),
-        ["Devam zorunlu ders beyanı"] = b.DevamZorunluDersYok ? "Devam zorunlu dersi kalmadı" : "—",
+        ["Devam zorunlu ders beyanı"] = b.DevamZorunluDersYok ? "Alttan devam zorunlu dersi yok" : "—",
         ["Sigorta beyanı"] = b.SigortaBeyani?.GorunenAd() ?? "—",
         ["İş yeri sorumlusu"] = sorumluAdi ?? "—",
         ["Departman"] = b.Departman,
@@ -383,7 +399,7 @@ public class BasvuruController(
 
     public async Task<IActionResult> Detay(int id)
     {
-        var b = await db.StajBasvurulari.DetayliBasvuru().AsNoTracking().FirstOrDefaultAsync(x => x.BasvuruID == id);
+        var b = await db.StajBasvurulari.DetayliBasvuru().Include(x => x.IsyeriAnketi).AsNoTracking().FirstOrDefaultAsync(x => x.BasvuruID == id);
         if (b is null || b.OgrenciID != OgrenciID) return NotFound();
 
         var ayar = await ayarServisi.GetirAsync();
@@ -400,6 +416,7 @@ public class BasvuruController(
             IptalEdilebilir = Durumlar.IptalEdilebilir.Contains(b.Durum),
             Form7Gerekli = b.Durum is BasvuruDurumu.KomisyonOnayladi or BasvuruDurumu.DevamEdiyor,
             GonderimSonrasiDuzenlenebilir = Durumlar.GonderimSonrasiDuzenlenebilir.Contains(b.Durum),
+            AnketDoldurulabilir = AnketServisi.Doldurulabilir(b, Bugun),
             IzinEklenebilir = b.Durum == BasvuruDurumu.DevamEdiyor
         };
 
@@ -687,7 +704,32 @@ public class BasvuruController(
             $"/Komisyon/Degerlendirme/Detay/{id}");
         await db.SaveChangesAsync();
 
-        TempData["Basari"] = "Staj defteriniz komisyona gönderildi. Komisyon değerlendirmesini ve olası mülakat tarihini bildirimlerden takip ediniz.";
+        TempData["Basari"] = "Staj defteriniz komisyona gönderildi. Komisyon değerlendirmesini ve olası mülakat tarihini bildirimlerden takip ediniz. Bu sayfadaki kısa iş yeri anketini de doldurabilirsiniz.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    // Öğrencinin iş yerini puanladığı anket. İş yeri sorumlusuna bildirim gitmez ve sonuçlar ona gösterilmez.
+    [HttpPost]
+    public async Task<IActionResult> Anket(int id, AnketFormViewModel vm)
+    {
+        var b = await db.StajBasvurulari.Include(x => x.IsyeriAnketi).FirstOrDefaultAsync(x => x.BasvuruID == id && x.OgrenciID == OgrenciID);
+        if (b is null) return NotFound();
+        if (!AnketServisi.Doldurulabilir(b, Bugun))
+            TempData["Hata"] = "İş yeri anketi staj bittikten sonra doldurulur.";
+        else if (!ModelState.IsValid)
+            TempData["Hata"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct());
+        else
+        {
+            var a = b.IsyeriAnketi ??= new IsyeriAnketi();
+            a.Ilgi = vm.Ilgi;
+            a.Ogrenme = vm.Ogrenme;
+            a.Ortam = vm.Ortam;
+            a.Tavsiye = vm.Tavsiye;
+            a.Gorus = string.IsNullOrWhiteSpace(vm.Gorus) ? null : vm.Gorus.Trim();
+            a.Tarih = DateTime.Now;
+            await db.SaveChangesAsync();
+            TempData["Basari"] = "İş yeri değerlendirmeniz kaydedildi. Teşekkür ederiz.";
+        }
         return RedirectToAction(nameof(Detay), new { id });
     }
 
@@ -741,19 +783,25 @@ public class BasvuruController(
 
     // ---------------- Yardımcı (AJAX) ----------------
 
-    // Form ekranında başlangıç tarihine göre bitiş tarihini / iş günü sayısını hesaplar
+    // Form ekranında başlangıç tarihine göre bitiş tarihini / iş günü sayısını hesaplar.
+    // enAzBitis - enCokBitis: en az (20) ve en fazla (30) iş gününe göre takvimde seçilebilecek bitiş aralığı
     [HttpGet]
     public async Task<IActionResult> IsGunu(DateOnly baslangic, DateOnly? bitis, bool cumartesi, int? gun)
     {
         var tatiller = await ayarServisi.TatillerAsync();
-        var son = bitis ?? IsGunuHesaplayici.BitisTarihiHesapla(baslangic, Math.Clamp(gun ?? 20, 1, 200), cumartesi, tatiller);
-        if (son < baslangic) return Json(new { bitis = son.ToString("yyyy-MM-dd"), isGunu = 0, tatiller = Array.Empty<string>() });
+        var enAzGun = Math.Clamp(gun ?? 20, 1, 200);
+        var enCokGun = Math.Clamp((await ayarServisi.GetirAsync()).StajMaxGun, enAzGun, 200);
+        var enAzBitis = IsGunuHesaplayici.BitisTarihiHesapla(baslangic, enAzGun, cumartesi, tatiller);
+        var enCokBitis = IsGunuHesaplayici.BitisTarihiHesapla(baslangic, enCokGun, cumartesi, tatiller);
+        var son = bitis ?? enAzBitis;
 
         var aradakiTatiller = tatiller.Where(t => t >= baslangic && t <= son).Order().Select(t => t.ToString("dd.MM.yyyy")).ToList();
         return Json(new
         {
             bitis = son.ToString("yyyy-MM-dd"),
             isGunu = IsGunuHesaplayici.IsGunuSay(baslangic, son, cumartesi, tatiller),
+            enAzBitis = enAzBitis.ToString("yyyy-MM-dd"),
+            enCokBitis = enCokBitis.ToString("yyyy-MM-dd"),
             tatiller = aradakiTatiller
         });
     }
@@ -822,11 +870,17 @@ public class BasvuruController(
         vm.Donemler = donemler.Select(d => new SelectListItem(
             $"{d.AkademikYil} {d.DonemTipi.GorunenAd()} (staj: {d.BaslangicTarihi:dd.MM.yyyy} – {d.BitisTarihi:dd.MM.yyyy}, son başvuru: {d.BasvuruSonTarihi:dd.MM.yyyy})",
             d.DonemID.ToString())).ToList();
+        var tatiller = await ayarServisi.TatillerAsync();
+        var enAzGun = Math.Min(ayar.Staj1Gun, ayar.Staj2Gun);
+        string EnGec(AkademikDonem d, bool cumartesi) =>
+            IsGunuHesaplayici.SonBaslangicHesapla(d.BitisTarihi, enAzGun, cumartesi, tatiller).ToString("yyyy-MM-dd");
         vm.DonemlerJson = JsonSerializer.Serialize(donemler.Select(d => new
         {
             id = d.DonemID, baslangic = d.BaslangicTarihi.ToString("yyyy-MM-dd"), bitis = d.BitisTarihi.ToString("yyyy-MM-dd"),
             dersDonemi = d.DonemTipi != DonemTipi.Yaz,
             enErken = BasvuruKurallari.EnErkenBaslangic(d, ayar, bugun).ToString("yyyy-MM-dd"),
+            // Stajın dönem bitmeden sığacağı en geç başlangıç
+            enGec = EnGec(d, false), enGecCumartesi = EnGec(d, true),
             basvuruSon = d.BasvuruSonTarihi.ToString("yyyy-MM-dd"),
             evrakSon = d.EvrakSonTarihi.ToString("yyyy-MM-dd"),
             raporSon = d.RaporSonTarihi.ToString("yyyy-MM-dd")
@@ -834,6 +888,10 @@ public class BasvuruController(
         vm.MinBasvuruOnceHafta = ayar.MinBasvuruOnceHafta;
         vm.SerbestStajHakki = BasvuruKurallari.SerbestStajHakki(await db.Ogrenciler.AsNoTracking().FirstAsync(o => o.OgrenciID == OgrenciID));
         vm.SerbestEnErken = bugun.AddDays(7 * ayar.MinBasvuruOnceHafta).ToString("yyyy-MM-dd");
+
+        vm.DoluAsamalar = await db.StajBasvurulari
+            .Where(b => b.OgrenciID == OgrenciID && b.BasvuruID != vm.BasvuruID && !Durumlar.Pasif.Contains(b.Durum))
+            .Select(b => b.StajAsamasi).ToListAsync();
 
         // Komisyonun uygun bulmadığı firmalar listelenmez
         var firmalar = await db.Firmalar.Where(f => f.OnayDurumu != FirmaOnayDurumu.UygunDegil)
@@ -848,6 +906,11 @@ public class BasvuruController(
                 stajSayilari[f.FirmaID].Select(s => s.Departman).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(d => d).ToList()))
             .OrderByDescending(f => f.StajyerSayisi).ThenBy(f => f.FirmaAdi)
             .ToList();
+
+        // Öğrenci görüşleri: yalnızca Kurum Havuzu'nda sayfası olan (uygun) kurumlar için bağlantı verilir
+        var puanlar = await anketServisi.PuanlarAsync();
+        vm.PuanlarJson = JsonSerializer.Serialize(firmalar.Where(f => f.OnayDurumu == FirmaOnayDurumu.Uygun && puanlar.ContainsKey(f.FirmaID))
+            .ToDictionary(f => f.FirmaID, f => new { ortalama = puanlar[f.FirmaID].Ortalama.ToString("0.0"), sayi = puanlar[f.FirmaID].Sayi }));
 
         var gecmisGrup = new SelectListGroup { Name = "Daha önce staj yapılan yerler" };
         var digerGrup = new SelectListGroup { Name = "Diğer kayıtlı kurumlar" };
@@ -875,11 +938,12 @@ public class BasvuruController(
         {
             var evraklar = await db.StajEvraklari
                 .Where(e => e.BasvuruID == basvuruId && e.Durum != EvrakDurumu.Reddedildi
-                            && (e.EvrakTipi.Kod == EvrakKodlari.Form2 || e.EvrakTipi.Kod == EvrakKodlari.Spas))
+                            && (e.EvrakTipi.Kod == EvrakKodlari.Form2 || e.EvrakTipi.Kod == EvrakKodlari.Spas || e.EvrakTipi.Kod == EvrakKodlari.Transkript))
                 .OrderByDescending(e => e.YuklenmeTarihi)
                 .Select(e => new { e.EvrakTipi.Kod, e.DosyaAdi }).AsNoTracking().ToListAsync();
             vm.MevcutForm2 = evraklar.FirstOrDefault(e => e.Kod == EvrakKodlari.Form2)?.DosyaAdi;
             vm.MevcutSpas = evraklar.FirstOrDefault(e => e.Kod == EvrakKodlari.Spas)?.DosyaAdi;
+            vm.MevcutTranskript = evraklar.FirstOrDefault(e => e.Kod == EvrakKodlari.Transkript)?.DosyaAdi;
         }
     }
 }

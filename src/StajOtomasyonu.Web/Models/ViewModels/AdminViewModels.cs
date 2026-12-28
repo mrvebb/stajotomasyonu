@@ -43,6 +43,17 @@ public class OgrenciFormViewModel : HesapFormu
     public DateOnly? MezuniyetTarihi { get; set; }
 }
 
+// Excel'den toplu öğrenci eklemenin sonucu
+public class OgrenciAktarimSonucu
+{
+    public List<EklenenOgrenci> Eklenen { get; } = [];
+    public List<Services.OgrenciSatiri> ZatenKayitli { get; } = [];
+    public List<Services.OgrenciSatiri> Hatali { get; } = [];
+    public string? GirisBilgileriExcel { get; set; }   // base64 .xlsx (sunucuda saklanmaz)
+}
+
+public record EklenenOgrenci(string OgrenciNo, string AdSoyad, string Eposta, string GeciciSifre);
+
 public class SorumluFormViewModel : HesapFormu
 {
     public int? SorumluID { get; set; }

@@ -25,6 +25,11 @@
     </dl>
 </div>
 
+<div class="su-kart mb-4" id="gorusler">
+    <h2 class="su-kart-baslik kucuk"><i class="bi bi-star"></i> Burada Staj Yapan Öğrencilerin Görüşleri</h2>
+    <partial name="_AnketOzeti" model="Model.Anket" />
+</div>
+
 <div class="su-kart">
     <h2 class="su-kart-baslik kucuk">Açık İlanlar</h2>
     @if (Model.Ilanlar.Count == 0)

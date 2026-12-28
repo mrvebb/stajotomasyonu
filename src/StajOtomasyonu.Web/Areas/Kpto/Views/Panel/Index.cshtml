@@ -100,6 +100,7 @@
                             <td data-etiket="Staj"><div>@b.Firma.FirmaAdi</div><div class="small text-secondary">@b.StajAsamasi.GorunenAd() · @b.Firma.Sehir · @b.Durum.GorunenAd()</div></td>
                             <td data-etiket="Başlangıç" class="text-nowrap">
                                 @b.BaslangicTarihi.ToString("dd.MM.yyyy")<div class="small text-secondary">bitiş @b.BitisTarihi.ToString("dd.MM.yyyy")</div>
+                                @if (b.SgkEkGun > 0) { <div class="small">sigorta bitişi <strong>@SgkKurallari.SigortaBitisi(b).ToString("dd.MM.yyyy")</strong></div> }
                                 <span class="rozet @Rozet(SgkKurallari.Aciliyet(son, bugun, Model.HatirlatmaGun)) mt-1">@Kalan(son)</span>
                             </td>
                             <td data-etiket="SGK işe giriş" class="mobil-eylem">
@@ -109,6 +110,7 @@
                                     <div class="col-sm-8"><input type="file" name="dosya" class="form-control form-control-sm" accept=".pdf,application/pdf" aria-label="Bildirge PDF (isteğe bağlı)" /></div>
                                     <div class="col-sm-4 d-grid"><button class="btn btn-sm btn-su-sari"><i class="bi bi-check2"></i> Giriş yapıldı</button></div>
                                 </form>
+                                <partial name="_SigortaUzat" model="b" />
                             </td>
                         </tr>
                     }
@@ -142,6 +144,7 @@
                             <td data-etiket="Sigorta" class="text-nowrap small">
                                 Başlangıç @b.SgkGirisTarihi?.ToString("dd.MM.yyyy")
                                 <div>Ayrılış @ayrilis.ToString("dd.MM.yyyy")@(b.Durum == BasvuruDurumu.IptalEdildi ? " (iptal)" : "")</div>
+                                @if (b.SgkEkGun > 0 && b.Durum != BasvuruDurumu.IptalEdildi) { <div class="text-secondary">staj bitişi @b.BitisTarihi.ToString("dd.MM.yyyy") + @b.SgkEkGun gün</div> }
                                 @if (yapilabilir)
                                 {
                                     var son = SgkKurallari.CikisSonGunu(b, Model.CikisSuresiGun);
@@ -158,8 +161,9 @@
                                 }
                                 else
                                 {
-                                    <span class="small">Staj sürüyor · @Kalan(ayrilis).Replace("kaldı", "sonra bitiyor")</span>
+                                    <span class="small">Sigorta sürüyor · @Kalan(ayrilis).Replace("kaldı", "sonra bitiyor")</span>
                                 }
+                                @if (b.Durum != BasvuruDurumu.IptalEdildi) { <partial name="_SigortaUzat" model="b" /> }
                                 <form asp-action="GeriAl" asp-route-id="@b.BasvuruID" method="post" class="mt-1" onsubmit="return confirm('SGK giriş kaydı geri alınsın mı?')">
                                     <input type="hidden" name="islem" value="giris" />
                                     <button class="btn btn-link btn-sm p-0 text-secondary">Giriş kaydını geri al</button>

@@ -673,6 +673,53 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.ToTable("IslemKayitlari", (string)null);
                 });
 
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriAnketi", b =>
+                {
+                    b.Property<int>("AnketID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AnketID"));
+
+                    b.Property<int>("BasvuruID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Gorus")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte>("Ilgi")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Ogrenme")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Ortam")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Tavsiye")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("AnketID");
+
+                    b.HasIndex("BasvuruID")
+                        .IsUnique();
+
+                    b.ToTable("IsyeriAnketleri", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Anket_Ilgi", "[Ilgi] BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("CK_Anket_Ogrenme", "[Ogrenme] BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("CK_Anket_Ortam", "[Ortam] BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("CK_Anket_Tavsiye", "[Tavsiye] BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriDegerlendirmesi", b =>
                 {
                     b.Property<int>("DegerlendirmeID")
@@ -1460,6 +1507,13 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Property<int?>("SgkCikisYapanKullaniciID")
                         .HasColumnType("int");
 
+                    b.Property<int>("SgkEkGun")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SgkEkGunNedeni")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<DateTime?>("SgkGirisKayitTarihi")
                         .HasColumnType("datetime2");
 
@@ -1530,6 +1584,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.ToTable("StajBasvurulari", null, t =>
                         {
                             t.HasCheckConstraint("CK_Basvuru_KabulGun", "[KabulEdilenGunSayisi] IS NULL OR [KabulEdilenGunSayisi] BETWEEN 0 AND [ToplamIsGunu]");
+
+                            t.HasCheckConstraint("CK_Basvuru_SgkEkGun", "[SgkEkGun] BETWEEN 0 AND 60");
 
                             t.HasCheckConstraint("CK_Basvuru_Tarih", "[BitisTarihi] >= [BaslangicTarihi]");
                         });
@@ -1920,6 +1976,17 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("Ogrenci");
                 });
 
+            modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriAnketi", b =>
+                {
+                    b.HasOne("StajOtomasyonu.Web.Models.Entities.StajBasvurusu", "Basvuru")
+                        .WithOne("IsyeriAnketi")
+                        .HasForeignKey("StajOtomasyonu.Web.Models.Entities.IsyeriAnketi", "BasvuruID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Basvuru");
+                });
+
             modelBuilder.Entity("StajOtomasyonu.Web.Models.Entities.IsyeriDegerlendirmesi", b =>
                 {
                     b.HasOne("StajOtomasyonu.Web.Models.Entities.StajBasvurusu", "Basvuru")
@@ -2269,6 +2336,8 @@ namespace StajOtomasyonu.Web.Data.Migrations
                     b.Navigation("Duzenlemeler");
 
                     b.Navigation("Evraklar");
+
+                    b.Navigation("IsyeriAnketi");
 
                     b.Navigation("IsyeriDegerlendirmesi");
 

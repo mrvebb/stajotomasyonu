@@ -1,0 +1,32 @@
+@model AnketOzeti?
+@* Öğrencilerin iş yeri anketi sonuçları. İş yeri sorumlusu sayfalarında KULLANILMAZ. *@
+@if (Model is null)
+{
+    <div class="bos-durum"><i class="bi bi-star"></i>Bu kurum için henüz öğrenci değerlendirmesi yok.</div>
+}
+else
+{
+    <div class="mb-3">
+        <span class="fs-4 fw-semibold">@Model.Ortalama.ToString("0.0")</span> <span class="text-secondary">/ 5</span>
+        <span class="text-warning ms-2">@for (var i = 1; i <= 5; i++) { <i class="bi @(i <= Math.Round(Model.Ortalama, MidpointRounding.AwayFromZero) ? "bi-star-fill" : "bi-star")"></i> }</span>
+        <span class="small text-secondary ms-1">@Model.Sayi öğrenci değerlendirdi</span>
+    </div>
+    <ul class="su-cubuklar">
+        @for (var i = 0; i < AnketServisi.Sorular.Length; i++)
+        {
+            var p = Model.SoruOrtalamalari[i];
+            <li>
+                <div class="su-cubuk-etiket"><span class="ad">@AnketServisi.Sorular[i].Soru</span><span class="deger">@p.ToString("0.0")</span></div>
+                <div class="su-cubuk-iz"><div class="su-cubuk" style="width:@((p * 20).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+            </li>
+        }
+    </ul>
+    @foreach (var g in Model.Gorusler.Where(g => g.OgrenciAdi is not null || !string.IsNullOrEmpty(g.Gorus)))
+    {
+        <div class="border-top py-2 small">
+            <span class="rozet rozet-sari"><i class="bi bi-star-fill"></i> @g.Ortalama.ToString("0.0")</span>
+            <span class="text-secondary ms-1">@(g.OgrenciAdi ?? "Stajyer öğrenci") · @g.AkademikYil</span>
+            @if (!string.IsNullOrEmpty(g.Gorus)) { <div class="mt-1">@g.Gorus</div> }
+        </div>
+    }
+}

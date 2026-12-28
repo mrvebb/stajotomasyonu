@@ -11,7 +11,7 @@ namespace StajOtomasyonu.Web.Areas.KomisyonPaneli.Controllers;
 // Staj yerlerinin uygunluk kararı (Bölüm Esasları Madde 3, Yönerge Madde 7)
 [Area("Komisyon")]
 [Authorize(Roles = Roller.Komisyon)]
-public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Controller
+public class FirmalarController(StajDbContext db, BildirimServisi bildirim, AnketServisi anketServisi) : Controller
 {
     // durum: Beklemede (varsayılan), Uygun, UygunDegil veya "tumu"
     public async Task<IActionResult> Index(string durum = nameof(FirmaOnayDurumu.Beklemede), string? arama = null)
@@ -28,6 +28,7 @@ public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Co
         var firmalar = await q.OrderBy(f => f.FirmaAdi)
             .Select(f => new FirmaSatiri(f.FirmaID, f.FirmaAdi, f.FaaliyetAlani, f.Sehir, f.OnayDurumu, f.Sorumlular.Count, f.Basvurular.Count(b => b.Durum != BasvuruDurumu.Taslak), f.FaaliyetAlaniDiger))
             .ToListAsync();
+        ViewBag.Puanlar = await anketServisi.PuanlarAsync();
         return View(firmalar);
     }
 
@@ -39,7 +40,9 @@ public class FirmalarController(StajDbContext db, BildirimServisi bildirim) : Co
             .Include(f => f.Basvurular).ThenInclude(b => b.Donem)
             .AsSplitQuery().AsNoTracking()
             .FirstOrDefaultAsync(f => f.FirmaID == id);
-        return firma is null ? NotFound() : View(firma);
+        if (firma is null) return NotFound();
+        ViewBag.Anket = await anketServisi.OzetAsync(id, isimli: true);
+        return View(firma);
     }
 
     [HttpPost]

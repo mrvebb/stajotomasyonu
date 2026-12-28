@@ -23,3 +23,19 @@
         </div>
     </form>
 </div>
+@section Scripts {
+    <script>
+        // Takvim sınırları (sunucudaki kurallarla aynı): bir tarih seçilince diğerlerinin en erken / en geç günü güncellenir
+        (() => {
+            const t = ad => document.getElementById(ad);
+            const [bas, bitis, basvuru, evrak, rapor] = ["BaslangicTarihi", "BitisTarihi", "BasvuruSonTarihi", "EvrakSonTarihi", "RaporSonTarihi"].map(t);
+            const guncelle = () => {
+                bitis.min = bas.value;
+                bas.max = basvuru.max = evrak.max = rapor.min = bitis.value;
+                evrak.min = basvuru.value;
+            };
+            [bas, bitis, basvuru].forEach(x => x.addEventListener("change", guncelle));
+            guncelle();
+        })();
+    </script>
+}

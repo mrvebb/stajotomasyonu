@@ -9,7 +9,7 @@ namespace StajOtomasyonu.Web.Areas.BolumPaneli.Controllers;
 // Staj yapılan yerler: stajyer sayısı, başarı oranı, Form 4 puan ortalaması
 [Area("Bolum")]
 [Authorize(Roles = Roller.BolumBaskani)]
-public class FirmalarController(BolumRaporServisi rapor) : Controller
+public class FirmalarController(BolumRaporServisi rapor, AnketServisi anketServisi) : Controller
 {
     public async Task<IActionResult> Index(string? yil, string? arama, FirmaOnayDurumu? onay, FaaliyetAlani? alan, string? siralama) =>
         View(await rapor.FirmaRaporuAsync(yil, arama, onay, alan, siralama));
@@ -22,6 +22,7 @@ public class FirmalarController(BolumRaporServisi rapor) : Controller
         var vm = await rapor.FirmaDetayAsync(id, yil);
         if (vm is null) return NotFound();
         ViewBag.Yil = yil;
+        ViewBag.Anket = await anketServisi.OzetAsync(id, isimli: true);   // yıldan bağımsız, tüm anketler
         ViewBag.Yillar = await rapor.YillarAsync();
         return View(vm);
     }

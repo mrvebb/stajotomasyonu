@@ -83,11 +83,11 @@ public class PanelController(StajDbContext db, AyarServisi ayarServisi, DosyaSer
             .Aciklama($"SGK işe giriş bildirimi yapılan stajyerler · KPTO → Staj Komisyonu · {simdi:dd.MM.yyyy HH:mm} · {basvurular.Count} öğrenci")
             .BosSatir()
             .Basliklar("Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Sınıf", "Staj", "Dönem", "Kurum", "Şehir",
-                "Staj Başlangıç", "Staj Bitiş", "İş Günü", "SGK Giriş Tarihi", "SGK Belge No", "SGK Çıkış Tarihi", "İşlemi Yapan", "İşlem Tarihi");
+                "Staj Başlangıç", "Staj Bitiş", "İş Günü", "SGK Giriş Tarihi", "Sigorta Bitiş", "SGK Belge No", "SGK Çıkış Tarihi", "İşlemi Yapan", "İşlem Tarihi");
         foreach (var b in basvurular)
             excel.Ekle(b.Ogrenci.OgrenciNo, b.Ogrenci.Kullanici.AdSoyad, b.Ogrenci.TCKN, (int)b.Ogrenci.Sinif,
                 b.StajAsamasi.GorunenAd(), $"{b.Donem.AkademikYil} {b.Donem.DonemTipi.GorunenAd()}", b.Firma.FirmaAdi, b.Firma.Sehir,
-                b.BaslangicTarihi, b.BitisTarihi, b.ToplamIsGunu, b.SgkGirisTarihi, b.SgkBelgeNo, b.SgkCikisTarihi,
+                b.BaslangicTarihi, b.BitisTarihi, b.ToplamIsGunu, b.SgkGirisTarihi, SgkKurallari.OnerilenCikisTarihi(b), b.SgkBelgeNo, b.SgkCikisTarihi,
                 b.SgkGirisYapan?.AdSoyad, b.SgkGirisKayitTarihi);
 
         var dosyaAdi = $"SGK-Giris-Listesi-{simdi:yyyy-MM-dd-HHmm}.xlsx";
@@ -171,6 +171,36 @@ public class PanelController(StajDbContext db, AyarServisi ayarServisi, DosyaSer
 
         TempData["Basari"] = $"{b.Ogrenci.Kullanici.AdSoyad} için SGK işten ayrılış kaydedildi ({tarih:dd.MM.yyyy}).";
         return RedirectToAction(nameof(Index), new { sekme = "cikis" });
+    }
+
+    // Sigorta bitişine gün ekler. Yalnızca sigortayı etkiler: staj tarihleri, iş günü ve staj defteri değişmez.
+    [HttpPost]
+    public async Task<IActionResult> SigortaUzat(int id, int ekGun, string? neden)
+    {
+        var b = await BasvuruAsync(id);
+        if (b is null) return NotFound();
+        var sekme = b.SgkGirisTarihi is null ? "giris" : "cikis";
+
+        // Tam sayı olmayan değer 0'a dönüşüp eklemeyi sessizce kaldırmasın
+        var hata = ModelState.IsValid && Request.Form.ContainsKey(nameof(ekGun)) ? SgkKurallari.UzatmaHatasi(b, ekGun, neden) : "Eklenecek gün sayısını giriniz.";
+        if (hata is not null)
+        {
+            TempData["Hata"] = $"{b.Ogrenci.Kullanici.AdSoyad}: {hata}";
+            return RedirectToAction(nameof(Index), new { sekme });
+        }
+
+        var eskiBitis = SgkKurallari.SigortaBitisi(b);
+        b.SgkEkGun = ekGun;
+        b.SgkEkGunNedeni = ekGun == 0 ? null : neden!.Trim()[..Math.Min(300, neden.Trim().Length)];
+        var yeniBitis = SgkKurallari.SigortaBitisi(b);
+        if (eskiBitis != yeniBitis)
+            await bildirim.OgrenciyeAsync(b.OgrenciID, "Sigorta bitiş tarihiniz değişti",
+                $"{b.StajAsamasi.GorunenAd()} – {b.Firma.FirmaAdi}: sigorta bitişiniz KPTO tarafından {eskiBitis:dd.MM.yyyy} → {yeniBitis:dd.MM.yyyy} olarak değiştirildi. "
+                + $"Staj tarihleriniz değişmedi (staj bitişi {b.BitisTarihi:dd.MM.yyyy}).", $"/Ogrenci/Basvuru/Detay/{id}");
+        await db.SaveChangesAsync();
+
+        TempData["Basari"] = $"{b.Ogrenci.Kullanici.AdSoyad}: sigorta bitişi {yeniBitis:dd.MM.yyyy} oldu. Staj bitişi değişmedi ({b.BitisTarihi:dd.MM.yyyy}).";
+        return RedirectToAction(nameof(Index), new { sekme });
     }
 
     // Yanlış işlenen kaydı geri almak için (bildirge SGK'da ayrıca düzeltilmelidir)

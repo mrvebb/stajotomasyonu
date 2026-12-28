@@ -1,0 +1,13 @@
+@model StajBasvurusu
+@* KPTO sigorta bitişine gün ekler; staj tarihleri değişmez *@
+<details class="small mt-2">
+    <summary class="text-primary">Sigorta bitişine gün ekle@(Model.SgkEkGun > 0 ? $" (şu an +{Model.SgkEkGun} gün)" : "")</summary>
+    <form asp-action="SigortaUzat" asp-route-id="@Model.BasvuruID" method="post" class="row g-2 align-items-end mt-1">
+        <div class="col-4"><label class="form-label small mb-0" for="ek-@Model.BasvuruID">Toplam ek gün</label><input id="ek-@Model.BasvuruID" type="number" name="ekGun" min="0" max="@SgkKurallari.EnFazlaEkGun" value="@Model.SgkEkGun" class="form-control form-control-sm" required /></div>
+        <div class="col-8"><label class="form-label small mb-0" for="ekn-@Model.BasvuruID">Neden</label><input id="ekn-@Model.BasvuruID" name="neden" maxlength="300" value="@Model.SgkEkGunNedeni" class="form-control form-control-sm" /></div>
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-secondary">Staj bitişi @Model.BitisTarihi.ToString("dd.MM.yyyy") tarihine takvim günü olarak eklenir. Staj tarihleri değişmez; 0 yazılırsa ekleme kaldırılır.</span>
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar-plus"></i> Kaydet</button>
+        </div>
+    </form>
+</details>

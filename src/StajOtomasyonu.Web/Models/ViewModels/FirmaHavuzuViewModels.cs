@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using StajOtomasyonu.Web.Models.Entities;
 using StajOtomasyonu.Web.Models.Enums;
+using StajOtomasyonu.Web.Services;
 
 namespace StajOtomasyonu.Web.Models.ViewModels;
 
@@ -16,6 +17,8 @@ public class FirmaHavuzuViewModel
     public List<HavuzFirmasi> Firmalar { get; set; } = [];
     public List<StajIlani> Ilanlar { get; set; } = [];
     public Dictionary<int, IlanOgrenciDurumu> IlanDurumlari { get; set; } = [];
+    // FirmaID → öğrenci anketi sayısı ve ortalaması
+    public Dictionary<int, (int Sayi, double Ortalama)> Puanlar { get; set; } = [];
 }
 
 // Öğrencinin bir ilana göre durumu: başvurmuş mu, kontenjan dolu mu (ilan kartındaki düğme buna göre çizilir)
@@ -29,6 +32,7 @@ public class FirmaHavuzuDetayViewModel
     public int StajyerSayisi { get; set; }
     public int BasariliSayisi { get; set; }
     public List<string> Departmanlar { get; set; } = [];
+    public AnketOzeti? Anket { get; set; }   // öğrenci adları olmadan
 }
 
 public class IlanFormViewModel : IValidatableObject

@@ -21,6 +21,10 @@
     {
         <span class="rozet rozet-yesil"><i class="bi bi-cash-coin"></i> Ücretli staj (dekont)</span>
     }
+    @if (Model.SgkEkGun > 0)
+    {
+        <span class="rozet rozet-sari" title="@Model.SgkEkGunNedeni"><i class="bi bi-calendar-plus"></i> Sigorta +@Model.SgkEkGun gün</span>
+    }
     @if (Model.IzinGunSayisi > 0)
     {
         <span class="rozet rozet-sari"><i class="bi bi-bandaid"></i> İzin: bitiş @Model.IzinGunSayisi iş günü uzadı</span>

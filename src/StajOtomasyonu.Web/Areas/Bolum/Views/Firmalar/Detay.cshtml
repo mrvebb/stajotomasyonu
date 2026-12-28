@@ -59,6 +59,12 @@
 </div>
 
 <div class="su-kart mb-4">
+    <h2 class="su-kart-baslik kucuk"><i class="bi bi-star"></i> Öğrencilerin İş Yeri Değerlendirmesi</h2>
+    <p class="small text-secondary">İş yeri bu sonuçları göremez; diğer öğrenciler isimsiz görür.</p>
+    @{ await Html.RenderPartialAsync("_AnketOzeti", (AnketOzeti?)ViewBag.Anket); }
+</div>
+
+<div class="su-kart mb-4">
     <h2 class="su-kart-baslik kucuk">İş Yeri Sorumluları</h2>
     <partial name="_SorumluTablosu" model="Model.Sorumlular" />
 </div>

@@ -36,6 +36,10 @@
                     @if (Model.EksikEvraklar.Count == 0) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }
                     <span>Zorunlu evraklar @(Model.EksikEvraklar.Count == 0 ? "tamam" : "eksik: " + string.Join(", ", Model.EksikEvraklar))</span>
                 </li>
+                @if (b.DevamZorunluDersYok)
+                {
+                    <li><i class="bi bi-exclamation-circle-fill text-warning"></i> <span>Öğrenci alttan devam zorunluluğu olan dersi olmadığını beyan etti ve dönem beklemeden staj yapacak: <strong>transkriptten kontrol ediniz.</strong></span></li>
+                }
                 @foreach (var u in Model.KuralUyarilari)
                 {
                     <li><i class="bi bi-exclamation-triangle-fill text-warning"></i> <span>@u</span></li>

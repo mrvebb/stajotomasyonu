@@ -250,6 +250,48 @@
     </div>
 }
 
+@* ---------- İş yeri anketi: komisyon ve (isimsiz olarak) diğer öğrenciler görür, iş yeri göremez ---------- *@
+@if (Model.AnketDoldurulabilir)
+{
+    var anket = b.IsyeriAnketi;
+    <div class="su-kart mb-4" id="anket">
+        <h2 class="su-kart-baslik kucuk"><i class="bi bi-star"></i> İş Yerini Değerlendir</h2>
+        <p class="small text-secondary">
+            <strong>@b.Firma.FirmaAdi</strong> için 4 kısa soruyu 1 (hiç katılmıyorum) – 5 (tamamen katılıyorum) arasında puanlayınız.
+            Yanıtlarınızı <strong>iş yeri göremez</strong>. Staj komisyonu ve bölüm başkanı adınızla, bu kuruma başvurmayı düşünen öğrenciler isimsiz görür.
+        </p>
+        @if (anket is not null)
+        {
+            <p class="small"><span class="rozet rozet-yesil"><i class="bi bi-check-lg"></i> @anket.Tarih.ToString("dd.MM.yyyy") tarihinde dolduruldu · ortalama @anket.Ortalama.ToString("0.0")</span></p>
+        }
+        <form asp-action="Anket" asp-route-id="@b.BasvuruID" method="post">
+            <fieldset disabled="@b.Ogrenci.MezunMu">
+            @for (var i = 0; i < AnketServisi.Sorular.Length; i++)
+            {
+                var (alan, soru) = AnketServisi.Sorular[i];
+                int? deger = anket is null ? null : new[] { anket.Ilgi, anket.Ogrenme, anket.Ortam, anket.Tavsiye }[i];
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-2">
+                    <span>@(i + 1). @soru</span>
+                    <span class="su-puan" role="radiogroup" aria-label="@soru">
+                        @for (var p = 1; p <= 5; p++)
+                        {
+                            <input type="radio" id="anket-@alan-@p" name="@alan" value="@p" checked="@(deger == p)" required />
+                            <label for="anket-@alan-@p">@p</label>
+                        }
+                    </span>
+                </div>
+            }
+            <label class="form-label small mt-3" for="anketGorus">Görüşünüz (isteğe bağlı, diğer öğrencilere isimsiz gösterilir)</label>
+            <textarea class="form-control mb-2" id="anketGorus" name="Gorus" rows="2" maxlength="500">@anket?.Gorus</textarea>
+            @if (!b.Ogrenci.MezunMu)
+            {
+                <button class="btn btn-su-sari"><i class="bi bi-check2 me-1"></i> @(anket is null ? "Değerlendirmeyi Kaydet" : "Değerlendirmeyi Güncelle")</button>
+            }
+            </fieldset>
+        </form>
+    </div>
+}
+
 @* ---------- Hastalık / mazeret izni: izinli günler stajın sonuna eklenir ---------- *@
 @if (Model.IzinEklenebilir)
 {

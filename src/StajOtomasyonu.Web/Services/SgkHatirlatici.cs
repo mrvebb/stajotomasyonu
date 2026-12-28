@@ -61,7 +61,7 @@ public class SgkHatirlatici(IServiceScopeFactory kapsamlar, ILogger<SgkHatirlati
                 var son = SgkKurallari.CikisSonGunu(b, ayar.SgkCikisSuresiGun);
                 if (SgkKurallari.Aciliyet(son, bugun, 3) == SgkAciliyet.Normal) continue;
                 baslik = "SGK işten ayrılış yapılacak";
-                mesaj = $"{ogrenci} stajı {SgkKurallari.OnerilenCikisTarihi(b):dd.MM.yyyy} tarihinde sona erdi; işten ayrılış bildirgesi için son gün {son:dd.MM.yyyy}.";
+                mesaj = $"{ogrenci} için sigorta bitişi {SgkKurallari.OnerilenCikisTarihi(b):dd.MM.yyyy}; işten ayrılış bildirgesi için son gün {son:dd.MM.yyyy}.";
                 link = $"/Kpto/Panel?sekme=cikis&vurgu={b.BasvuruID}";
             }
             else continue;

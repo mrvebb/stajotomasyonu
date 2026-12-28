@@ -70,6 +70,10 @@
                         </div>
                         <div class="small text-secondary">@f.Sehir@(f.YurtDisiMi ? " (yurt dışı)" : "") · @f.FaaliyetAlani.GorunenAd()@(string.IsNullOrEmpty(f.Sektor) ? "" : $" · {f.Sektor}")</div>
                         <div class="small mt-2"><i class="bi bi-people"></i> Bölümümüzden @f.StajyerSayisi stajyer · @f.BasariliSayisi başarılı staj</div>
+                        @if (Model.Puanlar.TryGetValue(f.FirmaID, out var puan))
+                        {
+                            <div class="small mt-1"><i class="bi bi-star-fill text-warning"></i> <strong>@puan.Ortalama.ToString("0.0")</strong> / 5 · @puan.Sayi öğrenci görüşü</div>
+                        }
                     </a>
                 </div>
             }

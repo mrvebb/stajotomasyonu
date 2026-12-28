@@ -20,6 +20,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
     public DbSet<StajDefteriGunu> StajDefteriGunleri => Set<StajDefteriGunu>();
     public DbSet<DefterEki> DefterEkleri => Set<DefterEki>();
     public DbSet<IsyeriDegerlendirmesi> IsyeriDegerlendirmeleri => Set<IsyeriDegerlendirmesi>();
+    public DbSet<IsyeriAnketi> IsyeriAnketleri => Set<IsyeriAnketi>();
     public DbSet<KomisyonKarari> KomisyonKararlari => Set<KomisyonKarari>();
     public DbSet<Itiraz> Itirazlar => Set<Itiraz>();
     public DbSet<Duyuru> Duyurular => Set<Duyuru>();
@@ -162,6 +163,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             {
                 t.HasCheckConstraint("CK_Basvuru_Tarih", "[BitisTarihi] >= [BaslangicTarihi]");
                 t.HasCheckConstraint("CK_Basvuru_KabulGun", "[KabulEdilenGunSayisi] IS NULL OR [KabulEdilenGunSayisi] BETWEEN 0 AND [ToplamIsGunu]");
+                t.HasCheckConstraint("CK_Basvuru_SgkEkGun", "[SgkEkGun] BETWEEN 0 AND 60");
             });
             e.HasKey(x => x.BasvuruID);
             e.Ignore(x => x.DefterGunSayisi);
@@ -169,6 +171,7 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.Property(x => x.IptalNedeni).HasMaxLength(1000);
             e.Property(x => x.MulakatYeri).HasMaxLength(200);
             e.Property(x => x.SgkBelgeNo).HasMaxLength(50);
+            e.Property(x => x.SgkEkGunNedeni).HasMaxLength(300);
             e.HasOne(x => x.SgkGirisYapan).WithMany().HasForeignKey(x => x.SgkGirisYapanKullaniciID);
             e.HasOne(x => x.SgkListesi).WithMany(x => x.Basvurular).HasForeignKey(x => x.SgkListesiID).OnDelete(DeleteBehavior.NoAction);
             e.HasOne(x => x.SgkCikisYapan).WithMany().HasForeignKey(x => x.SgkCikisYapanKullaniciID);
@@ -267,6 +270,19 @@ public class StajDbContext(DbContextOptions<StajDbContext> options) : DbContext(
             e.HasOne(x => x.Basvuru).WithOne(x => x.IsyeriDegerlendirmesi).HasForeignKey<IsyeriDegerlendirmesi>(x => x.BasvuruID);
             e.HasOne(x => x.Sorumlu).WithMany(x => x.Degerlendirmeler).HasForeignKey(x => x.SorumluID);
             e.HasOne(x => x.Imza).WithMany().HasForeignKey(x => x.ImzaID);
+        });
+
+        b.Entity<IsyeriAnketi>(e =>
+        {
+            e.ToTable("IsyeriAnketleri", t =>
+            {
+                foreach (var kolon in new[] { "Ilgi", "Ogrenme", "Ortam", "Tavsiye" })
+                    t.HasCheckConstraint($"CK_Anket_{kolon}", $"[{kolon}] BETWEEN 1 AND 5");
+            });
+            e.HasKey(x => x.AnketID);
+            e.Ignore(x => x.Ortalama);
+            e.Property(x => x.Gorus).HasMaxLength(500);
+            e.HasOne(x => x.Basvuru).WithOne(x => x.IsyeriAnketi).HasForeignKey<IsyeriAnketi>(x => x.BasvuruID);
         });
 
         b.Entity<ElektronikImza>(e =>

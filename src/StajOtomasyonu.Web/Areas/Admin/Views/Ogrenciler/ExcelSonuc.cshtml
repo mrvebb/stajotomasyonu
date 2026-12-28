@@ -1,0 +1,53 @@
+@model OgrenciAktarimSonucu
+@{
+    ViewData["Title"] = "Excel Aktarım Sonucu";
+}
+<div class="row g-3 mb-4">
+    <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger text-success">@Model.Eklenen.Count</div><div class="etiket">eklendi</div></div></div></div>
+    <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger">@Model.ZatenKayitli.Count</div><div class="etiket">zaten kayıtlı</div></div></div></div>
+    <div class="col-4"><div class="su-istatistik py-2"><div><div class="deger @(Model.Hatali.Count > 0 ? "text-danger" : null)">@Model.Hatali.Count</div><div class="etiket">hatalı satır</div></div></div></div>
+</div>
+
+@if (Model.Hatali.Count > 0)
+{
+    <div class="su-kart mb-4">
+        <h2 class="su-kart-baslik kucuk">Eklenmeyen Satırlar</h2>
+        <p class="small text-secondary">Excel'de düzeltip aynı dosyayı yeniden yükleyebilirsiniz; eklenmiş öğrenciler tekrar eklenmez.</p>
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Satır</th><th>Öğrenci No</th><th>Ad Soyad</th><th>Neden</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Hatali)
+                    {
+                        <tr><td>@s.SatirNo</td><td>@s.OgrenciNo</td><td>@s.Ad @s.Soyad</td><td class="text-danger small">@string.Join(" ", s.Hatalar)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Eklenen.Count > 0)
+{
+    <div class="su-kart mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+            <h2 class="su-kart-baslik kucuk">Eklenen Öğrenciler</h2>
+            <a class="btn btn-success" download="ogrenci-giris-bilgileri.xlsx" href="data:@ExcelTablosu.IcerikTipi;base64,@Model.GirisBilgileriExcel"><i class="bi bi-download me-1"></i> Giriş bilgilerini Excel olarak indir</a>
+        </div>
+        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i> Geçici şifreler <strong>yalnızca bu sayfada</strong> gösterilir; sayfadan çıkmadan indiriniz. Öğrenci ilk girişte kendi şifresini belirler.</div>
+        <div class="table-responsive">
+            <table class="table su-tablo">
+                <thead><tr><th>Öğrenci No</th><th>Ad Soyad</th><th>E-posta</th><th>Geçici Şifre</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Model.Eklenen)
+                    {
+                        <tr><td>@e.OgrenciNo</td><td>@e.AdSoyad</td><td class="small">@e.Eposta</td><td><code>@e.GeciciSifre</code></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<a class="btn btn-outline-secondary" asp-action="Index">Öğrenci listesine dön</a>
+<a class="btn btn-outline-primary" asp-action="ExcelYukle">Başka dosya yükle</a>

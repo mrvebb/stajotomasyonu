@@ -201,6 +201,7 @@ public static class IslemAdlari
         ["Kpto/Panel/KomisyonaGonder"] = _ => "SGK listesi komisyona gönderildi",
         ["Kpto/Panel/Giris"] = _ => "SGK işe giriş kaydedildi",
         ["Kpto/Panel/Cikis"] = _ => "SGK işten ayrılış kaydedildi",
+        ["Kpto/Panel/SigortaUzat"] = a => a.TryGetValue("ekGun", out var g) && g is int and > 0 ? $"Sigorta bitişine {g} gün eklendi (staj tarihleri değişmedi)" : "Sigorta bitişine eklenen gün kaldırıldı",
         ["Kpto/Panel/GeriAl"] = a => a.TryGetValue("islem", out var i) && i as string == "cikis" ? "SGK işten ayrılış kaydı geri alındı" : "SGK işe giriş kaydı geri alındı",
         ["Kpto/Panel/DekontKarar"] = a => Bool(a, "onay") ? "Staj ücreti dekontu onaylandı" : "Staj ücreti dekontu reddedildi",
 
@@ -215,6 +216,7 @@ public static class IslemAdlari
         ["Ogrenci/Basvuru/Sil"] = _ => "Taslak başvuru silindi",
         ["Ogrenci/Basvuru/Baslat"] = _ => "Staja başlandı",
         ["Ogrenci/Basvuru/RaporTeslim"] = _ => "Staj defteri komisyona gönderildi (ön izleme onaylandı)",
+        ["Ogrenci/Basvuru/Anket"] = _ => "İş yeri anketi dolduruldu",
         ["Ogrenci/Basvuru/Iptal"] = _ => "Staj iptal edildi",
         ["Ogrenci/Defter/Gun"] = _ => "Defter günü kaydedildi",
         ["Ogrenci/Defter/EkYukle"] = _ => "Defter gününe ek yüklendi",

@@ -25,7 +25,24 @@ public static class SgkKurallari
     // Bildirge sigortalı çalışmaya başlamadan önce verilir: son gün, staj başlangıcından bir önceki gün
     public static DateOnly GirisSonGunu(StajBasvurusu b) => b.BaslangicTarihi.AddDays(-1);
 
-    // İptal edilen stajda iptal günü, diğerlerinde staj bitiş günü
+    public const int EnFazlaEkGun = 60;
+
+    // Sigortanın biteceği gün: staj bitişi + KPTO'nun eklediği gün. Staj bitiş tarihi değişmez.
+    public static DateOnly SigortaBitisi(StajBasvurusu b) => b.BitisTarihi.AddDays(b.SgkEkGun);
+
+    // KPTO sigorta bitişine gün ekleyebilir mi? (ekGun: staj bitişine eklenecek toplam gün; 0 eklemeyi kaldırır)
+    public static string? UzatmaHatasi(StajBasvurusu b, int ekGun, string? neden)
+    {
+        if (!SgkGerekliMi(b)) return "Yurt dışı stajlarda sigorta üniversite tarafından yapılmaz.";
+        if (b.SgkCikisTarihi is not null) return "SGK işten ayrılışı yapılmış; önce çıkış kaydını geri alınız.";
+        if (b.Durum == BasvuruDurumu.IptalEdildi || !(GirisBekliyorMu(b) || CikisBekliyorMu(b)))
+            return $"Bu stajın sigorta bitişi değiştirilemez (durum: {b.Durum.GorunenAd()}).";
+        if (ekGun is < 0 or > EnFazlaEkGun) return $"Eklenecek gün 0 ile {EnFazlaEkGun} arasında olmalıdır.";
+        if (ekGun > 0 && string.IsNullOrWhiteSpace(neden)) return "Sigorta bitişine gün ekleme nedenini yazınız.";
+        return null;
+    }
+
+    // İptal edilen stajda iptal günü, diğerlerinde sigorta bitiş günü
     public static DateOnly OnerilenCikisTarihi(StajBasvurusu b)
     {
         if (b.Durum == BasvuruDurumu.IptalEdildi && b.IptalTarihi is DateTime iptal)
@@ -33,7 +50,7 @@ public static class SgkKurallari
             var gun = DateOnly.FromDateTime(iptal);
             return gun < b.BitisTarihi ? gun : b.BitisTarihi;
         }
-        return b.BitisTarihi;
+        return SigortaBitisi(b);
     }
 
     // Çıkış bildirgesi, ayrılıştan sonra belirlenen süre içinde verilir

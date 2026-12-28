@@ -1,9 +1,16 @@
 @model BasvuruFormViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
 @{
     var yeni = Model.BasvuruID is null;
     var kilitli = Model.GonderimSonrasi;
     // Serbest stajda en erken başlangıç: yeni başvuruda 4 hafta sonrası, gönderilmiş başvuruda yarın
     var serbestEnErken = kilitli ? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") : Model.SerbestEnErken;
+    // Aktif başvurusu olan aşama yeniden seçilemez (aynı staja aynı anda tek başvuru)
+    var asamalar = Html.GetEnumSelectList<StajAsamasi>().Select(i =>
+    {
+        var dolu = Model.DoluAsamalar.Contains((StajAsamasi)int.Parse(i.Value));
+        return new SelectListItem(i.Text + (dolu ? " (başvurunuz var)" : ""), i.Value) { Disabled = dolu };
+    }).ToList();
     ViewData["Title"] = yeni ? "Yeni Staj Başvurusu" : "Başvuruyu Düzenle";
 }
 <form method="post" asp-action="@(yeni ? "Yeni" : "Duzenle")" asp-route-id="@Model.BasvuruID" novalidate id="basvuruFormu" enctype="multipart/form-data">
@@ -29,16 +36,6 @@
     <div class="su-kart mb-4">
         <h2 class="su-kart-baslik kucuk">1. Staj Bilgileri</h2>
         <div class="row g-3">
-            <div class="col-12">
-                <label asp-for="DonemID" class="form-label"></label>
-                <select asp-for="DonemID" asp-items="Model.Donemler" class="form-select" disabled="@kilitli">
-                    <option value="">Dönem seçiniz…</option>
-                </select>
-                <span asp-validation-for="DonemID" class="text-danger small"></span>
-                <div class="form-text" id="dersDonemiUyari" hidden>
-                    <i class="bi bi-info-circle"></i> Ders döneminde staj yalnızca devam zorunluluğu olan dersi kalmamış @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri içindir; transkript yüklemeniz gerekir.
-                </div>
-            </div>
             @if (Model.SerbestStajHakki)
             {
                 <div class="col-12">
@@ -46,17 +43,27 @@
                         <input asp-for="DevamZorunluDersYok" class="form-check-input" />
                         <label asp-for="DevamZorunluDersYok" class="form-check-label fw-medium"></label>
                         <div class="form-text">
-                            @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri, devam zorunluluğu olan dersleri kalmadıysa stajı yılın herhangi bir zamanında yapabilir.
-                            Bu durumda staj tarihleri dönemin staj aralığına ve son başvuru tarihine bağlı değildir; başvurunun stajdan en az
-                            @Model.MinBasvuruOnceHafta hafta önce yapılması kuralı geçerlidir. Yaz dönemi dışındaki stajlarda transkript yüklemeniz gerekir;
-                            beyanınız staj komisyonu tarafından transkriptinizden kontrol edilir.
+                            Alttan devam zorunluluğu olan dersi bulunmayan @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri staj dönemi açılmasını beklemez; dönem seçmeden yılın istediği zamanında staj yapabilir.
+                            Transkript yüklemek zorunludur, beyanınızı staj komisyonu transkriptinizden kontrol eder.
+                            Başvuru yine staj başlangıcından en az @Model.MinBasvuruOnceHafta hafta önce yapılmalıdır.
                         </div>
                     </div>
                 </div>
             }
+            <div class="col-12" id="donemAlani">
+                <label asp-for="DonemID" class="form-label"></label>
+                <select asp-for="DonemID" asp-items="Model.Donemler" class="form-select" disabled="@kilitli">
+                    <option value="">Dönem seçiniz…</option>
+                </select>
+                <span asp-validation-for="DonemID" class="text-danger small"></span>
+                <div class="form-text" id="dersDonemiUyari" hidden>
+                    <i class="bi bi-info-circle"></i> Ders döneminde staj yalnızca alttan devam zorunluluğu olan dersi olmayan @BasvuruKurallari.SerbestStajSinifi. sınıf öğrencileri içindir; transkript yüklemeniz gerekir.
+                </div>
+            </div>
             <div class="col-md-6">
                 <label asp-for="StajAsamasi" class="form-label"></label>
-                <select asp-for="StajAsamasi" asp-items="Html.GetEnumSelectList<StajAsamasi>()" class="form-select" disabled="@kilitli"></select>
+                <select asp-for="StajAsamasi" asp-items="asamalar" class="form-select" disabled="@kilitli"></select>
+                <div class="form-text">Aynı staja aynı anda birden fazla başvuru yapılamaz; yeniden başvurmak için önceki başvurunun komisyonca reddedilmesi gerekir.</div>
             </div>
             <div class="col-md-6">
                 <label asp-for="StajTuru" class="form-label"></label>
@@ -81,6 +88,10 @@
                 <option value="">Kurum seçiniz…</option>
             </select>
             <span asp-validation-for="FirmaID" class="text-danger small"></span>
+            <div class="small mt-2" id="kurumPuani" hidden>
+                <span class="rozet rozet-sari"><i class="bi bi-star-fill"></i> <span id="kurumPuaniDeger"></span></span>
+                <a id="kurumPuaniBaglanti" target="_blank" href="#">Öğrenci görüşlerini oku</a>
+            </div>
 
             @if (Model.GecmisStajYerleri.Count > 0 && !kilitli)
             {
@@ -180,11 +191,13 @@
                 <label asp-for="BaslangicTarihi" class="form-label"></label>
                 <input asp-for="BaslangicTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
                 <span asp-validation-for="BaslangicTarihi" class="text-danger small"></span>
+                <div class="form-text" id="baslangicAraligi"></div>
             </div>
             <div class="col-md-4">
                 <label asp-for="BitisTarihi" class="form-label"></label>
                 <input asp-for="BitisTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
                 <span asp-validation-for="BitisTarihi" class="text-danger small"></span>
+                <div class="form-text" id="bitisAraligi"></div>
             </div>
             <div class="col-md-4 d-flex align-items-end">
                 <div class="su-istatistik w-100 py-2">
@@ -228,6 +241,13 @@
                     <div class="form-text"><i class="bi bi-check-circle-fill text-success"></i> Yüklü: @Model.MevcutSpas – değiştirmek için yeni dosya seçebilirsiniz.</div>
                 }
             </div>
+            <div class="col-12" id="transkriptAlani" hidden>
+                <label asp-for="TranskriptDosya" class="form-label"></label>
+                <input asp-for="TranskriptDosya" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" />
+                <span asp-validation-for="TranskriptDosya" class="text-danger small"></span>
+                <div class="form-text">Alttan devam zorunluluğu olan dersiniz olmadığını gösteren güncel transkript.
+                    @if (Model.MevcutTranskript is not null) { <span><i class="bi bi-check-circle-fill text-success"></i> Yüklü: @Model.MevcutTranskript – değiştirmek için yeni dosya seçebilirsiniz.</span> }</div>
+            </div>
             <div class="col-12">
                 <fieldset class="border rounded-3 p-3">
                     <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">Öğrenci Beyan ve Taahhütnamesi</legend>
@@ -247,7 +267,7 @@
                     <span asp-validation-for="SigortaBeyani" class="text-danger small"></span>
                 </fieldset>
             </div>
-            @if (!ViewData.ModelState.IsValid && (Model.Form2Dosya is not null || Model.SpasDosya is not null))
+            @if (!ViewData.ModelState.IsValid && (Model.Form2Dosya is not null || Model.SpasDosya is not null || Model.TranskriptDosya is not null))
             {
                 <div class="col-12"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Form hatalı olduğu için seçtiğiniz dosyalar kaydedilmedi; lütfen dosyaları yeniden seçiniz.</div></div>
             }
@@ -274,6 +294,7 @@
             const sorumlular = @Html.Raw(Model.SorumlularJson);
             const donemler = @Html.Raw(Model.DonemlerJson);
             const gunSayisi = { "0": @Model.Staj1Gun, "1": @Model.Staj2Gun, "Staj1": @Model.Staj1Gun, "Staj2": @Model.Staj2Gun };
+            const puanlar = @Html.Raw(Model.PuanlarJson);
             const enFazlaGun = @Model.StajMaxGun;
             const $ = id => document.getElementById(id);
 
@@ -304,22 +325,45 @@
 
             const tarihYaz = s => s.split("-").reverse().join(".");
 
+            const serbestMi = () => !!$("DevamZorunluDersYok")?.checked;
+            const seciliDonem = () => serbestMi() ? undefined : donemler.find(x => String(x.id) === $("DonemID").value);
+
+            // Takvimde seçilebilecek en erken / en geç başlangıç alanın altında da yazılır
+            function baslangicAraligiYaz() {
+                const { min, max } = $("BaslangicTarihi");
+                $("baslangicAraligi").textContent = !min ? "" : max && max < min ? "Bu dönemde başlanabilecek uygun tarih kalmadı."
+                    : max ? "En erken " + tarihYaz(min) + ", en geç " + tarihYaz(max) : "En erken " + tarihYaz(min);
+            }
+
+            function kurumPuaniGoster() {
+                const p = puanlar[$("FirmaID").value];
+                $("kurumPuani").hidden = !p;
+                if (!p) return;
+                $("kurumPuaniDeger").textContent = p.ortalama + " / 5 · " + p.sayi + " öğrenci";
+                $("kurumPuaniBaglanti").href = "@Url.Action("Detay", "FirmaHavuzu", new { id = "" })/" + $("FirmaID").value + "#gorusler";
+            }
+
             function donemDegisti() {
-                const d = donemler.find(x => String(x.id) === $("DonemID").value);
-                // 4. sınıf ve devam zorunlu dersi kalmadı beyanı: tarihler dönem aralığıyla sınırlanmaz
-                if ($("DevamZorunluDersYok")?.checked) {
-                    ["BaslangicTarihi", "BitisTarihi"].forEach(id => { $(id).min = ""; $(id).max = ""; });
+                const d = seciliDonem();
+                $("donemAlani").hidden = serbestMi();
+                $("transkriptAlani").hidden = !serbestMi();
+                // Alttan devam zorunlu dersi yok beyanı: dönem seçilmez, tarihler dönem aralığıyla sınırlanmaz
+                if (serbestMi()) {
+                    $("BaslangicTarihi").max = "";
                     $("BaslangicTarihi").min = "@serbestEnErken";
                     $("dersDonemiUyari").hidden = true;
-                    $("donemTarihleri").innerHTML = '<i class="bi bi-calendar-check text-success"></i> Devam zorunluluğu olan dersiniz kalmadığını beyan ettiniz: '
-                        + 'staj tarihlerinizi dönem aralığından bağımsız seçebilirsiniz. En erken başlangıç: <strong>' + tarihYaz($("BaslangicTarihi").min) + '</strong>. '
-                        + '<span class="text-secondary">Seçtiğiniz dönem, stajın hangi akademik yıla kaydedileceğini belirler.</span>';
+                    $("donemTarihleri").innerHTML = '<i class="bi bi-calendar-check text-success"></i> Alttan devam zorunluluğu olan dersiniz olmadığını beyan ettiniz: '
+                        + 'dönem açılmasını beklemeden istediğiniz tarihte başlayabilirsiniz. En erken başlangıç: <strong>' + tarihYaz($("BaslangicTarihi").min) + '</strong>. '
+                        + '<span class="text-secondary">Staj, başlangıç tarihinin akademik dönemine kaydedilir.</span>';
+                    baslangicAraligiYaz();
                     return;
                 }
-                ["BaslangicTarihi", "BitisTarihi"].forEach(id => { $(id).min = d ? d.baslangic : ""; $(id).max = d ? d.bitis : ""; });
+                $("BaslangicTarihi").min = d ? d.baslangic : "";
+                $("BaslangicTarihi").max = d ? ($("CumartesiDahilMi").checked ? d.enGecCumartesi : d.enGec) : "";
                 // Başlangıç tarihi, bugün gönderilen başvuruya göre en erken tarihten önce seçilemez.
                 // Gönderilmiş başvuruda (düzenleme) yalnızca henüz başlamamış bir tarih seçilebilir.
                 if (d) $("BaslangicTarihi").min = @(kilitli ? Html.Raw($"\"{DateTime.Today.AddDays(1):yyyy-MM-dd}\" > d.baslangic ? \"{DateTime.Today.AddDays(1):yyyy-MM-dd}\" : d.baslangic") : Html.Raw("d.enErken"));
+                baslangicAraligiYaz();
                 $("dersDonemiUyari").hidden = !(d && d.dersDonemi);
 
                 const kutu = $("donemTarihleri");
@@ -352,18 +396,25 @@
             async function isGunuHesapla(bitisOner) {
                 const bas = $("BaslangicTarihi").value;
                 if (!bas) return;
-                const p = new URLSearchParams({ baslangic: bas, cumartesi: $("CumartesiDahilMi").checked });
-                if (bitisOner) p.set("gun", gunSayisi[$("StajAsamasi").value] ?? 20);
-                else if ($("BitisTarihi").value) p.set("bitis", $("BitisTarihi").value);
-                else return;
+                const gereken = gunSayisi[$("StajAsamasi").value] ?? 20;
+                const p = new URLSearchParams({ baslangic: bas, cumartesi: $("CumartesiDahilMi").checked, gun: gereken });
+                if (!bitisOner) {
+                    if (!$("BitisTarihi").value) return;
+                    p.set("bitis", $("BitisTarihi").value);
+                }
                 const r = await fetch("@Url.Action("IsGunu")?" + p);
                 if (!r.ok) return;
                 const v = await r.json();
                 if (bitisOner) $("BitisTarihi").value = v.bitis;
                 $("isGunuSayisi").textContent = v.isGunu;
-                const gereken = gunSayisi[$("StajAsamasi").value] ?? 20;
                 // Dönem aralığı dışına taşan bitiş: staj bu döneme sığmıyor (serbest stajda sınır yoktur)
-                const sinir = $("BitisTarihi").max;
+                const sinir = seciliDonem()?.bitis;
+                // Takvimde yalnızca en az - en fazla iş gününe (ve dönem bitişine) uyan bitiş tarihleri seçilebilir
+                const enGecBitis = sinir && sinir < v.enCokBitis ? sinir : v.enCokBitis;
+                $("BitisTarihi").min = v.enAzBitis;
+                $("BitisTarihi").max = enGecBitis;
+                $("bitisAraligi").textContent = enGecBitis < v.enAzBitis ? "" : "En erken " + tarihYaz(v.enAzBitis) + " (" + gereken + " iş günü), en geç "
+                    + tarihYaz(enGecBitis) + (enGecBitis === v.enCokBitis ? " (" + enFazlaGun + " iş günü)" : " (dönem bitişi)");
                 const sigmiyor = !!sinir && v.bitis > sinir;
                 const uygun = !sigmiyor && v.isGunu >= gereken && v.isGunu <= enFazlaGun;
                 $("isGunuSayisi").className = "deger " + (uygun ? "text-success" : "text-danger");
@@ -378,12 +429,14 @@
 
             document.querySelectorAll("input[name=YeniFirmaMi], input[name=YeniSorumluMu]").forEach(r => r.addEventListener("change", alanlariGuncelle));
             $("FirmaID").addEventListener("change", sorumlulariDoldur);
-            $("DonemID").addEventListener("change", donemDegisti);
-            $("DevamZorunluDersYok")?.addEventListener("change", donemDegisti);
+            $("FirmaID").addEventListener("change", kurumPuaniGoster);
+            $("DonemID").addEventListener("change", () => { donemDegisti(); isGunuHesapla(false); });
+            $("DevamZorunluDersYok")?.addEventListener("change", () => { donemDegisti(); isGunuHesapla(false); });
             $("BaslangicTarihi").addEventListener("change", () => isGunuHesapla(true));
             $("BitisTarihi").addEventListener("change", () => isGunuHesapla(false));
-            $("CumartesiDahilMi").addEventListener("change", () => isGunuHesapla(true));
+            $("CumartesiDahilMi").addEventListener("change", () => { donemDegisti(); isGunuHesapla(true); });
             $("StajAsamasi").addEventListener("change", () => isGunuHesapla(!$("BitisTarihi").value));
+            kurumPuaniGoster();
 
             alanlariGuncelle();
             sorumlulariDoldur();

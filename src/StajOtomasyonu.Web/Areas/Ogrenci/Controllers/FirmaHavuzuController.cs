@@ -13,7 +13,7 @@ namespace StajOtomasyonu.Web.Areas.OgrenciPaneli.Controllers;
 // Komisyonun staj yeri olarak uygun bulduğu firmalar ve bu firmaların yayındaki staj ilanları
 [Area("Ogrenci")]
 [Authorize(Roles = Roller.Ogrenci)]
-public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, DosyaServisi dosyalar, BildirimServisi bildirim) : Controller
+public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, DosyaServisi dosyalar, BildirimServisi bildirim, AnketServisi anketServisi) : Controller
 {
     private int OgrenciID => User.ProfilID();
     private static DateOnly Bugun => DateOnly.FromDateTime(DateTime.Today);
@@ -46,6 +46,7 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
                 .Where(i => (string.IsNullOrEmpty(sehir) || i.Firma.Sehir == sehir) && (alan == null || i.FaaliyetAlani == alan))
                 .OrderBy(i => i.SonBasvuruTarihi).Take(20).ToListAsync(),
         };
+        vm.Puanlar = await anketServisi.PuanlarAsync();
         vm.IlanDurumlari = await IlanDurumlariAsync(vm.Ilanlar.Select(i => i.IlanID));
         return View(vm);
     }
@@ -64,6 +65,7 @@ public class FirmaHavuzuController(StajDbContext db, AyarServisi ayarServisi, Do
             Firma = firma,
             Ilanlar = ilanlar,
             IlanDurumlari = await IlanDurumlariAsync(ilanlar.Select(i => i.IlanID)),
+            Anket = await anketServisi.OzetAsync(id, isimli: false),
             StajyerSayisi = stajlar.Count,
             BasariliSayisi = stajlar.Count(s => s.Durum == BasvuruDurumu.Basarili),
             Departmanlar = stajlar.Select(s => s.Departman).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(d => d).ToList(),

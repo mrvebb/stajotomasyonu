@@ -90,8 +90,9 @@ public class BasvuruKurallari(StajDbContext db)
 
     public static bool SerbestStajHakki(Ogrenci o) => o.Sinif >= SerbestStajSinifi;
 
-    // Öğrenci 4. sınıfsa ve devam zorunlu dersi kalmadığını beyan ettiyse staj tarihleri dönem aralığına ve
-    // dönemin son başvuru / evrak tarihlerine bağlı değildir (Yönerge 7-h'deki 4 hafta kuralı geçerlidir)
+    // Öğrenci 4. sınıfsa ve alttan devam zorunlu dersi olmadığını beyan ettiyse dönem açılmasını beklemez: staj tarihleri
+    // dönem aralığına ve son başvuru / evrak tarihlerine bağlı değildir (Yönerge 7-h'deki 4 hafta kuralı geçerlidir).
+    // Beyan transkriptle belgelenir (bkz. GonderimEvraklari).
     public static bool SerbestStaj(Ogrenci o, StajBasvurusu b) => SerbestStajHakki(o) && b.DevamZorunluDersYok;
 
     // Yaz dönemi aralığındaki staj yaz stajıdır; serbest stajda aralık dışındaki tarihler ders dönemi stajı sayılır
@@ -100,9 +101,63 @@ public class BasvuruKurallari(StajDbContext db)
         : serbest && (b.BaslangicTarihi < donem.BaslangicTarihi || b.BitisTarihi > donem.BitisTarihi) ? StajDonemiTipi.DersDonemi
         : StajDonemiTipi.YazTatili;
 
+    // Bir tarihin düştüğü akademik yıl ve dönem: Eylül-Ocak Güz, Şubat-Mayıs Bahar, Haziran-Ağustos Yaz
+    public static (string AkademikYil, DonemTipi Tip) TakvimDonemi(DateOnly t)
+    {
+        var yil = t.Month >= 9 ? t.Year : t.Year - 1;
+        return ($"{yil}-{yil + 1}", t.Month is >= 9 or 1 ? DonemTipi.Guz : t.Month <= 5 ? DonemTipi.Bahar : DonemTipi.Yaz);
+    }
+
+    // Serbest stajda öğrenci dönem seçmez; staj, kayıt ve raporlar için başlangıç tarihinin dönemine yazılır.
+    // Komisyon o dönemi henüz açmadıysa başvuruya KAPALI bir dönem kaydı oluşturulur (kaydetmek çağırana aittir).
+    public async Task<AkademikDonem> SerbestDonemAsync(DateOnly baslangic)
+    {
+        var kapsayan = await db.AkademikDonemler.Where(d => d.BaslangicTarihi <= baslangic && d.BitisTarihi >= baslangic)
+            .OrderByDescending(d => d.AktifMi).ThenByDescending(d => d.BaslangicTarihi).FirstOrDefaultAsync();
+        if (kapsayan is not null) return kapsayan;
+
+        var (yil, tip) = TakvimDonemi(baslangic);
+        if (await db.AkademikDonemler.FirstOrDefaultAsync(d => d.AkademikYil == yil && d.DonemTipi == tip) is { } mevcut) return mevcut;
+
+        var ilkYil = int.Parse(yil[..4]);
+        var (bas, bitis) = tip switch
+        {
+            DonemTipi.Guz => (new DateOnly(ilkYil, 9, 1), new DateOnly(ilkYil + 1, 1, 31)),
+            DonemTipi.Bahar => (new DateOnly(ilkYil + 1, 2, 1), new DateOnly(ilkYil + 1, 5, 31)),
+            _ => (new DateOnly(ilkYil + 1, 6, 1), new DateOnly(ilkYil + 1, 8, 31))
+        };
+        var donem = new AkademikDonem
+        {
+            AkademikYil = yil, DonemTipi = tip, BaslangicTarihi = bas, BitisTarihi = bitis,
+            BasvuruSonTarihi = bas, EvrakSonTarihi = bas, RaporSonTarihi = bitis.AddDays(30), AktifMi = false
+        };
+        db.AkademikDonemler.Add(donem);
+        return donem;
+    }
+
+    // Aynı aşamaya (Staj 1 / Staj 2) aynı anda tek başvuru yapılabilir. aktifler: öğrencinin Durumlar.Pasif dışındaki başvuruları.
+    // Öğrencinin şu an başvurabileceği hiçbir aşama yoksa engel oluşturan başvuruyu döndürür.
+    public static StajBasvurusu? YeniBasvuruyuEngelleyen(IReadOnlyCollection<StajBasvurusu> aktifler)
+    {
+        var staj1 = aktifler.FirstOrDefault(b => b.StajAsamasi == StajAsamasi.Staj1);
+        if (staj1 is null) return null;
+        // Staj 1 henüz onaylanmadıysa ne yeni Staj 1'e ne Staj 2'ye başvurulabilir
+        if (staj1.Durum is BasvuruDurumu.Taslak or BasvuruDurumu.Gonderildi or BasvuruDurumu.EvrakEksik) return staj1;
+        return aktifler.FirstOrDefault(b => b.StajAsamasi == StajAsamasi.Staj2);
+    }
+
+    public static string AyniAsamaMesaji(StajBasvurusu mevcut) =>
+        $"{mevcut.StajAsamasi.GorunenAd()} için zaten bir başvurunuz var (durum: {mevcut.Durum.GorunenAd()}). Aynı staja aynı anda birden fazla başvuru yapılamaz; "
+        + mevcut.Durum switch
+        {
+            BasvuruDurumu.Basarili => "bu stajı başarıyla tamamladınız.",
+            BasvuruDurumu.Taslak => "önce taslağınızı tamamlayınız veya siliniz.",
+            _ => "yeni başvuru ancak mevcut başvurunuz komisyonca reddedilirse (veya staj iptal edilir ya da başarısız sayılırsa) yapılabilir."
+        };
+
     // Komisyona göndermek için yüklenmesi gereken evraklar
     public static string[] GonderimEvraklari(StajBasvurusu b) =>
-        b.StajDonemiTipi == StajDonemiTipi.DersDonemi
+        b.StajDonemiTipi == StajDonemiTipi.DersDonemi || b.DevamZorunluDersYok
             ? [EvrakKodlari.Form2, EvrakKodlari.Spas, EvrakKodlari.Transkript]
             : [EvrakKodlari.Form2, EvrakKodlari.Spas];
 
@@ -201,7 +256,7 @@ public class BasvuruKurallari(StajDbContext db)
         // Rehber 6-a: yaz stajı dekanlığın belirlediği aralıkta yapılır. Serbest stajda tarihler dönem aralığına bağlı değildir.
         if (!serbest && (b.BaslangicTarihi < donem.BaslangicTarihi || b.BitisTarihi > donem.BitisTarihi))
             hatalar.Add($"Staj tarihleri seçilen dönemin staj aralığında ({donem.BaslangicTarihi:dd.MM.yyyy} – {donem.BitisTarihi:dd.MM.yyyy}) olmalıdır."
-                        + (SerbestStajHakki(ogrenci) ? " Devam zorunluluğu olan dersiniz kalmadıysa bunu beyan ederek istediğiniz tarihlerde staj yapabilirsiniz." : ""));
+                        + (SerbestStajHakki(ogrenci) ? " Alttan devam zorunluluğu olan dersiniz yoksa bunu transkriptinizle beyan ederek istediğiniz tarihlerde staj yapabilirsiniz." : ""));
 
         // Bölüm Esasları 2-c: Staj 1 ve Staj 2 için 20'şer iş günü
         var gereken = ayar.GerekenGun(b.StajAsamasi);
@@ -245,8 +300,8 @@ public class BasvuruKurallari(StajDbContext db)
             .AsNoTracking()
             .ToListAsync();
 
-        if (digerleri.Any(x => x.StajAsamasi == b.StajAsamasi))
-            hatalar.Add($"{b.StajAsamasi.GorunenAd()} için zaten devam eden veya başarılı bir kaydınız var.");
+        if (digerleri.FirstOrDefault(x => x.StajAsamasi == b.StajAsamasi) is { } ayniAsama)
+            hatalar.Add(AyniAsamaMesaji(ayniAsama));
 
         // Staj 2: Staj 1 komisyonca onaylanmış olmalı ve Staj 2, Staj 1 bittikten sonra başlamalıdır.
         // Böylece iki staj aynı yaz arka arkaya (ör. 3. sınıf sonunda) ya da ayrı yazlarda yapılabilir.
